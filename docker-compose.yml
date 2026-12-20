@@ -1,0 +1,18 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: hakku-postgres
+    environment:
+      POSTGRES_DB: hakku
+      POSTGRES_USER: hakku
+      POSTGRES_PASSWORD: secret
+    ports: ["5434:5432"]
+    volumes: [hakku_pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hakku -d hakku"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+volumes:
+  hakku_pgdata:
