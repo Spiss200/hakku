@@ -1,0 +1,53 @@
+{
+    "slug": "garansi-ditolak",
+    "name": "Garansi Ditolak",
+    "category": "warranty_claim",
+    "description": "Sengketa penolakan klaim garansi atau layanan purna jual barang elektronik/peralatan dalam masa garansi resmi tanpa dasar yang jelas.",
+    "required_proofs": [
+        "receipt",
+        "photo",
+        "chat"
+    ],
+    "rules": [
+        {
+            "id": "R1",
+            "ref": "UU 8/1999 Pasal 4 huruf e",
+            "text": "Konsumen berhak mendapatkan advokasi, perlindungan, dan upaya penyelesaian sengketa perlindungan konsumen secara patut."
+        },
+        {
+            "id": "R2",
+            "ref": "UU 8/1999 Pasal 25",
+            "text": "Pelaku usaha yang memproduksi barang yang pemanfaatannya berkelanjutan dalam batas waktu sekurang-kurangnya 1 tahun wajib menyediakan suku cadang dan/atau fasilitas purna jual serta memenuhi jaminan atau garansi sesuai yang diperjanjikan."
+        },
+        {
+            "id": "R3",
+            "ref": "UU 8/1999 Pasal 19",
+            "text": "Pelaku usaha bertanggung jawab memberikan ganti rugi atau perbaikan/penggantian apabila barang mengalami cacat atau kerusakan yang merugikan konsumen dalam cakupan jaminan."
+        },
+        {
+            "id": "R4",
+            "ref": "UU 8/1999 Pasal 18",
+            "text": "Pelaku usaha dilarang menggunakan klausula baku yang menyatakan penolakan pengembalian barang atau penggantian secara sepihak yang merugikan konsumen."
+        },
+        {
+            "id": "R5",
+            "ref": "UU 8/1999 Pasal 45",
+            "text": "Konsumen dapat mengajukan penyelesaian sengketa garansi melalui BPSK atau pengadilan apabila layanan purna jual tidak dipenuhi."
+        }
+    ],
+    "escalation_ladder": [
+        {
+            "channel": "merchant",
+            "sla_days": 5
+        },
+        {
+            "channel": "platform",
+            "sla_days": 7
+        },
+        {
+            "channel": "bpsk",
+            "sla_days": 21
+        }
+    ],
+    "verified_at": "2026-12-21"
+}

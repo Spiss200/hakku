@@ -9,8 +9,8 @@ Dokumen sumber kebenaran (*single source of truth*) untuk pengembangan **HAKKU**
 - **Repo**: `Spiss200/hakku`
 - **Branch kerja**: `feat/core-hakku` (dibuat dari `main` @ `30447a7`)
 - **Tag titik aman**: `pra-hakku` (`30447a7`)
-- **Task selesai**: `H0` (Fondasi), `H1` (Skema database & model)
-- **Task berikutnya**: `H2` (Korpus & dummy seeder)
+- **Task selesai**: `H0` (Fondasi), `H1` (Skema database & model), `H2` (Korpus & dummy seeder)
+- **Task berikutnya**: `H3` (Provider LLM + 3 penjaga thinking)
 - **Deadline**: Submit 5 Jan, kode dikunci 6 Jan 23:59
 
 ---
@@ -22,8 +22,8 @@ Dokumen sumber kebenaran (*single source of truth*) untuk pengembangan **HAKKU**
 - Composer: `2.9.5`
 - Laravel: `^13.17` + Breeze `^2.4` (Blade) + Alpine `^3.4.2` + Tailwind + Vite `^8.0.0`
 - Node / npm: `v22.24.0` / `10.9.9`
-- Database runtime: PostgreSQL 16 via Docker di `127.0.0.1:5434`, db/user `hakku`
-- Database test: SQLite `:memory:` (dikonfigurasi di `phpunit.xml`)
+- Database runtime (dev): PostgreSQL 16 via Docker di `127.0.0.1:5434`, db/user `hakku` (JANGAN di-refresh oleh test)
+- Database test: SQLite `:memory:` (default `phpunit.xml`) **atau** PostgreSQL `hakku_test` (`DB_CONNECTION=pgsql DB_DATABASE=hakku_test DB_HOST=127.0.0.1 DB_PORT=5434 DB_USERNAME=hakku DB_PASSWORD=secret php artisan test`)
 
 ---
 
@@ -85,7 +85,7 @@ emerald  #177E5B · red      #C0392B · indigo   #2F54C9 · amber    #B26A05 · 
 |---|---|---|---|
 | **H0** | Fondasi (`feat/core-hakku`, `pra-hakku`, `HANDOFF.md`, `config/hakku.php`, `RUN_ALL.sh`, pointer) | **Done** | `docs/verifikasi/RUN_ALL.sh` |
 | **H1** | Skema (`dispute_cases`, `evidence`, `rule_packs`, `complaints`, `approvals`, `escalations`) | **Done** | `docs/verifikasi/H1.sql` |
-| **H2** | Korpus `rulepacks/*.json`, `RulePackService`, seeder demo (1 user + 8 kasus) | Pending | `docs/verifikasi/H2.php` |
+| **H2** | Korpus `rulepacks/*.json`, `RulePackService`, seeder demo (1 user + 8 kasus) | **Done** | `docs/verifikasi/H2.php` |
 | **H3** | Provider LLM (`Ollama`/`Api`/`Fallback`) + 3 penjaga thinking | Pending | `docs/verifikasi/H3.sh` |
 | **H4** | `HakKuAgent` loop plan→tool→observe (≥7 langkah, ≤30 detik) | Pending | `docs/verifikasi/H4.php` |
 | **H5** | Verifier di luar agen + uji negatif kutipan palsu | Pending | `docs/verifikasi/H5.php` |

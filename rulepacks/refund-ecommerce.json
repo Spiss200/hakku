@@ -1,0 +1,58 @@
+{
+    "slug": "refund-ecommerce",
+    "name": "Refund E-Commerce",
+    "category": "refund_ecommerce",
+    "description": "Sengketa pengembalian dana transaksi belanja daring akibat barang tidak dikirim, rusak, tidak sesuai deskripsi, atau pesanan dibatalkan sepihak.",
+    "required_proofs": [
+        "receipt",
+        "chat",
+        "photo"
+    ],
+    "rules": [
+        {
+            "id": "R1",
+            "ref": "UU 8/1999 Pasal 4 huruf c",
+            "text": "Konsumen berhak atas informasi yang benar, jelas, dan jujur mengenai kondisi dan jaminan barang dan/atau jasa."
+        },
+        {
+            "id": "R2",
+            "ref": "UU 8/1999 Pasal 4 huruf d",
+            "text": "Konsumen berhak didengar pendapat dan keluhannya atas barang dan/atau jasa yang digunakan."
+        },
+        {
+            "id": "R3",
+            "ref": "UU 8/1999 Pasal 4 huruf h",
+            "text": "Konsumen berhak mendapatkan kompensasi, ganti rugi, dan/atau penggantian apabila barang/jasa yang diterima tidak sesuai perjanjian atau tidak sebagaimana mestinya."
+        },
+        {
+            "id": "R4",
+            "ref": "UU 8/1999 Pasal 19",
+            "text": "Pelaku usaha bertanggung jawab memberikan ganti rugi atas kerusakan, pencemaran, dan/atau kerugian konsumen akibat mengonsumsi barang/jasa yang diperdagangkan, dengan tenggang waktu pemberian ganti rugi maksimal 7 hari sejak tanggal transaksi."
+        },
+        {
+            "id": "R5",
+            "ref": "PP 80/2019 tentang PMSE",
+            "text": "Penyelenggara dan pelaku usaha Perdagangan Melalui Sistem Elektronik wajib menyediakan mekanisme pengaduan konsumen serta memenuhi kewajiban penukaran atau pengembalian dana sesuai ketentuan transaksi elektronik."
+        },
+        {
+            "id": "R6",
+            "ref": "UU 8/1999 Pasal 45",
+            "text": "Konsumen yang dirugikan dapat menggugat pelaku usaha melalui lembaga penyelesaian sengketa konsumen di luar pengadilan (seperti BPSK) atau melalui peradilan umum."
+        }
+    ],
+    "escalation_ladder": [
+        {
+            "channel": "merchant",
+            "sla_days": 3
+        },
+        {
+            "channel": "platform",
+            "sla_days": 5
+        },
+        {
+            "channel": "bpsk",
+            "sla_days": 21
+        }
+    ],
+    "verified_at": "2026-12-21"
+}

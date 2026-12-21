@@ -2,6 +2,8 @@
 set -euo pipefail
 
 # -- HARUS: skrip dijalankan dari root repo dan berhenti seketika saat ada error (fail-fast)
+# -- ATURAN DB TEST: test pgsql WAJIB memakai database hakku_test (BUKAN hakku dev):
+#    DB_CONNECTION=pgsql DB_DATABASE=hakku_test DB_HOST=127.0.0.1 DB_PORT=5434 DB_USERNAME=hakku DB_PASSWORD=secret php artisan test
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT_DIR"
 
