@@ -1,0 +1,104 @@
+# HANDOFF — HAKKU
+
+Dokumen sumber kebenaran (*single source of truth*) untuk pengembangan **HAKKU**, aplikasi agen pendamping hak konsumen berbasis Laravel 13 + Breeze (Blade) + Tailwind + Alpine + PostgreSQL 16.
+
+---
+
+## 1. Status & Branch
+
+- **Repo**: `Spiss200/hakku`
+- **Branch kerja**: `feat/core-hakku` (dibuat dari `main` @ `30447a7`)
+- **Tag titik aman**: `pra-hakku` (`30447a7`)
+- **Task selesai**: `H0` (Fondasi)
+- **Task berikutnya**: `H1` (Skema database & model)
+- **Deadline**: Submit 5 Jan, kode dikunci 6 Jan 23:59
+
+---
+
+## 2. Lingkungan Nyata (jangan berasumsi)
+
+- OS: Linux (bukan Windows)
+- PHP: `8.5.4` (constraint `composer.json`: `^8.3`)
+- Composer: `2.9.5`
+- Laravel: `^13.17` + Breeze `^2.4` (Blade) + Alpine `^3.4.2` + Tailwind + Vite `^8.0.0`
+- Node / npm: `v22.24.0` / `10.9.9`
+- Database runtime: PostgreSQL 16 via Docker di `127.0.0.1:5434`, db/user `hakku`
+- Database test: SQLite `:memory:` (dikonfigurasi di `phpunit.xml`)
+
+---
+
+## 3. Konfigurasi LLM (FINAL hasil benchmark tim)
+
+JANGAN diubah tanpa izin tim:
+
+- `LLM_PROVIDER=ollama|api|fallback`
+- `OLLAMA_MODEL=qwen3:4b` (8b terbukti OOM / tumpah ke CPU di kedua laptop)
+- `OLLAMA_HOST` = LAN rekan (GPU) atau `http://127.0.0.1:11434`
+- `OLLAMA_NUM_CTX=2048`, `temperature=0.3`
+- **3 Penjaga Thinking (WAJIB):**
+  1. Kirim `think: false` pada setiap request.
+  2. Akhiri setiap system prompt dengan `/no_think`.
+  3. Strip `<think>...</think>` dari respons sebelum disimpan atau ditampilkan.
+- **Anggaran latensi**: 1 siklus agen ≤ 30 detik.
+
+Semua default konfigurasi disimpan di `config/hakku.php`.
+
+---
+
+## 4. Aturan Keras (Hard Rules)
+
+1. Kerjakan **SATU task**, berhenti, lapor format 5 poin, tunggu review. Jangan maraton tanpa izin.
+2. `php artisan test` **wajib hijau** tiap task. Tempel angka asli, jangan mengarang.
+3. **DILARANG** merge/push ke `main` (tugas manusia). Commit per task: `feat(Hx): ...`.
+4. Jangan commit `.env`, `vendor`, `node_modules`, atau model AI.
+5. **Data dummy saja.** Jangan meminta/menulis data pribadi asli.
+6. **Tanpa CDN runtime.** Alpine/Tailwind/font harus via npm atau self-host.
+7. Jangan sentuh: `app/Http/Controllers/Auth/*`, `routes/auth.php`, dan volume di `docker-compose.yml`.
+8. Jangan hapus migration yang sudah jalan. Perubahan skema = migration baru additive.
+9. Tidak mengambil screenshot. Gantinya tinggalkan skrip verifikasi di `docs/verifikasi/Hx.{sql,sh,php}`.
+10. Gagal 2 percobaan → berhenti, lapor error mentah. Jangan diam-diam memotong fitur.
+
+---
+
+## 5. Design System (Token Warna & Tipografi)
+
+Jangan improvisasi warna di luar token berikut:
+
+```
+paper    #F6F1E6 · paper2   #EFE7D6 · card     #FFFDF6 · card2    #FBF7EC
+ink      #152830 · ink2     #3D5560 · ink3     #6B7F88 · line     #D8CDB6 · line2 #E7DECB
+deep     #0C2129 · deep2    #123642 · deep3    #1B4A56
+brass    #A97E22 · brass2   #D9B45B · brass3   #F0D48A · brassInk #2A1F08
+emerald  #177E5B · red      #C0392B · indigo   #2F54C9 · amber    #B26A05 · plum  #8E4585
+```
+
+- Font: `Fraunces` (display), `Plus Jakarta Sans` (body), `JetBrains Mono` (kutipan/log/nominal).
+- Karakter: kertas hangat + sidebar ink-teal + aksen kuningan; radius 14px, border tipis, shadow lembut; drawer kanan; badge status; toast+undo; scrollbar kustom.
+- Aksesibilitas & responsif: kontras AA, `focus-visible`, `prefers-reduced-motion`, responsif `360/768/1280` tanpa overflow.
+- Copy Bahasa Indonesia manusiawi. Dilarang lorem ipsum.
+
+---
+
+## 6. Roadmap Task (H0–H11)
+
+| Task | Judul | Status | Bukti |
+|---|---|---|---|
+| **H0** | Fondasi (`feat/core-hakku`, `pra-hakku`, `HANDOFF.md`, `config/hakku.php`, `RUN_ALL.sh`, pointer) | **Done** | `docs/verifikasi/RUN_ALL.sh` |
+| **H1** | Skema (`dispute_cases`, `evidences`, `rule_packs`, `complaints`, `approvals`, `escalations`) | Pending | `docs/verifikasi/H1.sql` |
+| **H2** | Korpus `rulepacks/*.json`, `RulePackService`, seeder demo (1 user + 8 kasus) | Pending | `docs/verifikasi/H2.php` |
+| **H3** | Provider LLM (`Ollama`/`Api`/`Fallback`) + 3 penjaga thinking | Pending | `docs/verifikasi/H3.sh` |
+| **H4** | `HakKuAgent` loop plan→tool→observe (≥7 langkah, ≤30 detik) | Pending | `docs/verifikasi/H4.php` |
+| **H5** | Verifier di luar agen + uji negatif kutipan palsu | Pending | `docs/verifikasi/H5.php` |
+| **H6** | HTTP, Policy kepemilikan, state machine | Pending | `docs/verifikasi/H6.php` |
+| **H7** | UI Blade sesuai Design System + interaksi Alpine | Pending | `docs/verifikasi/H7.sh` |
+| **H8** | Gerbang persetujuan manusia (checkbox wajib, versi draf) | Pending | `docs/verifikasi/H8.php` |
+| **H9** | Sandbox inbox penerima + balasan simulasi + scheduler SLA | Pending | `docs/verifikasi/H9.php` |
+| **H10** | Feature/unit test lengkap & `RUN_ALL.sh` H1–H9 | Pending | `docs/verifikasi/RUN_ALL.sh` |
+| **H11** | README 9 bagian, `.env.example`, mode/akun demo, catatan deploy API | Pending | `docs/verifikasi/H11.sh` |
+
+---
+
+## 7. Catatan Penting Saat H0
+
+- Saat H0 dibuat, terdapat **file untracked pra-eksisting** dari pekerjaan skema/model (`app/Models/{Approval,Complaint,DisputeCase,Escalation,Evidence,RulePack}.php` dan 6 file migration `2026_12_21_074321`–`074326`). File tersebut **tidak disentuh dan tidak di-commit di H0** agar di-review khusus pada task **H1**.
+- Pada `package.json`, tercatat `@tailwindcss/vite: ^4.0.0` sekaligus `tailwindcss: ^3.1.0` (bawaan Breeze). Saat mengerjakan H7 nanti, pastikan satu jalur konfigurasi Tailwind yang aktif (saat ini `tailwind.config.js` + `postcss.config.js`).

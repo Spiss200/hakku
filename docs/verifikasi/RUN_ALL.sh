@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# -- HARUS: skrip dijalankan dari root repo dan berhenti seketika saat ada error (fail-fast)
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+cd "$ROOT_DIR"
+
+echo "=== [HAKKU] RUN_ALL Verifikasi (fail-fast) ==="
+
+# -- HARUS: branch kerja adalah feat/core-hakku dan tag pra-hakku tersedia
+BRANCH="$(git rev-parse --abbrev-ref HEAD)"
+echo "[1/4] Git branch: $BRANCH"
+if [[ "$BRANCH" != "feat/core-hakku" ]]; then
+  echo "GAGAL: branch harus feat/core-hakku (saat ini: $BRANCH)" >&2
+  exit 1
+fi
+git rev-parse --verify --quiet "refs/tags/pra-hakku" >/dev/null || {
+  echo "GAGAL: tag pra-hakku tidak ditemukan" >&2
+  exit 1
+}
+echo "      OK: tag pra-hakku ada"
+
+# -- HARUS: config/hakku.php valid dan memuat kunci wajib LLM/thinking/timeout/sla
+echo "[2/4] Validasi config/hakku.php"
+php -r '
+require "vendor/autoload.php";
+$cfg = require "config/hakku.php";
+$checks = [
+    "provider" => in_array($cfg["provider"] ?? null, ["ollama", "api", "fallback"], true),
+    "ollama.model" => ($cfg["ollama"]["model"] ?? null) === "qwen3:4b",
+    "ollama.num_ctx" => ($cfg["ollama"]["num_ctx"] ?? null) === 2048,
+    "ollama.think" => ($cfg["ollama"]["think"] ?? null) === false,
+    "ollama.no_think_suffix" => ($cfg["ollama"]["no_think_suffix"] ?? null) === "/no_think",
+    "ollama.strip_think_tags" => ($cfg["ollama"]["strip_think_tags"] ?? null) === true,
+    "think" => ($cfg["think"] ?? null) === false,
+    "timeout" => is_int($cfg["timeout"] ?? null) && $cfg["timeout"] > 0,
+    "latency_budget_seconds" => is_int($cfg["latency_budget_seconds"] ?? null) && $cfg["latency_budget_seconds"] <= 30,
+    "sla.default_days" => is_int($cfg["sla"]["default_days"] ?? null) && $cfg["sla"]["default_days"] > 0,
+];
+$failed = array_keys(array_filter($checks, fn ($ok) => !$ok));
+if ($failed) {
+    fwrite(STDERR, "GAGAL: config/hakku.php invalid pada: " . implode(", ", $failed) . "\n");
+    exit(1);
+}
+echo "      OK: semua kunci wajib config/hakku.php valid (provider=" . $cfg["provider"] . ", model=" . $cfg["ollama"]["model"] . ")\n";
+'
+
+# -- HARUS: seluruh unit & feature test hijau
+echo "[3/4] Menjalankan php artisan test"
+php artisan test
+
+# -- HARUS: jalankan skrip verifikasi H1-H9 yang sudah ada (lewatkan yang belum dibuat)
+echo "[4/4] Memeriksa skrip verifikasi per task (H1-H9)"
+RAN_COUNT=0
+for task in H1 H2 H3 H4 H5 H6 H7 H8 H9; do
+  if [[ -f "docs/verifikasi/${task}.sh" ]]; then
+    echo "      -> menjalankan docs/verifikasi/${task}.sh"
+    bash "docs/verifikasi/${task}.sh"
+    RAN_COUNT=$((RAN_COUNT + 1))
+  fi
+  if [[ -f "docs/verifikasi/${task}.php" ]]; then
+    echo "      -> menjalankan docs/verifikasi/${task}.php"
+    php "docs/verifikasi/${task}.php"
+    RAN_COUNT=$((RAN_COUNT + 1))
+  fi
+  if [[ -f "docs/verifikasi/${task}.sql" ]]; then
+    if [[ "${REQUIRE_PGSQL:-0}" == "1" ]]; then
+      echo "      -> menjalankan docs/verifikasi/${task}.sql"
+      psql -h "${DB_HOST:-127.0.0.1}" -p "${DB_PORT:-5434}" -U "${DB_USERNAME:-hakku}" -d "${DB_DATABASE:-hakku}" -v ON_ERROR_STOP=1 -f "docs/verifikasi/${task}.sql"
+      RAN_COUNT=$((RAN_COUNT + 1))
+    else
+      echo "      -> melewati docs/verifikasi/${task}.sql (set REQUIRE_PGSQL=1 untuk jalankan terhadap pgsql)"
+    fi
+  fi
+done
+echo "      OK: ${RAN_COUNT} skrip Hx dijalankan"
+
+echo "=== [HAKKU] RUN_ALL SELESAI (EXIT 0) ==="
