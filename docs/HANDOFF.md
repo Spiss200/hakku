@@ -9,8 +9,8 @@ Dokumen sumber kebenaran (*single source of truth*) untuk pengembangan **HAKKU**
 - **Repo**: `Spiss200/hakku`
 - **Branch kerja**: `feat/core-hakku` (dibuat dari `main` @ `30447a7`)
 - **Tag titik aman**: `pra-hakku` (`30447a7`)
-- **Task selesai**: `H0` (Fondasi)
-- **Task berikutnya**: `H1` (Skema database & model)
+- **Task selesai**: `H0` (Fondasi), `H1` (Skema database & model)
+- **Task berikutnya**: `H2` (Korpus & dummy seeder)
 - **Deadline**: Submit 5 Jan, kode dikunci 6 Jan 23:59
 
 ---
@@ -84,7 +84,7 @@ emerald  #177E5B · red      #C0392B · indigo   #2F54C9 · amber    #B26A05 · 
 | Task | Judul | Status | Bukti |
 |---|---|---|---|
 | **H0** | Fondasi (`feat/core-hakku`, `pra-hakku`, `HANDOFF.md`, `config/hakku.php`, `RUN_ALL.sh`, pointer) | **Done** | `docs/verifikasi/RUN_ALL.sh` |
-| **H1** | Skema (`dispute_cases`, `evidences`, `rule_packs`, `complaints`, `approvals`, `escalations`) | Pending | `docs/verifikasi/H1.sql` |
+| **H1** | Skema (`dispute_cases`, `evidence`, `rule_packs`, `complaints`, `approvals`, `escalations`) | **Done** | `docs/verifikasi/H1.sql` |
 | **H2** | Korpus `rulepacks/*.json`, `RulePackService`, seeder demo (1 user + 8 kasus) | Pending | `docs/verifikasi/H2.php` |
 | **H3** | Provider LLM (`Ollama`/`Api`/`Fallback`) + 3 penjaga thinking | Pending | `docs/verifikasi/H3.sh` |
 | **H4** | `HakKuAgent` loop plan→tool→observe (≥7 langkah, ≤30 detik) | Pending | `docs/verifikasi/H4.php` |
