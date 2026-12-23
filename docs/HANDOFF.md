@@ -9,8 +9,8 @@ Dokumen sumber kebenaran (*single source of truth*) untuk pengembangan **HAKKU**
 - **Repo**: `Spiss200/hakku`
 - **Branch kerja**: `feat/core-hakku` (dibuat dari `main` @ `30447a7`)
 - **Tag titik aman**: `pra-hakku` (`30447a7`)
-- **Task selesai**: `H0` (Fondasi), `H1` (Skema database & model), `H2` (Korpus & dummy seeder)
-- **Task berikutnya**: `H3` (Provider LLM + 3 penjaga thinking)
+- **Task selesai**: `H0` (Fondasi), `H1` (Skema database & model), `H2` (Korpus & dummy seeder), `H3` (Provider LLM + 3 penjaga thinking)
+- **Task berikutnya**: `H4` (`HakKuAgent` loop plan→tool→observe)
 - **Deadline**: Submit 5 Jan, kode dikunci 6 Jan 23:59
 
 ---
@@ -41,7 +41,13 @@ JANGAN diubah tanpa izin tim:
   3. Strip `<think>...</think>` dari respons sebelum disimpan atau ditampilkan.
 - **Anggaran latensi**: 1 siklus agen ≤ 30 detik.
 
-Semua default konfigurasi disimpan di `config/hakku.php`.
+Semua default konfigurasi disimpan di `config/hakku.php` (kanonik di `config('hakku.llm.*')`, dengan alias top-level untuk kompatibilitas `RUN_ALL.sh`).
+Diagnosa cepat provider LLM:
+- `php artisan hakku:llm-ping` (menguji provider aktif)
+- `php artisan hakku:llm-ping --provider=ollama` / `--provider=api` / `--provider=fallback`
+- Mengembalikan exit non-0 jika host gagal, respons kosong, atau terdeteksi kebocoran tag `<think>`.
+- **Catatan mesin dev**: mesin dev tidak menjalankan LLM lokal (RAM `5.7GiB`, Ollama lokal dinonaktifkan permanen). Dev lokal memakai `LLM_PROVIDER=fallback`. Uji live hanya melalui `OLLAMA_HOST` GPU rekan atau provider `api`.
+- Arsitektur: `LlmProvider` interface, `LlmResult` DTO readonly, `ThinkingGuard` (termasuk strip `</think>` penutup tanpa pembuka), `LlmManager` (rantai fallback `utama -> api (bila terkonfigurasi) -> fallback` + 1x perbaikan JSON + cek anggaran latensi), serta driver `OllamaDriver`, `ApiDriver`, dan `FallbackDriver`.
 
 ---
 
@@ -86,7 +92,7 @@ emerald  #177E5B · red      #C0392B · indigo   #2F54C9 · amber    #B26A05 · 
 | **H0** | Fondasi (`feat/core-hakku`, `pra-hakku`, `HANDOFF.md`, `config/hakku.php`, `RUN_ALL.sh`, pointer) | **Done** | `docs/verifikasi/RUN_ALL.sh` |
 | **H1** | Skema (`dispute_cases`, `evidence`, `rule_packs`, `complaints`, `approvals`, `escalations`) | **Done** | `docs/verifikasi/H1.sql` |
 | **H2** | Korpus `rulepacks/*.json`, `RulePackService`, seeder demo (1 user + 8 kasus) | **Done** | `docs/verifikasi/H2.php` |
-| **H3** | Provider LLM (`Ollama`/`Api`/`Fallback`) + 3 penjaga thinking | Pending | `docs/verifikasi/H3.sh` |
+| **H3** | Provider LLM (`Ollama`/`Api`/`Fallback`) + 3 penjaga thinking | **Done** | `docs/verifikasi/H3.sh` |
 | **H4** | `HakKuAgent` loop plan→tool→observe (≥7 langkah, ≤30 detik) | Pending | `docs/verifikasi/H4.php` |
 | **H5** | Verifier di luar agen + uji negatif kutipan palsu | Pending | `docs/verifikasi/H5.php` |
 | **H6** | HTTP, Policy kepemilikan, state machine | Pending | `docs/verifikasi/H6.php` |
@@ -98,7 +104,19 @@ emerald  #177E5B · red      #C0392B · indigo   #2F54C9 · amber    #B26A05 · 
 
 ---
 
-## 7. Catatan Penting Saat H0
+## 7. Catatan SLA, Korpus Aturan & Simulasi Waktu (H3.0)
+
+- **SLA realistis** pada `rulepacks/*.json` (`sla_days` level pack = SLA tahap pertama):
+  - `refund-ecommerce`: merchant 7, platform 14, bpsk 30
+  - `transaksi-gagal-terdebet`: bank 10, ojk 20, laps 60
+  - `langganan-auto-renew`: merchant 7, platform 14, bpsk 30
+  - `garansi-ditolak`: merchant 7, platform 14, bpsk 30
+- **Teks aturan adalah RINGKASAN**: tiap rule pack menandai `"text_is_summary": true`. Isi aturan **bukan kutipan verbatim** pasal undang-undang; verifier memvalidasi terhadap korpus internal `rulepacks/`. Aplikasi HAKKU bukan nasihat hukum.
+- **Simulasi waktu demo**: gunakan `php artisan hakku:fast-forward {case_number} {hari}` untuk memundurkan `deadline_at` dan `sla_due_at` kasus agar alur eskalasi bisa didemokan tanpa menunggu berhari-hari.
+
+---
+
+## 8. Catatan Penting Saat H0
 
 - Saat H0 dibuat, terdapat **file untracked pra-eksisting** dari pekerjaan skema/model (`app/Models/{Approval,Complaint,DisputeCase,Escalation,Evidence,RulePack}.php` dan 6 file migration `2026_12_21_074321`–`074326`). File tersebut **tidak disentuh dan tidak di-commit di H0** agar di-review khusus pada task **H1**.
 - Pada `package.json`, tercatat `@tailwindcss/vite: ^4.0.0` sekaligus `tailwindcss: ^3.1.0` (bawaan Breeze). Saat mengerjakan H7 nanti, pastikan satu jalur konfigurasi Tailwind yang aktif (saat ini `tailwind.config.js` + `postcss.config.js`).

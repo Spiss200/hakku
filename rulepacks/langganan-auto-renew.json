@@ -38,20 +38,17 @@
     "escalation_ladder": [
         {
             "channel": "merchant",
-            "sla_days": 3
-        },
-        {
-            "channel": "platform",
-            "sla_days": 5
-        },
-        {
-            "channel": "bank",
             "sla_days": 7
         },
         {
-            "channel": "ojk",
+            "channel": "platform",
             "sla_days": 14
+        },
+        {
+            "channel": "bpsk",
+            "sla_days": 30
         }
     ],
+    "text_is_summary": true,
     "verified_at": "2026-12-21"
 }

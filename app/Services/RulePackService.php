@@ -11,6 +11,9 @@ class RulePackService
 {
     private const CACHE_KEY = 'hakku.rule_packs.all';
 
+    /** @var array<string, array<string, mixed>>|null */
+    private ?array $memoryCache = null;
+
     public function __construct(
         private ?string $directory = null,
     ) {
@@ -24,26 +27,43 @@ class RulePackService
      */
     public function all(): array
     {
-        return Cache::rememberForever(self::CACHE_KEY, function (): array {
-            if (! File::isDirectory($this->directory)) {
-                return [];
+        if ($this->memoryCache !== null) {
+            return $this->memoryCache;
+        }
+
+        try {
+            $packs = Cache::rememberForever(self::CACHE_KEY, fn (): array => $this->loadFromFiles());
+        } catch (\Throwable) {
+            // Jika cache store (mis. database) sedang tidak terjangkau, tetap baca langsung dari JSON lokal.
+            $packs = $this->loadFromFiles();
+        }
+
+        return $this->memoryCache = is_array($packs) ? $packs : $this->loadFromFiles();
+    }
+
+    /**
+     * @return array<string, array<string, mixed>>
+     */
+    private function loadFromFiles(): array
+    {
+        if (! File::isDirectory($this->directory)) {
+            return [];
+        }
+
+        $packs = [];
+        $files = File::glob($this->directory.DIRECTORY_SEPARATOR.'*.json') ?: [];
+        sort($files);
+
+        foreach ($files as $file) {
+            $decoded = json_decode((string) File::get($file), true);
+            if (! is_array($decoded) || empty($decoded['slug'])) {
+                throw new RuntimeException("Format rule pack tidak valid: {$file}");
             }
 
-            $packs = [];
-            $files = File::glob($this->directory.DIRECTORY_SEPARATOR.'*.json') ?: [];
-            sort($files);
+            $packs[(string) $decoded['slug']] = $decoded;
+        }
 
-            foreach ($files as $file) {
-                $decoded = json_decode((string) File::get($file), true);
-                if (! is_array($decoded) || empty($decoded['slug'])) {
-                    throw new RuntimeException("Format rule pack tidak valid: {$file}");
-                }
-
-                $packs[(string) $decoded['slug']] = $decoded;
-            }
-
-            return $packs;
-        });
+        return $packs;
     }
 
     /**
@@ -151,6 +171,11 @@ class RulePackService
 
     public function invalidateCache(): void
     {
-        Cache::forget(self::CACHE_KEY);
+        $this->memoryCache = null;
+        try {
+            Cache::forget(self::CACHE_KEY);
+        } catch (\Throwable) {
+            // Abaikan bila cache store sedang tidak tersedia.
+        }
     }
 }
