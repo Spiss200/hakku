@@ -5,6 +5,7 @@ namespace App\Agents\Tools;
 use App\Models\Approval;
 use App\Models\Complaint;
 use App\Models\DisputeCase;
+use App\Services\Verification\VerifierService;
 
 class SendViaUserTool implements AgentTool
 {
@@ -15,7 +16,7 @@ class SendViaUserTool implements AgentTool
 
     public function description(): string
     {
-        return 'Gerbang pengiriman: HANYA mengizinkan kirim jika ada approval manusia (approved + consent_checked) untuk versi draf ini. Tidak pernah membuat approval.';
+        return 'Gerbang pengiriman: wajib lulus verdict VerifierService untuk versi draf ini DAN ada approval manusia (approved + consent_checked). Tidak pernah membuat approval.';
     }
 
     public function handle(array $args): array
@@ -35,7 +36,19 @@ class SendViaUserTool implements AgentTool
             ];
         }
 
-        // INVARIAN KERAS: read-only check ke approvals; agen DILARANG membuat/menulis record approvals.
+        // Gerbang #1: verdict VerifierService untuk versi & isi draf ini wajib LOLOS
+        if (! VerifierService::hasPassingVerdict($complaint)) {
+            return [
+                'ok' => false,
+                'sent' => false,
+                'blocked' => true,
+                'provider' => 'internal',
+                'reason' => "Pengiriman diblokir: draf v{$complaint->version} belum memiliki verdict Verifier yang valid/lulus.",
+                'summary' => "Diblokir: draf v{$complaint->version} belum lulus verifikasi",
+            ];
+        }
+
+        // Gerbang #2 (INVARIAN KERAS): read-only check ke approvals; agen DILARANG membuat/menulis record approvals.
         $hasHumanApproval = Approval::query()
             ->where('dispute_case_id', $case->id)
             ->where('complaint_id', $complaint->id)
@@ -60,7 +73,7 @@ class SendViaUserTool implements AgentTool
             'sent' => true,
             'blocked' => false,
             'provider' => 'internal',
-            'summary' => "Approval manusia terkonfirmasi untuk draf v{$complaint->version}; siap dikirim oleh pengguna.",
+            'summary' => "Verdict lulus & approval manusia terkonfirmasi untuk draf v{$complaint->version}; siap dikirim oleh pengguna.",
         ];
     }
 }

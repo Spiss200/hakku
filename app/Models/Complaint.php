@@ -18,6 +18,7 @@ class Complaint extends Model
         'subject',
         'body',
         'status',
+        'is_verified',
         'citations',
         'verification_result',
         'tool_log',
@@ -31,12 +32,27 @@ class Complaint extends Model
     {
         return [
             'version' => 'integer',
+            'is_verified' => 'boolean',
             'citations' => 'array',
             'verification_result' => 'array',
             'tool_log' => 'array',
             'latency_ms' => 'integer',
             'sent_at' => 'datetime',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        // Bila isi draf (subject/body/citations/version) berubah tanpa verdict baru, batalkan verdict lama.
+        static::updating(function (Complaint $complaint): void {
+            $contentDirty = $complaint->isDirty(['subject', 'body', 'citations', 'version']);
+            $verdictExplicit = $complaint->isDirty(['verification_result']);
+
+            if ($contentDirty && ! $verdictExplicit) {
+                $complaint->is_verified = false;
+                $complaint->verification_result = null;
+            }
+        });
     }
 
     public function scopeOwnedBy(Builder $query, User|int $user): Builder

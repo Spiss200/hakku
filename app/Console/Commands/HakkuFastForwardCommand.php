@@ -33,8 +33,9 @@ class HakkuFastForwardCommand extends Command
             return self::FAILURE;
         }
 
-        $oldDeadline = $case->deadline_at?->toIso8601String() ?? '(belum diset)';
-        $newDeadline = ($case->deadline_at ? $case->deadline_at->copy() : now())->subDays($days);
+        $tz = (string) config('app.timezone', 'Asia/Jakarta');
+        $oldDeadline = $case->deadline_at?->copy()->setTimezone($tz)->toIso8601String() ?? '(belum diset)';
+        $newDeadline = ($case->deadline_at ? $case->deadline_at->copy()->setTimezone($tz) : now($tz))->subDays($days);
 
         $case->deadline_at = $newDeadline;
         $case->save();
@@ -46,12 +47,13 @@ class HakkuFastForwardCommand extends Command
             ->get();
 
         foreach ($escalations as $escalation) {
-            $escalation->sla_due_at = $escalation->sla_due_at->copy()->subDays($days);
+            $escalation->sla_due_at = $escalation->sla_due_at->copy()->setTimezone($tz)->subDays($days);
             $escalation->save();
             $updatedEscalations++;
         }
 
         $this->warn("SIMULASI WAKTU AKTIF (hanya untuk demo/pengujian — tidak mengubah waktu sistem).");
+        $this->line("Zona waktu : {$tz}");
         $this->line("Kasus      : {$case->case_number} (status: {$case->status})");
         $this->line("Dimajukan  : {$days} hari (deadline/SLA dimundurkan {$days} hari)");
         $this->line("Deadline   : {$oldDeadline} -> {$newDeadline->toIso8601String()}");

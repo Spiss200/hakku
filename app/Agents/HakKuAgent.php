@@ -5,6 +5,7 @@ namespace App\Agents;
 use App\Agents\Tools\ToolRegistry;
 use App\Models\Complaint;
 use App\Models\DisputeCase;
+use App\Services\Verification\VerifierService;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
@@ -25,6 +26,7 @@ class HakKuAgent
 
     public function __construct(
         private ToolRegistry $tools,
+        private VerifierService $verifier,
     ) {}
 
     public function run(DisputeCase $case, bool $fresh = false): AgentRunResult
@@ -121,6 +123,7 @@ class HakKuAgent
                     $state['category'] = (string) $observation['category'];
                     $case->rule_pack_slug = $state['rule_pack_slug'];
                     $case->category = $state['category'];
+                    $case->save();
                 }
             } elseif ($toolName === 'load_rule_pack') {
                 if (! $ok || empty($observation['rule_pack'])) {
@@ -153,14 +156,14 @@ class HakKuAgent
             } elseif ($toolName === 'verify_citations') {
                 $state['verification'] = $observation;
                 if (! ($observation['valid'] ?? false)) {
-                    $errors = $observation['errors'] ?? ['Kutipan tidak valid.'];
-                    $stopReason = 'Verifikasi kutipan menolak draf: '.implode(' ', $errors);
+                    $errors = $observation['errors'] ?? ['Verifikasi gagal.'];
+                    $stopReason = 'Verifikasi menolak draf: '.implode(' ', $errors);
                     $facts['agent_stop_reason'] = $stopReason;
-                    $finalStatus = 'drafting';
+                    $finalStatus = ($observation['has_missing_proofs'] ?? false) ? 'need_evidence' : 'drafting';
                     break;
                 }
 
-                // Draf lulus verifikasi -> simpan versi baru secara idempoten (max(version) + 1)
+                // Draf lulus verifikasi kandidat -> simpan versi baru secara idempoten (max(version) + 1)
                 $draft = $state['draft'];
                 $nextVersion = ((int) $case->complaints()->max('version')) + 1;
 
@@ -173,21 +176,31 @@ class HakKuAgent
                     'recipient_name' => $draft['recipient_name'] ?? $case->merchant_name,
                     'subject' => $draft['subject'],
                     'body' => $draft['body'],
-                    'status' => 'verified',
+                    'status' => 'draft',
+                    'is_verified' => false,
                     'citations' => $draft['citations'] ?? [],
-                    'verification_result' => [
-                        'valid' => true,
-                        'checked_rules' => $observation['checked_rules'] ?? [],
-                        'checked_evidence' => $observation['checked_evidence'] ?? [],
-                        'errors' => [],
-                    ],
+                    'verification_result' => null,
                     'tool_log' => $toolLog,
                     'llm_provider' => $draft['provider'] ?? $state['provider'],
                     'llm_model' => $draft['model'] ?? null,
                     'latency_ms' => (int) ($draft['latency_ms'] ?? 0),
                 ]);
 
-                $state['complaint'] = $complaint;
+                // Verifikasi independen terhadap baris DB yang sudah tersimpan (terikat complaint_id + version + hash)
+                $persistedVerdict = $this->verifier->verify($complaint, persist: true);
+                if (! $persistedVerdict->passes) {
+                    $errs = array_map(static fn (array $i): string => "[{$i['code']}] {$i['message']}", $persistedVerdict->blockers());
+                    $stopReason = 'Verifikasi ulang DB menolak draf: '.implode(' ', $errs);
+                    $facts['agent_stop_reason'] = $stopReason;
+                    $finalStatus = $persistedVerdict->hasBlockerCode('required_proofs') ? 'need_evidence' : 'drafting';
+                    $state['complaint'] = null;
+                    break;
+                }
+
+                $complaint->status = 'verified';
+                $complaint->save();
+
+                $state['complaint'] = $complaint->fresh();
                 $case->citations = $draft['citations'] ?? [];
             } elseif ($toolName === 'schedule_deadline') {
                 if (! empty($observation['deadline_at'])) {
@@ -289,11 +302,12 @@ class HakKuAgent
             ],
             'verify_citations' => [
                 [
-                    'rule_pack_slug' => $state['rule_pack_slug'],
+                    'case' => $case,
+                    'version' => (int) ($state['draft']['version'] ?? (((int) $case->complaints()->max('version')) + 1)),
+                    'subject' => $state['draft']['subject'] ?? '',
                     'body' => $state['draft']['body'] ?? '',
                     'citations' => $state['draft']['citations'] ?? [],
                     'evidence_refs' => $state['draft']['evidence_refs'] ?? [],
-                    'evidence_map' => $state['evidence_map'],
                 ],
                 'kutipan='.count($state['draft']['citations'] ?? []).', bukti='.count($state['draft']['evidence_refs'] ?? []),
             ],

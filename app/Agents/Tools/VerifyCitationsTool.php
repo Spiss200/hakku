@@ -2,13 +2,14 @@
 
 namespace App\Agents\Tools;
 
-use App\Services\AI\ThinkingGuard;
-use App\Services\RulePackService;
+use App\Models\Complaint;
+use App\Models\DisputeCase;
+use App\Services\Verification\VerifierService;
 
 class VerifyCitationsTool implements AgentTool
 {
     public function __construct(
-        private RulePackService $rulePackService,
+        private VerifierService $verifier,
     ) {}
 
     public function name(): string
@@ -18,87 +19,50 @@ class VerifyCitationsTool implements AgentTool
 
     public function description(): string
     {
-        return 'Memvalidasi bahwa setiap kutipan R.. ada di korpus RulePackService dan setiap rujukan bukti B.. ada di peta bukti kasus.';
+        return 'Mendelegasikan verifikasi penuh (kutipan korpus, bukti, sumber klaim, masking, thinking) ke VerifierService independen.';
     }
 
     public function handle(array $args): array
     {
-        $slug = (string) ($args['rule_pack_slug'] ?? '');
-        $body = (string) ($args['body'] ?? '');
-        /** @var array<int, array<string, mixed>> $citations */
-        $citations = is_array($args['citations'] ?? null) ? $args['citations'] : [];
-        /** @var array<int, string> $evidenceRefs */
+        $complaint = $args['complaint'] ?? null;
+        $case = $args['case'] ?? null;
         $evidenceRefs = is_array($args['evidence_refs'] ?? null) ? $args['evidence_refs'] : [];
-        /** @var array<string, array<string, mixed>> $evidenceMap */
-        $evidenceMap = is_array($args['evidence_map'] ?? null) ? $args['evidence_map'] : [];
 
-        $errors = [];
-        $checkedRules = [];
-        $checkedEvidence = [];
-
-        if (ThinkingGuard::hasLeak($body)) {
-            $errors[] = 'Draf masih mengandung tag <think> / penalaran internal.';
-        }
-
-        // Kumpulkan semua rule_id dari daftar citations terstruktur + marker [R..] di isi draf
-        $ruleIds = [];
-        foreach ($citations as $cit) {
-            if (is_array($cit) && ! empty($cit['rule_id'])) {
-                $ruleIds[] = strtoupper(trim((string) $cit['rule_id']));
+        if (! $complaint instanceof Complaint) {
+            $candidate = new Complaint([
+                'dispute_case_id' => $case instanceof DisputeCase ? $case->id : null,
+                'user_id' => $case instanceof DisputeCase ? $case->user_id : null,
+                'version' => (int) ($args['version'] ?? 1),
+                'subject' => (string) ($args['subject'] ?? ''),
+                'body' => (string) ($args['body'] ?? ''),
+                'citations' => is_array($args['citations'] ?? null) ? $args['citations'] : [],
+            ]);
+            if ($case instanceof DisputeCase) {
+                $candidate->setRelation('disputeCase', $case);
             }
-        }
-        if (preg_match_all('/\[(R\d+)\]/i', $body, $matches)) {
-            foreach ($matches[1] as $match) {
-                $ruleIds[] = strtoupper($match);
-            }
-        }
-        $ruleIds = array_values(array_unique($ruleIds));
-
-        if ($ruleIds === []) {
-            $errors[] = 'Draf tidak mencantumkan satu pun kutipan aturan korpus.';
+            $verdict = $this->verifier->verify($candidate, persist: false, extraEvidenceRefs: $evidenceRefs);
+        } else {
+            $verdict = $this->verifier->verify($complaint, persist: true, extraEvidenceRefs: $evidenceRefs);
         }
 
-        foreach ($ruleIds as $ruleId) {
-            $exists = $this->rulePackService->hasCitation($slug, $ruleId);
-            $checkedRules[] = ['rule_id' => $ruleId, 'valid' => $exists];
-            if (! $exists) {
-                $errors[] = "Kutipan aturan palsu / tidak ada di korpus '{$slug}': {$ruleId}.";
-            }
-        }
-
-        // Kumpulkan semua label bukti dari evidence_refs + marker [B..] di isi draf
-        $labels = array_map(static fn ($r): string => strtoupper(trim((string) $r)), $evidenceRefs);
-        if (preg_match_all('/\[(B\d+)\]/i', $body, $evMatches)) {
-            foreach ($evMatches[1] as $match) {
-                $labels[] = strtoupper($match);
-            }
-        }
-        $labels = array_values(array_unique(array_filter($labels)));
-
-        if ($labels === []) {
-            $errors[] = 'Draf tidak merujuk satu pun bukti kasus (B1..).';
-        }
-
-        foreach ($labels as $label) {
-            $exists = isset($evidenceMap[$label]);
-            $checkedEvidence[] = ['label' => $label, 'valid' => $exists];
-            if (! $exists) {
-                $errors[] = "Rujukan bukti tidak ditemukan pada kasus: {$label}.";
-            }
-        }
-
-        $valid = $errors === [];
+        $errors = array_map(
+            static fn (array $issue): string => "[{$issue['code']}] {$issue['message']}",
+            $verdict->blockers()
+        );
 
         return [
-            'ok' => $valid,
-            'valid' => $valid,
-            'checked_rules' => $checkedRules,
-            'checked_evidence' => $checkedEvidence,
+            'ok' => $verdict->passes,
+            'valid' => $verdict->passes,
+            'verdict' => $verdict->toArray(),
+            'checked_rules' => $verdict->citations_checked,
+            'checked_evidence' => $verdict->evidence_refs_checked,
+            'issues' => $verdict->issues,
+            'has_missing_proofs' => $verdict->hasBlockerCode('required_proofs'),
             'errors' => $errors,
             'provider' => 'internal',
-            'summary' => $valid
-                ? 'Validasi lulus ('.count($checkedRules).' aturan korpus, '.count($checkedEvidence).' bukti)'
-                : 'Draf ditolak: '.implode(' ', $errors),
+            'summary' => $verdict->passes
+                ? 'Verifier LOLOS ('.count($verdict->citations_checked).' aturan, '.count($verdict->evidence_refs_checked).' bukti)'
+                : 'Verifier MENOLAK: '.implode(' ', $errors),
         ];
     }
 }

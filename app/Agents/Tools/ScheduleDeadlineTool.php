@@ -44,16 +44,18 @@ class ScheduleDeadlineTool implements AgentTool
             $activeStage = 'merchant';
         }
 
-        $deadlineAt = now()->addDays($slaDays);
+        $tz = (string) config('app.timezone', 'Asia/Jakarta');
+        $deadlineAt = now($tz)->addDays($slaDays);
 
         return [
             'ok' => true,
             'stage' => $activeStage,
             'sla_days' => $slaDays,
+            'timezone' => $tz,
             'deadline_at' => $deadlineAt,
             'deadline_iso' => $deadlineAt->toIso8601String(),
             'provider' => 'internal',
-            'summary' => "Deadline tahap '{$activeStage}' dijadwalkan +{$slaDays} hari ({$deadlineAt->toDateString()})",
+            'summary' => "Deadline tahap '{$activeStage}' dijadwalkan +{$slaDays} hari ({$deadlineAt->toDateString()} {$tz})",
         ];
     }
 }

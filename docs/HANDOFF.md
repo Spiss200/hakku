@@ -9,8 +9,8 @@ Dokumen sumber kebenaran (*single source of truth*) untuk pengembangan **HAKKU**
 - **Repo**: `Spiss200/hakku`
 - **Branch kerja**: `feat/core-hakku` (dibuat dari `main` @ `30447a7`)
 - **Tag titik aman**: `pra-hakku` (`30447a7`)
-- **Task selesai**: `H0` (Fondasi), `H1` (Skema database & model), `H2` (Korpus & dummy seeder), `H3` (Provider LLM + 3 penjaga thinking), `H4` (`HakKuAgent` + 9 tools)
-- **Task berikutnya**: `H5` (Verifier di luar agen + uji negatif kutipan palsu)
+- **Task selesai**: `H0` (Fondasi), `H1` (Skema database & model), `H2` (Korpus & dummy seeder), `H3` (Provider LLM + 3 penjaga thinking), `H4` (`HakKuAgent` + 9 tools), `H5` (Verifier independen + timezone WIB)
+- **Task berikutnya**: `H6` (HTTP, Policy kepemilikan, state machine)
 - **Deadline**: Submit 5 Jan, kode dikunci 6 Jan 23:59
 
 ---
@@ -24,6 +24,7 @@ Dokumen sumber kebenaran (*single source of truth*) untuk pengembangan **HAKKU**
 - Node / npm: `v22.24.0` / `10.9.9`
 - Database runtime (dev): PostgreSQL 16 via Docker di `127.0.0.1:5434`, db/user `hakku` (JANGAN di-refresh oleh test)
 - Database test: SQLite `:memory:` (default `phpunit.xml`) **atau** PostgreSQL `hakku_test` (`DB_CONNECTION=pgsql DB_DATABASE=hakku_test DB_HOST=127.0.0.1 DB_PORT=5434 DB_USERNAME=hakku DB_PASSWORD=secret php artisan test`)
+- Timezone aplikasi: `APP_TIMEZONE=Asia/Jakarta` (`config/app.php`) agar deadline SLA sesuai tanggal lokal WIB
 
 ---
 
@@ -94,7 +95,7 @@ emerald  #177E5B · red      #C0392B · indigo   #2F54C9 · amber    #B26A05 · 
 | **H2** | Korpus `rulepacks/*.json`, `RulePackService`, seeder demo (1 user + 8 kasus) | **Done** | `docs/verifikasi/H2.php` |
 | **H3** | Provider LLM (`Ollama`/`Api`/`Fallback`) + 3 penjaga thinking | **Done** | `docs/verifikasi/H3.sh` |
 | **H4** | `HakKuAgent` loop plan→tool→observe (≥7 langkah, ≤30 detik) | **Done** | `docs/verifikasi/H4.php` |
-| **H5** | Verifier di luar agen + uji negatif kutipan palsu | Pending | `docs/verifikasi/H5.php` |
+| **H5** | Verifier di luar agen + uji negatif kutipan palsu | **Done** | `docs/verifikasi/H5.php` |
 | **H6** | HTTP, Policy kepemilikan, state machine | Pending | `docs/verifikasi/H6.php` |
 | **H7** | UI Blade sesuai Design System + interaksi Alpine | Pending | `docs/verifikasi/H7.sh` |
 | **H8** | Gerbang persetujuan manusia (checkbox wajib, versi draf) | Pending | `docs/verifikasi/H8.php` |
@@ -138,7 +139,25 @@ emerald  #177E5B · red      #C0392B · indigo   #2F54C9 · amber    #B26A05 · 
 
 ---
 
-## 9. Catatan Penting Saat H0
+## 9. Verifier Independen, `hakku:verify`, dan Kode Issue (H5)
+
+- **Menjalankan verifikasi mandiri (di luar agen)**:
+  - `php artisan hakku:verify HK-2026-0001` (verifikasi versi draf terbaru)
+  - `php artisan hakku:verify HK-2026-0001 --draft-version=2` (verifikasi versi tertentu; memakai `--draft-version` agar tidak bentrok dengan flag global Symfony `--version`)
+  - Exit code `0` bila `LOLOS`, `1` bila ditemukan `blocker`.
+- **Prinsip**: `VerifierService` menghitung ulang langsung dari DB + `RulePackService`, tidak pernah mempercayai flag `is_verified` dari agen. Verdict terikat ke `complaint_id`, `version`, dan `content_hash` (SHA-256); mengedit draf otomatis membatalkan verdict lama.
+- **Daftar kode issue (`severity: blocker|warning`)**:
+  - `citation_exists` — kutipan `R..` tidak ada di korpus rule pack kasus.
+  - `evidence_ref_exists` — rujukan bukti `B..` tidak ada pada bukti milik kasus.
+  - `claim_has_source` — klaim nominal, nomor pesanan/referensi, atau tanggal tidak didukung nilai klaim/fakta/bukti.
+  - `sensitive_masked` — nomor kartu/rekening/VA/NIK/OTP telanjang muncul di subject/body draf.
+  - `thinking_clean` — bocoran tag `<think>`/`</think>` atau preamble penalaran internal LLM.
+  - `required_proofs` — jenis bukti wajib rule pack belum terpenuhi.
+  - `pack_match` — rule pack tidak ditemukan atau tidak cocok dengan kategori kasus.
+
+---
+
+## 10. Catatan Penting Saat H0
 
 - Saat H0 dibuat, terdapat **file untracked pra-eksisting** dari pekerjaan skema/model (`app/Models/{Approval,Complaint,DisputeCase,Escalation,Evidence,RulePack}.php` dan 6 file migration `2026_12_21_074321`–`074326`). File tersebut **tidak disentuh dan tidak di-commit di H0** agar di-review khusus pada task **H1**.
 - Pada `package.json`, tercatat `@tailwindcss/vite: ^4.0.0` sekaligus `tailwindcss: ^3.1.0` (bawaan Breeze). Saat mengerjakan H7 nanti, pastikan satu jalur konfigurasi Tailwind yang aktif (saat ini `tailwind.config.js` + `postcss.config.js`).
