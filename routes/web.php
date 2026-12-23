@@ -31,6 +31,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/kasus/{caseNumber}/tolak', [DisputeCaseController::class, 'reject'])->name('cases.reject');
     Route::post('/kasus/{caseNumber}/kirim', [DisputeCaseController::class, 'send'])->name('cases.send');
     Route::post('/kasus/{caseNumber}/eskalasi', [DisputeCaseController::class, 'escalate'])->name('cases.escalate');
+    Route::post('/kasus/{caseNumber}/balasan', [InboxController::class, 'reply'])->name('cases.reply');
 
     Route::post('/kasus/{caseNumber}/bukti', [EvidenceController::class, 'store'])->name('evidence.store');
     Route::get('/kasus/{caseNumber}/bukti/{evidence}/unduh', [EvidenceController::class, 'download'])->name('evidence.download');

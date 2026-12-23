@@ -75,6 +75,50 @@
             :escalations="$case->escalations"
         />
 
+        {{-- Simulasi Balasan Penerima (Sandbox Demo) --}}
+        @if (in_array($case->status, ['sent', 'escalate_ready'], true))
+            <section class="bg-card2 border border-amber/35 rounded-hakku p-4 sm:p-5 shadow-soft flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div class="space-y-0.5">
+                    <div class="flex items-center gap-2">
+                        <span class="font-mono text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber text-white">SIMULASI</span>
+                        <h3 class="text-sm font-semibold text-ink">Simulasi Balasan Penerima (Sandbox)</h3>
+                    </div>
+                    <p class="text-xs text-ink2">
+                        Hanya simulasi demo (bukan balasan nyata). <strong>Dana kembali</strong> menandai menang &amp; mencatat nominal pulih; <strong>Ditolak</strong> menyiapkan tahap eskalasi &amp; draf baru tanpa mengirim.
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <form method="POST" action="{{ route('cases.reply', $case->case_number) }}">
+                        @csrf
+                        <input type="hidden" name="outcome" value="ok">
+                        <button type="submit" class="px-3.5 py-2 rounded-xl bg-emerald text-white text-xs font-semibold hover:opacity-90 transition-colors">
+                            Dana Kembali
+                        </button>
+                    </form>
+                    <form method="POST" action="{{ route('cases.reply', $case->case_number) }}">
+                        @csrf
+                        <input type="hidden" name="outcome" value="no">
+                        <button type="submit" class="px-3.5 py-2 rounded-xl border border-red/35 bg-red/10 text-red text-xs font-semibold hover:bg-red/20 transition-colors">
+                            Ditolak
+                        </button>
+                    </form>
+                </div>
+            </section>
+        @elseif ($case->status === 'won' && !empty($case->facts['recovered_amount']))
+            <section class="bg-emerald/10 border border-emerald/35 rounded-hakku p-4 text-sm text-ink flex flex-wrap items-center justify-between gap-2">
+                <p>
+                    <span class="font-semibold text-emerald">Kasus selesai (menang)</span>
+                    @if (!empty($case->facts['simulated_reply']['is_simulated']))
+                        <span class="font-mono text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber/20 text-amber ml-1">SIMULASI</span>
+                    @endif
+                    — nominal pulih tercatat:
+                </p>
+                <span class="font-mono font-bold text-emerald text-base">
+                    Rp{{ number_format((int) $case->facts['recovered_amount'], 0, ',', '.') }}
+                </span>
+            </section>
+        @endif
+
         {{-- Tab Navigation --}}
         <div role="tablist" aria-label="Detail kasus" class="flex flex-wrap gap-2 border-b border-line pb-3">
             @foreach (['ringkasan' => 'Ringkasan', 'draf' => 'Draf & Persetujuan', 'log' => 'Log Agen', 'bukti' => 'Bukti ('.$case->evidence->count().')'] as $key => $label)

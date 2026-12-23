@@ -9,8 +9,8 @@ Dokumen sumber kebenaran (*single source of truth*) untuk pengembangan **HAKKU**
 - **Repo**: `Spiss200/hakku`
 - **Branch kerja**: `feat/core-hakku` (dibuat dari `main` @ `30447a7`)
 - **Tag titik aman**: `pra-hakku` (`30447a7`)
-- **Task selesai**: `H0` (Fondasi), `H1` (Skema database & model), `H2` (Korpus & dummy seeder), `H3` (Provider LLM + 3 penjaga thinking), `H4` (`HakKuAgent` + 9 tools), `H5` (Verifier independen + timezone WIB), `H6` (HTTP, Policy kepemilikan, state machine, privasi bukti), `H7` (UI Blade Design System + gerbang persetujuan)
-- **Task berikutnya**: `H8` (Penguatan gerbang persetujuan & riwayat versi/diff bila perlu) atau `H9` (Sandbox inbox balasan + scheduler SLA)
+- **Task selesai**: `H0`–`H7`, `H9` (Sandbox penerima + simulasi balasan + scheduler SLA)
+- **Task berikutnya**: `H10` (Feature/unit test lengkap & `RUN_ALL.sh`) atau `H11` (README 9 bagian, `.env.example`, mode demo)
 - **Deadline**: Submit 5 Jan, kode dikunci 6 Jan 23:59
 
 ---
@@ -99,7 +99,7 @@ emerald  #177E5B · red      #C0392B · indigo   #2F54C9 · amber    #B26A05 · 
 | **H6** | HTTP, Policy kepemilikan, state machine | **Done** | `docs/verifikasi/H6.php` |
 | **H7** | UI Blade sesuai Design System + interaksi Alpine | **Done** | `docs/verifikasi/H7.sh` |
 | **H8** | Gerbang persetujuan manusia (checkbox wajib, versi draf) | Pending | `docs/verifikasi/H8.php` |
-| **H9** | Sandbox inbox penerima + balasan simulasi + scheduler SLA | Pending | `docs/verifikasi/H9.php` |
+| **H9** | Sandbox inbox penerima + balasan simulasi + scheduler SLA | **Done** | `docs/verifikasi/H9.php` |
 | **H10** | Feature/unit test lengkap & `RUN_ALL.sh` H1–H9 | Pending | `docs/verifikasi/RUN_ALL.sh` |
 | **H11** | README 9 bagian, `.env.example`, mode/akun demo, catatan deploy API | Pending | `docs/verifikasi/H11.sh` |
 
@@ -168,7 +168,20 @@ emerald  #177E5B · red      #C0392B · indigo   #2F54C9 · amber    #B26A05 · 
 
 ---
 
-## 11. Catatan Penting Saat H0
+## 11. Sandbox Penerima, Simulasi Balasan & Scheduler SLA (H9)
+
+- **Tabel & Service**: `outbox_messages` (`OutboxMessage`) + `App\Services\Sandbox\OutboxService` untuk kanal `merchant`, `platform`, `bank`, `ojk`, `bpsk`, `laps` (semua bertanda `is_simulated = true`).
+- **Halaman `/inbox`**: menampilkan filter chip per kanal, status balasan (`Menunggu Balasan` / `Dana Kembali (Simulasi)` / `Ditolak (Simulasi)`), SLA jatuh tempo (WIB), dan tombol aksi simulasi balasan untuk pemilik kasus.
+- **CLI demo cepat**:
+  - `php artisan hakku:reply HK-2026-0002 ok` — simulasi **dana kembali** (status `won`, catat nominal pulih, deadline selesai).
+  - `php artisan hakku:reply HK-2026-0002 no` — simulasi **ditolak** (status `escalate_ready`, siapkan tahap & draf berikut tanpa mengirim).
+  - `php artisan hakku:scan-deadline` — pindai manual kasus `sent` yang lewat SLA (`Asia/Jakarta`), idempoten, menyiapkan draf tahap berikut tanpa mengirim. Tambahkan `--queue` untuk memasukkannya ke database queue.
+- **Scheduler**: `ScanOverdueDeadlinesJob` terjadwal **per jam** (`routes/console.php`, timezone `Asia/Jakarta`, `withoutOverlapping()`).
+- **Invarian HITL**: baik `simulateReply('no')` maupun `scanOverdueDeadlines` **tidak pernah** membuat approval dan **tidak pernah** mengirim surat otomatis.
+
+---
+
+## 12. Catatan Penting Saat H0
 
 - Saat H0 dibuat, terdapat **file untracked pra-eksisting** dari pekerjaan skema/model (`app/Models/{Approval,Complaint,DisputeCase,Escalation,Evidence,RulePack}.php` dan 6 file migration `2026_12_21_074321`–`074326`). File tersebut **tidak disentuh dan tidak di-commit di H0** agar di-review khusus pada task **H1**.
 - Pada `package.json`, tercatat `@tailwindcss/vite: ^4.0.0` sekaligus `tailwindcss: ^3.1.0` (bawaan Breeze). Saat mengerjakan H7 nanti, pastikan satu jalur konfigurasi Tailwind yang aktif (saat ini `tailwind.config.js` + `postcss.config.js`).

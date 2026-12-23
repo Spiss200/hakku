@@ -7,6 +7,7 @@ use App\Models\Complaint;
 use App\Models\DisputeCase;
 use App\Models\Escalation;
 use App\Models\Evidence;
+use App\Models\OutboxMessage;
 use App\Models\User;
 use App\Services\Verification\VerifierService;
 use Illuminate\Database\Seeder;
@@ -376,6 +377,44 @@ class DisputeCaseSeeder extends Seeder
                             'consent_checked' => $approvalData['consent_checked'],
                             'consent_text' => $approvalData['consent_text'],
                             'decided_at' => $approvalData['decided_at'],
+                        ]
+                    );
+                }
+
+                // Catat ke sandbox outbox untuk surat yang sudah terkirim
+                if (($complaintData['status'] ?? null) === 'sent' || ! empty($complaintData['sent_at'])) {
+                    $replyStatus = match ($case->status) {
+                        'won' => 'refunded',
+                        'lost' => 'rejected',
+                        default => 'waiting',
+                    };
+                    $channel = in_array($complaint->recipient_stage, OutboxMessage::CHANNELS, true)
+                        ? $complaint->recipient_stage
+                        : 'merchant';
+
+                    OutboxMessage::query()->updateOrCreate(
+                        [
+                            'dispute_case_id' => $case->id,
+                            'complaint_id' => $complaint->id,
+                            'channel' => $channel,
+                        ],
+                        [
+                            'user_id' => $demoUser->id,
+                            'recipient_name' => $complaint->recipient_name,
+                            'complaint_version' => $complaint->version,
+                            'subject' => $complaint->subject,
+                            'body_summary' => mb_substr(trim((string) preg_replace('/\s+/', ' ', (string) $complaint->body)), 0, 320),
+                            'sla_due_at' => $case->deadline_at,
+                            'sent_at' => $complaint->sent_at ?? now(),
+                            'reply_status' => $replyStatus,
+                            'replied_at' => in_array($replyStatus, ['refunded', 'rejected'], true) ? $case->resolved_at : null,
+                            'reply_note' => match ($replyStatus) {
+                                'refunded' => 'SIMULASI: Dana dikembalikan penuh ke rekening pengguna.',
+                                'rejected' => 'SIMULASI: Pengaduan ditolak oleh penerima.',
+                                default => null,
+                            },
+                            'is_simulated' => true,
+                            'recovered_amount' => $replyStatus === 'refunded' ? (int) $case->claim_amount : null,
                         ]
                     );
                 }

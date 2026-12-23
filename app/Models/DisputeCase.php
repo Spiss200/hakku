@@ -80,4 +80,9 @@ class DisputeCase extends Model
     {
         return $this->hasMany(Escalation::class)->orderBy('level');
     }
+
+    public function outboxMessages(): HasMany
+    {
+        return $this->hasMany(OutboxMessage::class)->orderByDesc('sent_at');
+    }
 }

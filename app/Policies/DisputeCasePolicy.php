@@ -52,6 +52,11 @@ class DisputeCasePolicy
         return (int) $user->id === (int) $disputeCase->user_id;
     }
 
+    public function reply(User $user, DisputeCase $disputeCase): bool
+    {
+        return (int) $user->id === (int) $disputeCase->user_id;
+    }
+
     public function downloadEvidence(User $user, DisputeCase $disputeCase): bool
     {
         return (int) $user->id === (int) $disputeCase->user_id;

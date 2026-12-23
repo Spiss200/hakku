@@ -14,6 +14,7 @@ use App\Models\Escalation;
 use App\Models\Evidence;
 use App\Services\CaseStateMachine;
 use App\Services\RulePackService;
+use App\Services\Sandbox\OutboxService;
 use App\Services\Verification\VerifierService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -27,6 +28,7 @@ class DisputeCaseController extends Controller
         private RulePackService $rulePackService,
         private CaseStateMachine $stateMachine,
         private VerifierService $verifier,
+        private OutboxService $outboxService,
     ) {}
 
     public function dashboard(Request $request): View
@@ -511,6 +513,8 @@ class DisputeCaseController extends Controller
 
         $this->stateMachine->transition($case, 'sent');
 
+        $slaDueAt = $case->deadline_at ?? $sentAt->copy()->addDays(7);
+
         Escalation::query()->updateOrCreate(
             [
                 'dispute_case_id' => $case->id,
@@ -521,14 +525,17 @@ class DisputeCaseController extends Controller
                 'user_id' => $case->user_id,
                 'recipient_name' => $complaint->recipient_name ?: $case->merchant_name,
                 'status' => 'sent',
-                'sla_due_at' => $case->deadline_at ?? $sentAt->copy()->addDays(7),
+                'sla_due_at' => $slaDueAt,
                 'sent_at' => $sentAt,
             ]
         );
 
+        // Catat ke sandbox outbox (simulasi, bukan kirim sungguhan)
+        $this->outboxService->recordSent($case, $complaint, $sentAt, $slaDueAt);
+
         return redirect()
             ->route('cases.show', $case->case_number)
-            ->with('success', "Surat pengaduan v{$complaint->version} berhasil dikirim (simulasi sandbox) ke {$complaint->recipient_name}.");
+            ->with('success', "Surat pengaduan v{$complaint->version} berhasil dicatat ke sandbox outbox (SIMULASI) untuk {$complaint->recipient_name}.");
     }
 
     public function escalate(Request $request, string $caseNumber): RedirectResponse
