@@ -8,10 +8,20 @@
         $deadlineWib = $case->deadline_at?->copy()->setTimezone($tz);
         $verdictData = is_array($latestComplaint?->verification_result) ? $latestComplaint->verification_result : null;
         $verdictIssues = is_array($verdictData['issues'] ?? null) ? $verdictData['issues'] : [];
-        $canApprove = $case->status === 'approval' && $latestComplaint && $hasPassingVerdict;
-        $canEscalate = in_array($case->status, ['sent', 'escalate_ready'], true);
-        $canReject = $case->status === 'approval';
-        $canSendOnly = $case->status === 'approval' && $latestComplaint && $hasPassingVerdict && $hasHumanApproval;
+        $hasUnsentDraft = $latestComplaint && $latestComplaint->sent_at === null;
+        $canApprove = in_array($case->status, ['approval', 'escalate_ready'], true) && $hasUnsentDraft && $hasPassingVerdict;
+        $ladderSteps = $rulePack['escalation_ladder'] ?? [];
+        $currentStageIdx = -1;
+        foreach ($ladderSteps as $i => $stepItem) {
+            if (($stepItem['channel'] ?? $stepItem['stage'] ?? null) === ($case->current_stage ?: 'merchant')) {
+                $currentStageIdx = $i;
+                break;
+            }
+        }
+        $hasNextStage = isset($ladderSteps[$currentStageIdx + 1]);
+        $canEscalate = $case->status === 'sent' && $hasNextStage;
+        $canReject = in_array($case->status, ['approval', 'escalate_ready'], true) && $hasUnsentDraft;
+        $canSendOnly = $canApprove && $hasHumanApproval;
         $initialTab = request()->query('tab', $latestComplaint ? 'draf' : 'ringkasan');
         if (!in_array($initialTab, ['ringkasan', 'draf', 'log', 'bukti'], true)) {
             $initialTab = 'ringkasan';
@@ -75,8 +85,72 @@
             :escalations="$case->escalations"
         />
 
+        {{-- Panel Tinjau & Setujui Eskalasi (H9.1) --}}
+        @if ($case->status === 'escalate_ready')
+            <section class="bg-card border-2 border-plum/40 rounded-hakku p-5 shadow-soft flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="space-y-1.5 min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="font-mono text-[11px] font-bold uppercase px-2 py-0.5 rounded bg-plum text-white">
+                            Tinjau &amp; Setujui Eskalasi
+                        </span>
+                        <span class="font-mono text-xs px-2 py-0.5 rounded bg-paper2 border border-line text-ink">
+                            Tahap: {{ strtoupper($case->current_stage ?: 'platform') }}
+                        </span>
+                        @if ($hasUnsentDraft)
+                            <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded-full {{ $hasPassingVerdict ? 'bg-emerald/15 text-emerald border border-emerald/30' : 'bg-red/15 text-red border border-red/30' }}">
+                                Draf v{{ $latestComplaint->version }} · {{ $hasPassingVerdict ? 'VERDICT: LOLOS' : 'PERLU VERIFIKASI' }}
+                            </span>
+                        @endif
+                    </div>
+                    <p class="text-sm text-ink2">
+                        @if ($hasUnsentDraft)
+                            Draf eskalasi ke kanal <strong>{{ strtoupper($latestComplaint->recipient_stage) }}</strong> telah disiapkan. Tinjau isinya terlebih dahulu; pengiriman tetap membutuhkan persetujuan dan centang izin Anda.
+                        @else
+                            Kasus siap dieskalasi ke tahap <strong>{{ strtoupper($case->current_stage) }}</strong>, namun belum ada draf eskalasi baru yang belum dikirim. Jalankan agen untuk menyusun draf.
+                        @endif
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <button
+                        type="button"
+                        @click="tab = 'draf'"
+                        class="px-3.5 py-2 rounded-xl border border-line bg-card2 text-xs font-semibold text-ink hover:bg-paper2 transition-colors"
+                    >
+                        Lihat Draf
+                    </button>
+                    @if ($canReject)
+                        <button
+                            type="button"
+                            @click="$dispatch('open-modal', 'reject-modal')"
+                            class="px-3.5 py-2 rounded-xl border border-red/35 bg-red/10 text-xs font-semibold text-red hover:bg-red/20 transition-colors"
+                        >
+                            Tolak
+                        </button>
+                    @endif
+                    @if ($canSendOnly)
+                        <form method="POST" action="{{ route('cases.send', $case->case_number) }}">
+                            @csrf
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald text-white text-xs font-semibold hover:opacity-90 shadow-soft transition-colors">
+                                Kirim Eskalasi
+                            </button>
+                        </form>
+                    @elseif ($hasUnsentDraft)
+                        <button
+                            type="button"
+                            @click="$dispatch('open-modal', 'approve-modal')"
+                            @disabled(!$canApprove)
+                            class="px-4 py-2 rounded-xl text-xs font-semibold shadow-soft transition-colors {{ $canApprove ? 'bg-deep text-brass3 hover:bg-deep2' : 'bg-paper2 text-ink3 border border-line cursor-not-allowed' }}"
+                        >
+                            Setujui &amp; Kirim
+                        </button>
+                    @endif
+                </div>
+            </section>
+        @endif
+
         {{-- Simulasi Balasan Penerima (Sandbox Demo) --}}
-        @if (in_array($case->status, ['sent', 'escalate_ready'], true))
+        @if ($case->status === 'sent')
             <section class="bg-card2 border border-amber/35 rounded-hakku p-4 sm:p-5 shadow-soft flex flex-col md:flex-row md:items-center justify-between gap-3">
                 <div class="space-y-0.5">
                     <div class="flex items-center gap-2">

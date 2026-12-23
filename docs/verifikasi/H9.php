@@ -143,7 +143,43 @@ try {
     if ($hasApprovalNewDraft) {
         $fail('Draf eskalasi tidak boleh memiliki approval otomatis.');
     }
-    echo "[5/5] OK: eskalasi idempoten (0 duplikasi) dan invarian HITL utuh (draf baru tanpa approval)\n";
+    echo "[5/6] OK: eskalasi idempoten (0 duplikasi) dan invarian HITL utuh (draf baru tanpa approval)\n";
+
+    // -- HARUS: tangga penuh 3 anak tangga (merchant -> platform -> bpsk -> won) berjalan mulus dengan 3 approval manusia
+    $ladderCase = $makeSentFixture($user, 'HK-H9-LADDER', 'refund_ecommerce', 'refund-ecommerce', 'merchant');
+    $expectedNextStages = ['platform', 'bpsk'];
+    foreach ($expectedNextStages as $expectedStage) {
+        $rej = $outboxService->simulateReply($ladderCase->fresh(), 'no');
+        if ($rej['status'] !== 'escalate_ready' || $rej['next_stage'] !== $expectedStage || ! $rej['draft']) {
+            $fail("Tangga eskalasi gagal menyiapkan tahap {$expectedStage}.");
+        }
+        $nextDraft = $rej['draft'];
+        Approval::query()->create([
+            'dispute_case_id' => $ladderCase->id,
+            'complaint_id' => $nextDraft->id,
+            'user_id' => $user->id,
+            'decision' => 'approved',
+            'consent_checked' => true,
+            'consent_text' => 'AI menyusun, saya yang menyetujui dan mengirim.',
+            'decided_at' => now('Asia/Jakarta'),
+        ]);
+        $sentAt = now('Asia/Jakarta');
+        $nextDraft->status = 'sent';
+        $nextDraft->sent_at = $sentAt;
+        $nextDraft->save();
+        $ladderCase->refresh();
+        $ladderCase->status = 'sent';
+        $ladderCase->current_stage = $expectedStage;
+        $ladderCase->save();
+        $outboxService->recordSent($ladderCase, $nextDraft, $sentAt, $sentAt->copy()->addDays(14));
+    }
+    $finalWin = $outboxService->simulateReply($ladderCase->fresh(), 'ok');
+    $approvalCount = Approval::query()->where('dispute_case_id', $ladderCase->id)->count();
+    $outboxCount = OutboxMessage::query()->where('dispute_case_id', $ladderCase->id)->count();
+    if ($finalWin['status'] !== 'won' || $approvalCount !== 3 || $outboxCount !== 3) {
+        $fail("Tangga penuh gagal (status={$finalWin['status']}, approvals={$approvalCount}, outbox={$outboxCount}).");
+    }
+    echo "[6/6] OK: tangga penuh merchant -> platform -> bpsk -> won (approvals={$approvalCount}, outbox={$outboxCount})\n";
 } finally {
     DB::rollBack();
 }

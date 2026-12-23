@@ -385,11 +385,11 @@ class DisputeCaseController extends Controller
         $case = $this->findCase($caseNumber);
         Gate::authorize('approve', $case);
 
-        if ($case->status !== 'approval') {
+        if (! in_array($case->status, ['approval', 'escalate_ready'], true)) {
             throw new InvalidTransitionException(
-                "Persetujuan hanya dapat diberikan saat kasus berstatus 'Menunggu Persetujuan' (saat ini: ".CaseStateMachine::label($case->status).').',
+                "Persetujuan hanya dapat diberikan saat kasus berstatus 'Menunggu Persetujuan' atau 'Siap Eskalasi' (saat ini: ".CaseStateMachine::label($case->status).').',
                 from: $case->status,
-                to: 'approval',
+                to: 'sent',
             );
         }
 
@@ -402,11 +402,19 @@ class DisputeCaseController extends Controller
             throw new InvalidTransitionException('Draf pengaduan untuk disetujui tidak ditemukan.', $case->status, 'sent');
         }
 
+        if ($complaint->sent_at !== null) {
+            throw new InvalidTransitionException(
+                "Draf v{$complaint->version} sudah dikirim sebelumnya. Susun draf tahap berikutnya terlebih dahulu.",
+                from: $case->status,
+                to: 'sent',
+            );
+        }
+
         if (! VerifierService::hasPassingVerdict($complaint)) {
             throw new InvalidTransitionException(
                 "Draf v{$complaint->version} belum lulus verifikasi independen. Jalankan verifikasi ulang terlebih dahulu.",
                 from: $case->status,
-                to: 'approval',
+                to: 'sent',
             );
         }
 
@@ -419,7 +427,7 @@ class DisputeCaseController extends Controller
             'consent_checked' => true,
             'consent_text' => ApproveComplaintRequest::CONSENT_TEXT,
             'notes' => $request->validated('notes'),
-            'decided_at' => now(),
+            'decided_at' => now((string) config('app.timezone', 'Asia/Jakarta')),
         ]);
 
         // Jika tombol "Setujui & Kirim" ditekan sekaligus dalam satu aksi manusia
@@ -506,36 +514,58 @@ class DisputeCaseController extends Controller
             );
         }
 
-        $sentAt = now((string) config('app.timezone', 'Asia/Jakarta'));
+        $tz = (string) config('app.timezone', 'Asia/Jakarta');
+        $sentAt = now($tz);
+        $stage = strtolower((string) ($complaint->recipient_stage ?: $case->current_stage ?: 'merchant'));
+        $stageSlaDays = $this->slaDaysForStage($case, $stage);
+        $slaDueAt = $sentAt->copy()->addDays($stageSlaDays);
+
         $complaint->status = 'sent';
         $complaint->sent_at = $sentAt;
         $complaint->save();
 
+        // Sinkronkan tahap aktif, step, dan reset deadline SLA sesuai tahap yang dikirim (Asia/Jakarta)
+        $facts = is_array($case->facts) ? $case->facts : [];
+        $currentStep = ((int) ($facts['step'] ?? 0)) + 1;
+        $facts['step'] = $currentStep;
+
+        $case->facts = $facts;
+        $case->current_stage = $stage;
+        $case->deadline_at = $slaDueAt;
         $this->stateMachine->transition($case, 'sent');
 
-        $slaDueAt = $case->deadline_at ?? $sentAt->copy()->addDays(7);
+        $existingEscalation = $case->escalations()
+            ->where('stage', $stage)
+            ->where('status', 'ready')
+            ->orderByDesc('level')
+            ->first();
 
-        Escalation::query()->updateOrCreate(
-            [
+        if ($existingEscalation) {
+            $existingEscalation->recipient_name = $complaint->recipient_name ?: $existingEscalation->recipient_name;
+            $existingEscalation->status = 'sent';
+            $existingEscalation->sla_due_at = $slaDueAt;
+            $existingEscalation->sent_at = $sentAt;
+            $existingEscalation->save();
+        } else {
+            $nextLevel = ((int) $case->escalations()->max('level')) + 1;
+            Escalation::query()->create([
                 'dispute_case_id' => $case->id,
-                'stage' => $case->current_stage ?: 'merchant',
-                'level' => 1,
-            ],
-            [
                 'user_id' => $case->user_id,
+                'stage' => $stage,
+                'level' => $nextLevel,
                 'recipient_name' => $complaint->recipient_name ?: $case->merchant_name,
                 'status' => 'sent',
                 'sla_due_at' => $slaDueAt,
                 'sent_at' => $sentAt,
-            ]
-        );
+            ]);
+        }
 
         // Catat ke sandbox outbox (simulasi, bukan kirim sungguhan)
         $this->outboxService->recordSent($case, $complaint, $sentAt, $slaDueAt);
 
         return redirect()
             ->route('cases.show', $case->case_number)
-            ->with('success', "Surat pengaduan v{$complaint->version} berhasil dicatat ke sandbox outbox (SIMULASI) untuk {$complaint->recipient_name}.");
+            ->with('success', "Surat pengaduan v{$complaint->version} berhasil dicatat ke sandbox outbox (SIMULASI) untuk {$complaint->recipient_name} (tahap ".strtoupper($stage).", SLA +{$stageSlaDays} hari).");
     }
 
     public function escalate(Request $request, string $caseNumber): RedirectResponse
@@ -543,27 +573,17 @@ class DisputeCaseController extends Controller
         $case = $this->findCase($caseNumber);
         Gate::authorize('escalate', $case);
 
-        if (! in_array($case->status, ['sent', 'escalate_ready'], true)) {
+        // Cegah melompati anak tangga ladder: eskalasi manual hanya boleh dari status 'sent'
+        if ($case->status !== 'sent') {
             throw new InvalidTransitionException(
-                'Eskalasi hanya diperbolehkan dari status Terkirim atau Siap Eskalasi (saat ini: '.CaseStateMachine::label($case->status).').',
+                'Eskalasi tahap berikutnya hanya diperbolehkan setelah surat tahap saat ini berstatus Terkirim (saat ini: '.CaseStateMachine::label($case->status).'). Tidak dapat melompati anak tangga eskalasi.',
                 from: $case->status,
                 to: 'escalate_ready',
             );
         }
 
-        $pack = $case->rule_pack_slug ? $this->rulePackService->find($case->rule_pack_slug) : null;
-        $ladder = $pack['escalation_ladder'] ?? config('hakku.sla.escalation_ladder', []);
-
-        $currentIndex = -1;
-        foreach ($ladder as $idx => $step) {
-            if (($step['channel'] ?? $step['stage'] ?? null) === $case->current_stage) {
-                $currentIndex = $idx;
-                break;
-            }
-        }
-
-        $nextStep = $ladder[$currentIndex + 1] ?? null;
-        if (! is_array($nextStep)) {
+        $nextStep = $this->outboxService->nextLadderStep($case);
+        if ($nextStep === null) {
             throw new InvalidTransitionException(
                 'Kasus sudah berada pada tahap eskalasi tertinggi dalam korpus aturan.',
                 from: $case->status,
@@ -571,34 +591,27 @@ class DisputeCaseController extends Controller
             );
         }
 
-        $nextStage = (string) ($nextStep['channel'] ?? $nextStep['stage'] ?? 'bpsk');
-        $nextSlaDays = (int) ($nextStep['sla_days'] ?? 14);
-        $nextLevel = ((int) $case->escalations()->max('level')) + 1;
-        $tz = (string) config('app.timezone', 'Asia/Jakarta');
-        $slaDueAt = now($tz)->addDays($nextSlaDays);
-
-        Escalation::query()->create([
-            'dispute_case_id' => $case->id,
-            'user_id' => $case->user_id,
-            'stage' => $nextStage,
-            'level' => $nextLevel,
-            'recipient_name' => strtoupper($nextStage),
-            'status' => 'ready',
-            'sla_due_at' => $slaDueAt,
-        ]);
-
-        $case->current_stage = $nextStage;
-        $case->deadline_at = $slaDueAt;
-
-        if ($case->status === 'sent') {
-            $this->stateMachine->transition($case, 'escalate_ready');
-        } else {
-            $case->save();
-        }
+        $result = $this->outboxService->prepareEscalation(
+            $case,
+            reason: 'Pengajuan eskalasi manual oleh pengguna.',
+            prepareDraft: true,
+        );
 
         return redirect()
             ->route('cases.show', $case->case_number)
-            ->with('success', 'Eskalasi disiapkan ke tahap '.strtoupper($nextStage)." (SLA +{$nextSlaDays} hari).");
+            ->with('success', $result['message']);
+    }
+
+    private function slaDaysForStage(DisputeCase $case, string $stage): int
+    {
+        $pack = $case->rule_pack_slug ? $this->rulePackService->find($case->rule_pack_slug) : null;
+        foreach ($pack['escalation_ladder'] ?? [] as $step) {
+            if (($step['channel'] ?? $step['stage'] ?? null) === $stage) {
+                return (int) ($step['sla_days'] ?? 7);
+            }
+        }
+
+        return (int) config('hakku.sla.default_days', 7);
     }
 
     public function destroy(string $caseNumber): RedirectResponse

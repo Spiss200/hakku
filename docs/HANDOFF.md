@@ -9,7 +9,7 @@ Dokumen sumber kebenaran (*single source of truth*) untuk pengembangan **HAKKU**
 - **Repo**: `Spiss200/hakku`
 - **Branch kerja**: `feat/core-hakku` (dibuat dari `main` @ `30447a7`)
 - **Tag titik aman**: `pra-hakku` (`30447a7`)
-- **Task selesai**: `H0`–`H7`, `H9` (Sandbox penerima + simulasi balasan + scheduler SLA)
+- **Task selesai**: `H0`–`H7`, `H9`, `H9.1` (Gerbang persetujuan eskalasi + uji tangga penuh)
 - **Task berikutnya**: `H10` (Feature/unit test lengkap & `RUN_ALL.sh`) atau `H11` (README 9 bagian, `.env.example`, mode demo)
 - **Deadline**: Submit 5 Jan, kode dikunci 6 Jan 23:59
 
@@ -178,6 +178,17 @@ emerald  #177E5B · red      #C0392B · indigo   #2F54C9 · amber    #B26A05 · 
   - `php artisan hakku:scan-deadline` — pindai manual kasus `sent` yang lewat SLA (`Asia/Jakarta`), idempoten, menyiapkan draf tahap berikut tanpa mengirim. Tambahkan `--queue` untuk memasukkannya ke database queue.
 - **Scheduler**: `ScanOverdueDeadlinesJob` terjadwal **per jam** (`routes/console.php`, timezone `Asia/Jakarta`, `withoutOverlapping()`).
 - **Invarian HITL**: baik `simulateReply('no')` maupun `scanOverdueDeadlines` **tidak pernah** membuat approval dan **tidak pernah** mengirim surat otomatis.
+- **Perbaikan Gerbang Persetujuan Eskalasi (`H9.1`)**:
+  - Keputusan desain: memperluas `approve()` (dan `reject()`) agar menerima status **`approval` DAN `escalate_ready`** (bukan menambah transisi `escalate_ready → approval`) agar status **Siap Eskalasi** tetap jelas sampai manusia menyetujui & mengirim draf tahap berikut.
+  - Peta transisi terbaru `CaseStateMachine::TRANSITIONS`:
+    - `need_evidence` → `['drafting']`
+    - `drafting` → `['need_evidence', 'approval']`
+    - `approval` → `['drafting', 'sent']`
+    - `sent` → `['escalate_ready', 'won', 'lost']`
+    - `escalate_ready` → `['drafting', 'sent', 'won', 'lost']`
+    - `won` / `lost` → `[]`
+  - Setiap pengiriman tahap baru (`performSend`) menaikkan `facts.step`, mereset `deadline_at` sesuai SLA tahap aktif (`Asia/Jakarta`), memperbarui baris `escalations` pada level yang benar, dan mencatat `outbox_messages` baru (`is_simulated = true`).
+  - Eskalasi manual (`escalate()`) hanya boleh dari status `sent`, sehingga tidak ada anak tangga ladder yang bisa dilompati.
 
 ---
 

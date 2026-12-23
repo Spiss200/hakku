@@ -18,7 +18,7 @@ class CaseStateMachine
         'drafting' => ['need_evidence', 'approval'],
         'approval' => ['drafting', 'sent'],
         'sent' => ['escalate_ready', 'won', 'lost'],
-        'escalate_ready' => ['sent', 'won', 'lost'],
+        'escalate_ready' => ['drafting', 'sent', 'won', 'lost'],
         'won' => [],
         'lost' => [],
     ];
