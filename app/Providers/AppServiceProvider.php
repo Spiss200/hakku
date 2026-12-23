@@ -13,8 +13,11 @@ use App\Agents\Tools\ScheduleDeadlineTool;
 use App\Agents\Tools\SendViaUserTool;
 use App\Agents\Tools\ToolRegistry;
 use App\Agents\Tools\VerifyCitationsTool;
+use App\Models\DisputeCase;
+use App\Policies\DisputeCasePolicy;
 use App\Services\AI\LlmManager;
 use App\Services\AI\LlmProvider;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -49,6 +52,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        Gate::policy(DisputeCase::class, DisputeCasePolicy::class);
     }
 }

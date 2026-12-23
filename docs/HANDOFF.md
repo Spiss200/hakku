@@ -9,8 +9,8 @@ Dokumen sumber kebenaran (*single source of truth*) untuk pengembangan **HAKKU**
 - **Repo**: `Spiss200/hakku`
 - **Branch kerja**: `feat/core-hakku` (dibuat dari `main` @ `30447a7`)
 - **Tag titik aman**: `pra-hakku` (`30447a7`)
-- **Task selesai**: `H0` (Fondasi), `H1` (Skema database & model), `H2` (Korpus & dummy seeder), `H3` (Provider LLM + 3 penjaga thinking), `H4` (`HakKuAgent` + 9 tools), `H5` (Verifier independen + timezone WIB)
-- **Task berikutnya**: `H6` (HTTP, Policy kepemilikan, state machine)
+- **Task selesai**: `H0` (Fondasi), `H1` (Skema database & model), `H2` (Korpus & dummy seeder), `H3` (Provider LLM + 3 penjaga thinking), `H4` (`HakKuAgent` + 9 tools), `H5` (Verifier independen + timezone WIB), `H6` (HTTP, Policy kepemilikan, state machine, privasi bukti)
+- **Task berikutnya**: `H7` (UI Blade sesuai Design System + interaksi Alpine)
 - **Deadline**: Submit 5 Jan, kode dikunci 6 Jan 23:59
 
 ---
@@ -96,7 +96,7 @@ emerald  #177E5B · red      #C0392B · indigo   #2F54C9 · amber    #B26A05 · 
 | **H3** | Provider LLM (`Ollama`/`Api`/`Fallback`) + 3 penjaga thinking | **Done** | `docs/verifikasi/H3.sh` |
 | **H4** | `HakKuAgent` loop plan→tool→observe (≥7 langkah, ≤30 detik) | **Done** | `docs/verifikasi/H4.php` |
 | **H5** | Verifier di luar agen + uji negatif kutipan palsu | **Done** | `docs/verifikasi/H5.php` |
-| **H6** | HTTP, Policy kepemilikan, state machine | Pending | `docs/verifikasi/H6.php` |
+| **H6** | HTTP, Policy kepemilikan, state machine | **Done** | `docs/verifikasi/H6.php` |
 | **H7** | UI Blade sesuai Design System + interaksi Alpine | Pending | `docs/verifikasi/H7.sh` |
 | **H8** | Gerbang persetujuan manusia (checkbox wajib, versi draf) | Pending | `docs/verifikasi/H8.php` |
 | **H9** | Sandbox inbox penerima + balasan simulasi + scheduler SLA | Pending | `docs/verifikasi/H9.php` |
