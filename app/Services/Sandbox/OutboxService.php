@@ -4,6 +4,7 @@ namespace App\Services\Sandbox;
 
 use App\Agents\Tools\DraftComplaintTool;
 use App\Exceptions\InvalidTransitionException;
+use App\Models\Approval;
 use App\Models\Complaint;
 use App\Models\DisputeCase;
 use App\Models\Escalation;
@@ -24,8 +25,41 @@ class OutboxService
     ) {}
 
     /**
+     * Penjaga HITL di lapisan service (bukan hanya controller).
+     * Jalur apa pun (HTTP, job, CLI) WAJIB tertahan bila verdict versi ini belum LOLOS
+     * atau belum ada record approval manusia dengan centang izin.
+     */
+    public function assertReadyToSend(DisputeCase $case, Complaint $complaint): void
+    {
+        if (! VerifierService::hasPassingVerdict($complaint)) {
+            throw new InvalidTransitionException(
+                "Pengiriman ditolak: draf v{$complaint->version} belum lulus verdict verifier.",
+                from: (string) $case->status,
+                to: 'sent',
+            );
+        }
+
+        $hasApproval = Approval::query()
+            ->where('dispute_case_id', $case->id)
+            ->where('complaint_id', $complaint->id)
+            ->where('user_id', $case->user_id)
+            ->where('decision', 'approved')
+            ->where('consent_checked', true)
+            ->exists();
+
+        if (! $hasApproval) {
+            throw new InvalidTransitionException(
+                "Pengiriman ditolak: draf v{$complaint->version} belum memiliki persetujuan manusia dengan centang izin.",
+                from: (string) $case->status,
+                to: 'sent',
+            );
+        }
+    }
+
+    /**
      * Catat surat keluar ke sandbox outbox (SIMULASI, bukan pengiriman sungguhan).
      * Idempoten per (dispute_case_id, complaint_id, channel).
+     * Dijaga langsung oleh assertReadyToSend() agar jalur HTTP/CLI/job tidak bisa mem-bypass HITL.
      */
     public function recordSent(
         DisputeCase $case,
@@ -33,6 +67,8 @@ class OutboxService
         ?CarbonInterface $sentAt = null,
         ?CarbonInterface $slaDueAt = null,
     ): OutboxMessage {
+        $this->assertReadyToSend($case, $complaint);
+
         $tz = (string) config('app.timezone', 'Asia/Jakarta');
         $sent = ($sentAt ? $sentAt->copy() : now($tz))->setTimezone($tz);
 

@@ -490,29 +490,8 @@ class DisputeCaseController extends Controller
     {
         $this->stateMachine->assertTransition($case, 'sent');
 
-        if (! VerifierService::hasPassingVerdict($complaint)) {
-            throw new InvalidTransitionException(
-                "Pengiriman ditolak: draf v{$complaint->version} belum lulus verdict verifier.",
-                from: $case->status,
-                to: 'sent',
-            );
-        }
-
-        $hasApproval = Approval::query()
-            ->where('dispute_case_id', $case->id)
-            ->where('complaint_id', $complaint->id)
-            ->where('user_id', $case->user_id)
-            ->where('decision', 'approved')
-            ->where('consent_checked', true)
-            ->exists();
-
-        if (! $hasApproval) {
-            throw new InvalidTransitionException(
-                "Pengiriman ditolak: draf v{$complaint->version} belum memiliki persetujuan manusia dengan centang izin.",
-                from: $case->status,
-                to: 'sent',
-            );
-        }
+        // Penjaga HITL terpusat di lapisan service (verdict LOLOS + approval manusia untuk versi ini)
+        $this->outboxService->assertReadyToSend($case, $complaint);
 
         $tz = (string) config('app.timezone', 'Asia/Jakarta');
         $sentAt = now($tz);

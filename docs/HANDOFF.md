@@ -9,8 +9,8 @@ Dokumen sumber kebenaran (*single source of truth*) untuk pengembangan **HAKKU**
 - **Repo**: `Spiss200/hakku`
 - **Branch kerja**: `feat/core-hakku` (dibuat dari `main` @ `30447a7`)
 - **Tag titik aman**: `pra-hakku` (`30447a7`)
-- **Task selesai**: `H0`–`H7`, `H9`, `H9.1` (Gerbang persetujuan eskalasi + uji tangga penuh)
-- **Task berikutnya**: `H10` (Feature/unit test lengkap & `RUN_ALL.sh`) atau `H11` (README 9 bagian, `.env.example`, mode demo)
+- **Task selesai**: `H0`–`H7`, `H9`, `H9.1`, `H10` (Pengerasan uji unit/integrasi, penjaga HITL service, higienitas repo)
+- **Task berikutnya**: `H11` (README 9 bagian, `.env.example`, mode/akun demo, catatan deploy API)
 - **Deadline**: Submit 5 Jan, kode dikunci 6 Jan 23:59
 
 ---
@@ -100,7 +100,7 @@ emerald  #177E5B · red      #C0392B · indigo   #2F54C9 · amber    #B26A05 · 
 | **H7** | UI Blade sesuai Design System + interaksi Alpine | **Done** | `docs/verifikasi/H7.sh` |
 | **H8** | Gerbang persetujuan manusia (checkbox wajib, versi draf) | Pending | `docs/verifikasi/H8.php` |
 | **H9** | Sandbox inbox penerima + balasan simulasi + scheduler SLA | **Done** | `docs/verifikasi/H9.php` |
-| **H10** | Feature/unit test lengkap & `RUN_ALL.sh` H1–H9 | Pending | `docs/verifikasi/RUN_ALL.sh` |
+| **H10** | Feature/unit test lengkap & `RUN_ALL.sh` H1–H10 | **Done** | `docs/verifikasi/H10.sh` |
 | **H11** | README 9 bagian, `.env.example`, mode/akun demo, catatan deploy API | Pending | `docs/verifikasi/H11.sh` |
 
 ---
@@ -192,7 +192,17 @@ emerald  #177E5B · red      #C0392B · indigo   #2F54C9 · amber    #B26A05 · 
 
 ---
 
-## 12. Catatan Penting Saat H0
+## 12. Pengerasan Uji, Sumber `step`, & Penjaga HITL Service (H10)
+
+- **Sumber kebenaran tunggal `step`**: tabel `dispute_cases` **tidak memiliki** kolom `step`. Penghitung anak tangga eskalasi resmi disimpan di **`dispute_cases.facts['step']`** (diperbarui oleh `DisputeCaseController::performSend`). Tidak ada duplikasi kolom. *(Catatan: `escalations.level` mencatat urutan baris eskalasi, dan `tool_log[].step` mencatat urutan langkah loop agen.)*
+- **Lokasi penjaga HITL lapisan service**: `App\Services\Sandbox\OutboxService::assertReadyToSend()` — dipanggil langsung di awal `OutboxService::recordSent()` dan `DisputeCaseController::performSend()`. Jalur mana pun (HTTP, job, CLI) wajib tertahan (`InvalidTransitionException` HTTP `422`) bila verdict versi tersebut belum LOLOS (`VerifierService::hasPassingVerdict`) atau belum ada record `approvals` manusia (`decision = 'approved'`, `consent_checked = true`).
+- **Higienitas repo & `RUN_ALL.sh`**:
+  - `docs/verifikasi/RUN_ALL.sh` kini menjalankan seluruh `H1`–`H10`; `H1.sql` otomatis dijalankan terhadap **`hakku_test`** bila PostgreSQL & `psql` tersedia, atau `LEWATI` dengan pesan eksplisit bila tidak tersedia.
+  - `docs/verifikasi/H10.sh` memverifikasi 0 CDN runtime, 0 `{!! !!}`, 0 rahasia ter-commit, kelengkapan seluruh 19 kunci `config/hakku.php` di `.env.example`, dan `npm run build` sukses.
+
+---
+
+## 13. Catatan Penting Saat H0
 
 - Saat H0 dibuat, terdapat **file untracked pra-eksisting** dari pekerjaan skema/model (`app/Models/{Approval,Complaint,DisputeCase,Escalation,Evidence,RulePack}.php` dan 6 file migration `2026_12_21_074321`–`074326`). File tersebut **tidak disentuh dan tidak di-commit di H0** agar di-review khusus pada task **H1**.
 - Pada `package.json`, tercatat `@tailwindcss/vite: ^4.0.0` sekaligus `tailwindcss: ^3.1.0` (bawaan Breeze). Saat mengerjakan H7 nanti, pastikan satu jalur konfigurasi Tailwind yang aktif (saat ini `tailwind.config.js` + `postcss.config.js`).

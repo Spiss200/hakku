@@ -95,14 +95,14 @@ try {
     if (! $outboxOk || $outboxOk->channel !== 'merchant' || ! $outboxOk->is_simulated) {
         $fail('Outbox record tidak terbentuk dengan kanal merchant / is_simulated=true.');
     }
-    echo "[1/5] OK: outbox tercatat (channel={$outboxOk->channel}, v{$outboxOk->complaint_version}, is_simulated=true)\n";
+    echo "[1/6] OK: outbox tercatat (channel={$outboxOk->channel}, v{$outboxOk->complaint_version}, is_simulated=true)\n";
 
     // -- HARUS: balasan ok -> status won, recovered_amount tercatat, deadline_at selesai (null)
     $resOk = $outboxService->simulateReply($caseOk, 'ok');
     if ($resOk['status'] !== 'won' || (int) $resOk['recovered_amount'] !== 500000 || $caseOk->fresh()->deadline_at !== null) {
         $fail('Balasan ok tidak menghasilkan won + nominal pulih + deadline selesai.');
     }
-    echo "[2/5] OK: balasan 'ok' -> status=won, dana pulih=Rp500.000, deadline selesai\n";
+    echo "[2/6] OK: balasan 'ok' -> status=won, dana pulih=Rp500.000, deadline selesai\n";
 
     // -- HARUS: balasan no -> escalate_ready, naik tahap ladder, draf baru disiapkan tanpa approval & tanpa kirim
     $caseNo = $makeSentFixture($user, 'HK-H9-NO', 'refund_ecommerce', 'refund-ecommerce', 'merchant');
@@ -114,7 +114,7 @@ try {
     if ($resNo['draft']->sent_at !== null || Approval::query()->where('dispute_case_id', $caseNo->id)->count() !== $approvalsBeforeNo) {
         $fail('Balasan no tidak boleh mengirim atau membuat approval baru.');
     }
-    echo "[3/5] OK: balasan 'no' -> escalate_ready (platform), draf v{$resNo['draft']->version} belum dikirim & tanpa approval baru\n";
+    echo "[3/6] OK: balasan 'no' -> escalate_ready (platform), draf v{$resNo['draft']->version} belum dikirim & tanpa approval baru\n";
 
     // -- HARUS: deadline lewat + scanOverdueDeadlines -> escalate_ready, draf ojk tersiap, TIDAK terkirim
     $caseDue = $makeSentFixture($user, 'HK-H9-DUE', 'failed_debit', 'transaksi-gagal-terdebet', 'bank');
@@ -126,7 +126,7 @@ try {
     if ($caseDue->status !== 'escalate_ready' || $caseDue->current_stage !== 'ojk' || ! $newDueDraft || $newDueDraft->sent_at !== null) {
         $fail('Scan deadline tidak memindahkan kasus ke escalate_ready (ojk) dengan draf belum terkirim.');
     }
-    echo "[4/5] OK: scan deadline memicu escalate_ready (ojk), draf v{$newDueDraft->version} disiapkan (scanned={$scan1['scanned']}, escalated={$scan1['escalated']})\n";
+    echo "[4/6] OK: scan deadline memicu escalate_ready (ojk), draf v{$newDueDraft->version} disiapkan (scanned={$scan1['scanned']}, escalated={$scan1['escalated']})\n";
 
     // -- HARUS: scan ulang / prepareEscalation ulang idempoten (tidak menggandakan eskalasi atau draf)
     $escCount = Escalation::query()->where('dispute_case_id', $caseDue->id)->count();

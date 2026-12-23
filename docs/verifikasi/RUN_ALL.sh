@@ -51,10 +51,16 @@ echo "      OK: semua kunci wajib config/hakku.php valid (provider=" . $cfg["pro
 echo "[3/4] Menjalankan php artisan test"
 php artisan test
 
-# -- HARUS: jalankan skrip verifikasi H1-H9 yang sudah ada (lewatkan yang belum dibuat)
-echo "[4/4] Memeriksa skrip verifikasi per task (H1-H9)"
+# -- HARUS: jalankan skrip verifikasi H1-H10 yang ada secara konsisten
+echo "[4/4] Menjalankan skrip verifikasi per task (H1-H10)"
 RAN_COUNT=0
-for task in H1 H2 H3 H4 H5 H6 H7 H8 H9; do
+PG_HOST="${DB_HOST:-127.0.0.1}"
+PG_PORT="${DB_PORT:-5434}"
+PG_USER="${DB_USERNAME:-hakku}"
+PG_PASS="${DB_PASSWORD:-secret}"
+PG_TEST_DB="${HAKKU_TEST_DB:-hakku_test}"
+
+for task in H1 H2 H3 H4 H5 H6 H7 H8 H9 H10; do
   if [[ -f "docs/verifikasi/${task}.sh" ]]; then
     echo "      -> menjalankan docs/verifikasi/${task}.sh"
     bash "docs/verifikasi/${task}.sh"
@@ -66,12 +72,12 @@ for task in H1 H2 H3 H4 H5 H6 H7 H8 H9; do
     RAN_COUNT=$((RAN_COUNT + 1))
   fi
   if [[ -f "docs/verifikasi/${task}.sql" ]]; then
-    if [[ "${REQUIRE_PGSQL:-0}" == "1" ]]; then
-      echo "      -> menjalankan docs/verifikasi/${task}.sql"
-      psql -h "${DB_HOST:-127.0.0.1}" -p "${DB_PORT:-5434}" -U "${DB_USERNAME:-hakku}" -d "${DB_DATABASE:-hakku}" -v ON_ERROR_STOP=1 -f "docs/verifikasi/${task}.sql"
+    if command -v psql >/dev/null 2>&1 && PGPASSWORD="$PG_PASS" psql -h "$PG_HOST" -p "$PG_PORT" -U "$PG_USER" -d "$PG_TEST_DB" -tAc "SELECT 1" >/dev/null 2>&1; then
+      echo "      -> menjalankan docs/verifikasi/${task}.sql (terhadap ${PG_TEST_DB})"
+      PGPASSWORD="$PG_PASS" psql -h "$PG_HOST" -p "$PG_PORT" -U "$PG_USER" -d "$PG_TEST_DB" -v ON_ERROR_STOP=1 -f "docs/verifikasi/${task}.sql"
       RAN_COUNT=$((RAN_COUNT + 1))
     else
-      echo "      -> melewati docs/verifikasi/${task}.sql (set REQUIRE_PGSQL=1 untuk jalankan terhadap pgsql)"
+      echo "      -> LEWATI docs/verifikasi/${task}.sql: PostgreSQL ${PG_HOST}:${PG_PORT}/${PG_TEST_DB} atau biner psql tidak tersedia"
     fi
   fi
 done
