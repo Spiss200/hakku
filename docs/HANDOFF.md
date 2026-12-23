@@ -9,8 +9,8 @@ Dokumen sumber kebenaran (*single source of truth*) untuk pengembangan **HAKKU**
 - **Repo**: `Spiss200/hakku`
 - **Branch kerja**: `feat/core-hakku` (dibuat dari `main` @ `30447a7`)
 - **Tag titik aman**: `pra-hakku` (`30447a7`)
-- **Task selesai**: `H0` (Fondasi), `H1` (Skema database & model), `H2` (Korpus & dummy seeder), `H3` (Provider LLM + 3 penjaga thinking)
-- **Task berikutnya**: `H4` (`HakKuAgent` loop plan→tool→observe)
+- **Task selesai**: `H0` (Fondasi), `H1` (Skema database & model), `H2` (Korpus & dummy seeder), `H3` (Provider LLM + 3 penjaga thinking), `H4` (`HakKuAgent` + 9 tools)
+- **Task berikutnya**: `H5` (Verifier di luar agen + uji negatif kutipan palsu)
 - **Deadline**: Submit 5 Jan, kode dikunci 6 Jan 23:59
 
 ---
@@ -93,7 +93,7 @@ emerald  #177E5B · red      #C0392B · indigo   #2F54C9 · amber    #B26A05 · 
 | **H1** | Skema (`dispute_cases`, `evidence`, `rule_packs`, `complaints`, `approvals`, `escalations`) | **Done** | `docs/verifikasi/H1.sql` |
 | **H2** | Korpus `rulepacks/*.json`, `RulePackService`, seeder demo (1 user + 8 kasus) | **Done** | `docs/verifikasi/H2.php` |
 | **H3** | Provider LLM (`Ollama`/`Api`/`Fallback`) + 3 penjaga thinking | **Done** | `docs/verifikasi/H3.sh` |
-| **H4** | `HakKuAgent` loop plan→tool→observe (≥7 langkah, ≤30 detik) | Pending | `docs/verifikasi/H4.php` |
+| **H4** | `HakKuAgent` loop plan→tool→observe (≥7 langkah, ≤30 detik) | **Done** | `docs/verifikasi/H4.php` |
 | **H5** | Verifier di luar agen + uji negatif kutipan palsu | Pending | `docs/verifikasi/H5.php` |
 | **H6** | HTTP, Policy kepemilikan, state machine | Pending | `docs/verifikasi/H6.php` |
 | **H7** | UI Blade sesuai Design System + interaksi Alpine | Pending | `docs/verifikasi/H7.sh` |
@@ -116,7 +116,29 @@ emerald  #177E5B · red      #C0392B · indigo   #2F54C9 · amber    #B26A05 · 
 
 ---
 
-## 8. Catatan Penting Saat H0
+## 8. HakKuAgent, CLI `hakku:run`, dan Format `tool_log` (H4)
+
+- **Menjalankan siklus agen**:
+  - `php artisan hakku:run HK-2026-0001` (lanjutkan / tambah versi draf baru)
+  - `php artisan hakku:run HK-2026-0001 --fresh` (reset `tool_log` sebelum run baru; nomor versi draf tetap naik agar riwayat tidak dobel)
+- **9 Tools terdaftar di `ToolRegistry`**: `parse_evidence`, `mask_sensitive`, `classify_dispute`, `load_rule_pack`, `check_required_proofs`, `draft_complaint`, `verify_citations`, `schedule_deadline`, `send_via_user`.
+- **Invarian keras**: agen **tidak pernah** membuat/mengubah record `approvals`; `send_via_user` selalu menolak pengiriman jika belum ada approval manusia (`approved` + `consent_checked = true`) untuk versi draf tersebut.
+- **Format baku `dispute_cases.tool_log`** (siap dirender UI pada H7):
+  ```json
+  {
+    "step": 1,
+    "tool": "parse_evidence",
+    "args_ringkas": "case=HK-2026-0001",
+    "hasil_ringkas": "3 bukti diurai dan dikunci ke label B1..B3",
+    "ms": 2,
+    "ok": true,
+    "provider": "internal"
+  }
+  ```
+
+---
+
+## 9. Catatan Penting Saat H0
 
 - Saat H0 dibuat, terdapat **file untracked pra-eksisting** dari pekerjaan skema/model (`app/Models/{Approval,Complaint,DisputeCase,Escalation,Evidence,RulePack}.php` dan 6 file migration `2026_12_21_074321`–`074326`). File tersebut **tidak disentuh dan tidak di-commit di H0** agar di-review khusus pada task **H1**.
 - Pada `package.json`, tercatat `@tailwindcss/vite: ^4.0.0` sekaligus `tailwindcss: ^3.1.0` (bawaan Breeze). Saat mengerjakan H7 nanti, pastikan satu jalur konfigurasi Tailwind yang aktif (saat ini `tailwind.config.js` + `postcss.config.js`).
