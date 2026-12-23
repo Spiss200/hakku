@@ -8,6 +8,7 @@ use App\Models\DisputeCase;
 use App\Models\Escalation;
 use App\Models\Evidence;
 use App\Models\User;
+use App\Services\Verification\VerifierService;
 use Illuminate\Database\Seeder;
 
 class DisputeCaseSeeder extends Seeder
@@ -46,7 +47,7 @@ class DisputeCaseSeeder extends Seeder
                     'recipient_stage' => 'merchant',
                     'recipient_name' => 'CS Toko Elektronika Nusantara',
                     'subject' => 'Permintaan Pengembalian Dana Pesanan #INV-FKT-90121',
-                    'body' => 'Dengan hormat, saya mengajukan pengembalian dana penuh sebesar Rp4.250.000 atas pesanan laptop #INV-FKT-90121 yang diterima dalam kondisi rusak. Berdasarkan UU 8/1999 Pasal 4 huruf h [R3] dan Pasal 19 [R4], mohon tindak lanjut dalam 3 hari kerja.',
+                    'body' => 'Dengan hormat, saya mengajukan pengembalian dana penuh sebesar Rp4.250.000 atas pesanan laptop #INV-FKT-90121 yang diterima dalam kondisi rusak. Berdasarkan UU 8/1999 Pasal 4 huruf h [R3] dan Pasal 19 [R4], mohon tindak lanjut dalam 7 hari kalender. Bukti pendukung terlampir: [B1] Invoice Pembelian #INV-FKT-90121; [B2] Foto Layar Retak; [B3] Chat Penjual Menolak Retur.',
                     'status' => 'verified',
                 ],
             ],
@@ -73,12 +74,13 @@ class DisputeCaseSeeder extends Seeder
                 'evidence' => [
                     ['kind' => 'bank_statement', 'title' => 'Mutasi Rekening Dummy (Masked)', 'raw_text' => 'Rekening ****1234 terdebet dua kali sebesar Rp145.000.'],
                     ['kind' => 'receipt', 'title' => 'Struk QRIS Berhasil Kedua', 'raw_text' => 'Ref QR-FKT-33819 status BERHASIL.'],
+                    ['kind' => 'chat', 'title' => 'Chat Tiket Pengaduan Bank', 'raw_text' => 'CS bank mencatat laporan pendebetan ganda Ref QR-FKT-33819 tanggal 2026-12-14.'],
                 ],
                 'complaint' => [
                     'recipient_stage' => 'bank',
                     'recipient_name' => 'Layanan Pengaduan Bank Digital Sinar Dummy',
                     'subject' => 'Koreksi Pendebetan Ganda QRIS Ref QR-FKT-33819',
-                    'body' => 'Mohon dilakukan pengembalian dana Rp145.000 akibat pendebetan ganda pada transaksi QRIS tanggal 14 Desember 2026 sesuai POJK 22/2023 [R3] dan PBI 23/6/PBI/2021 [R4].',
+                    'body' => 'Mohon dilakukan pengembalian dana Rp145.000 akibat pendebetan ganda pada transaksi QRIS Ref QR-FKT-33819 tanggal 14 Desember 2026 sesuai POJK 22/2023 [R3] dan PBI 23/6/PBI/2021 [R4]. Bukti pendukung terlampir: [B1] Mutasi Rekening Dummy (Masked); [B2] Struk QRIS Berhasil Kedua; [B3] Chat Tiket Pengaduan Bank.',
                     'status' => 'sent',
                     'sent_at' => now()->subDays(2),
                 ],
@@ -117,7 +119,7 @@ class DisputeCaseSeeder extends Seeder
                     'recipient_stage' => 'merchant',
                     'recipient_name' => 'Billing AwanKerja SaaS',
                     'subject' => 'Pembatalan & Refund Perpanjangan Otomatis SUB-FKT-77410',
-                    'body' => 'Saya mengajukan pembatalan dan pengembalian dana sebesar Rp299.000 karena perpanjangan otomatis dilakukan tanpa pemberitahuan jelas sebagaimana UU 8/1999 Pasal 4 huruf c [R1] dan Pasal 18 [R2].',
+                    'body' => 'Saya mengajukan pembatalan dan pengembalian dana sebesar Rp299.000 karena perpanjangan otomatis SUB-FKT-77410 dilakukan tanpa pemberitahuan jelas sebagaimana UU 8/1999 Pasal 4 huruf c [R1] dan Pasal 18 [R2]. Bukti terlampir: [B1] Tagihan Auto-Renew SUB-FKT-77410; [B2] Notifikasi Kartu Debit Dummy.',
                     'status' => 'draft',
                 ],
             ],
@@ -150,7 +152,7 @@ class DisputeCaseSeeder extends Seeder
                     'recipient_stage' => 'platform',
                     'recipient_name' => 'Pusat Resolusi PasarDaring Dummy',
                     'subject' => 'Eskalasi Penolakan Klaim Garansi WR-FKT-2026-88',
-                    'body' => 'Karena merchant melewati batas waktu SLA, saya mengeskalasi sengketa garansi ini berdasarkan UU 8/1999 Pasal 25 [R2] dan Pasal 45 [R5].',
+                    'body' => 'Karena merchant melewati batas waktu SLA, saya mengeskalasi sengketa garansi WR-FKT-2026-88 senilai Rp3.100.000 ini berdasarkan UU 8/1999 Pasal 25 [R2] dan Pasal 45 [R5]. Bukti pendukung terlampir: [B1] Nota Pembelian Kulkas; [B2] Foto Kartu Garansi WR-FKT-2026-88; [B3] Riwayat Penolakan Servis.',
                     'status' => 'sent',
                     'sent_at' => now()->subDays(8),
                 ],
@@ -226,12 +228,13 @@ class DisputeCaseSeeder extends Seeder
                 'evidence' => [
                     ['kind' => 'bank_statement', 'title' => 'Mutasi Pengurangan & Pengembalian', 'raw_text' => 'Debit Rp1.250.000 lalu kredit reversal Rp1.250.000.'],
                     ['kind' => 'receipt', 'title' => 'Bukti Status Transfer Gagal', 'raw_text' => 'Status aplikasi: Transaksi gagal diproses.'],
+                    ['kind' => 'chat', 'title' => 'Konfirmasi CS Bank Nusantara Jaya', 'raw_text' => 'CS bank mengonfirmasi tiket reversal TRF-FKT-60911 telah diproses penuh.'],
                 ],
                 'complaint' => [
                     'recipient_stage' => 'bank',
                     'recipient_name' => 'Unit Resolusi Bank Nusantara Jaya',
                     'subject' => 'Permintaan Reversal Transfer Gagal TRF-FKT-60911',
-                    'body' => 'Dana sebesar Rp1.250.000 terpotong pada transfer gagal TRF-FKT-60911. Mohon pengembalian sesuai UU 8/1999 Pasal 19 [R2] dan POJK 22/2023 [R3].',
+                    'body' => 'Dana sebesar Rp1.250.000 terpotong pada transfer gagal TRF-FKT-60911. Mohon pengembalian sesuai UU 8/1999 Pasal 19 [R2] dan POJK 22/2023 [R3]. Bukti pendukung terlampir: [B1] Mutasi Pengurangan & Pengembalian; [B2] Bukti Status Transfer Gagal; [B3] Konfirmasi CS Bank Nusantara Jaya.',
                     'status' => 'sent',
                     'sent_at' => now()->subDays(9),
                 ],
@@ -269,7 +272,7 @@ class DisputeCaseSeeder extends Seeder
                     'recipient_stage' => 'platform',
                     'recipient_name' => 'CS StreamLokal Plus',
                     'subject' => 'Keberatan Tagihan Auto-Renew STR-FKT-11900',
-                    'body' => 'Mohon peninjauan ulang atas penagihan Rp119.000 merujuk UU 8/1999 Pasal 4 huruf c [R1].',
+                    'body' => 'Mohon peninjauan ulang atas penagihan Rp119.000 (STR-FKT-11900) merujuk UU 8/1999 Pasal 4 huruf c [R1]. Bukti pendukung: [B1] Invoice StreamLokal STR-FKT-11900; [B2] Balasan CS StreamLokal.',
                     'status' => 'sent',
                     'sent_at' => now()->subDays(15),
                 ],
@@ -357,6 +360,9 @@ class DisputeCaseSeeder extends Seeder
                         'sent_at' => $complaintData['sent_at'] ?? null,
                     ]
                 );
+
+                // Verifikasi independen agar seed berstatus siap-approval/terkirim memiliki verdict resmi & is_verified akurat
+                app(VerifierService::class)->verify($complaint, persist: true);
 
                 if ($approvalData !== null) {
                     Approval::query()->updateOrCreate(

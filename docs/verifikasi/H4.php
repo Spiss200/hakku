@@ -2,7 +2,7 @@
 
 // Verifikasi H4: HakKuAgent (9 tools, tool_log terstruktur, gerbang kirim tanpa approval, latensi < budget)
 // Jalankan: php docs/verifikasi/H4.php
-// Catatan: seluruh mutasi DB dijalankan dalam transaksi lalu di-rollback agar DB dev `hakku` tetap bersih.
+// Catatan: membuat fixture sendiri di dalam transaksi lalu di-rollback agar deterministik dan DB dev tetap bersih.
 
 require __DIR__.'/../../vendor/autoload.php';
 $app = require __DIR__.'/../../bootstrap/app.php';
@@ -11,6 +11,8 @@ $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 use App\Agents\HakKuAgent;
 use App\Models\Approval;
 use App\Models\DisputeCase;
+use App\Models\Evidence;
+use App\Models\User;
 use App\Services\RulePackService;
 use Illuminate\Support\Facades\DB;
 
@@ -22,14 +24,51 @@ $fail = static function (string $msg): never {
 // Paksa mode fallback agar tidak menyentuh jaringan / LLM lokal
 config(['hakku.llm.provider' => 'fallback']);
 
-// -- HARUS: kasus HK-2026-0001 tersedia di DB dev `hakku`
-$case = DisputeCase::query()->where('case_number', 'HK-2026-0001')->first();
-if (! $case) {
-    $fail('Kasus HK-2026-0001 tidak ditemukan. Pastikan seeder sudah dijalankan.');
-}
-
 DB::beginTransaction();
 try {
+    $user = User::query()->create([
+        'name' => 'Fixture H4 User',
+        'email' => 'fixture-h4@hakku.test',
+        'password' => bcrypt('password'),
+    ]);
+
+    $case = DisputeCase::query()->create([
+        'user_id' => $user->id,
+        'case_number' => 'HK-FIX-H4-0001',
+        'title' => 'Refund fixture pesanan rusak H4',
+        'category' => 'refund_ecommerce',
+        'rule_pack_slug' => 'refund-ecommerce',
+        'status' => 'drafting',
+        'merchant_name' => 'Toko Fixture H4 (Fiktif)',
+        'claim_amount' => 1500000,
+        'currency' => 'IDR',
+        'current_stage' => 'merchant',
+        'summary' => 'Pesanan laptop fixture diterima rusak.',
+        'facts' => ['order_id' => 'INV-FIX-H4'],
+    ]);
+
+    Evidence::query()->create([
+        'dispute_case_id' => $case->id,
+        'user_id' => $user->id,
+        'kind' => 'receipt',
+        'title' => 'Invoice INV-FIX-H4',
+        'raw_text' => 'Invoice INV-FIX-H4 sebesar Rp1.500.000.',
+    ]);
+    Evidence::query()->create([
+        'dispute_case_id' => $case->id,
+        'user_id' => $user->id,
+        'kind' => 'photo',
+        'title' => 'Foto Kerusakan H4',
+        'raw_text' => 'Foto layar retak saat unboxing.',
+    ]);
+    Evidence::query()->create([
+        'dispute_case_id' => $case->id,
+        'user_id' => $user->id,
+        'kind' => 'chat',
+        'title' => 'Chat Penjual H4',
+        'raw_text' => 'Penjual menolak pengembalian dana.',
+    ]);
+
     $approvalBefore = Approval::query()->count();
 
     /** @var HakKuAgent $agent */
@@ -63,9 +102,9 @@ try {
     }
     echo "[2/5] OK: status akhir = approval, send_via_user memblokir pengiriman tanpa approval\n";
 
-    // -- HARUS: semua kutipan aturan pada draf valid di korpus RulePackService
-    if (! $result->complaint || $result->citationCount <= 0) {
-        $fail('Draf baru atau kutipan tidak terbentuk');
+    // -- HARUS: semua kutipan aturan pada draf v1 valid di korpus RulePackService
+    if (! $result->complaint || $result->complaint->version !== 1 || $result->citationCount <= 0) {
+        $fail('Draf v1 atau kutipan tidak terbentuk sesuai ekspektasi deterministik');
     }
     $rulePackService = $app->make(RulePackService::class);
     foreach ($result->complaint->citations as $cit) {
