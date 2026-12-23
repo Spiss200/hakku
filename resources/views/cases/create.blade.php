@@ -1,57 +1,162 @@
 <x-app-layout>
-    <x-slot name="header"><h2 class="font-semibold text-xl">Ajukan Kasus Baru</h2></x-slot>
-    <div class="py-8 max-w-2xl mx-auto px-4">
-        <form action="{{ route('cases.store') }}" method="POST" enctype="multipart/form-data" class="bg-white border rounded-xl p-6 space-y-4">
+    <x-slot name="title">Ajukan Kasus Baru</x-slot>
+    <x-slot name="pageTitle">Ajukan Kasus Sengketa Baru</x-slot>
+    <x-slot name="pageSubtitle">Gunakan data dummy saja selama masa evaluasi lomba.</x-slot>
+
+    <div class="max-w-3xl">
+        <form method="POST" action="{{ route('cases.store') }}" enctype="multipart/form-data" class="bg-card border border-line rounded-hakku p-5 sm:p-7 shadow-soft space-y-6">
             @csrf
-            <div>
-                <label class="block text-sm font-medium">Judul</label>
-                <input type="text" name="title" value="{{ old('title') }}" class="w-full rounded border-gray-300" required>
-                @error('title') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="sm:col-span-2">
+                    <label for="title" class="block text-sm font-medium text-ink mb-1">Judul Sengketa *</label>
+                    <input
+                        id="title"
+                        name="title"
+                        type="text"
+                        required
+                        value="{{ old('title') }}"
+                        placeholder="Contoh: Refund pesanan laptop layar retak"
+                        class="w-full rounded-xl border-line bg-card2 text-sm text-ink focus:border-brass focus:ring-brass"
+                    >
+                </div>
+
+                <div>
+                    <label for="category" class="block text-sm font-medium text-ink mb-1">Jenis Sengketa *</label>
+                    <select
+                        id="category"
+                        name="category"
+                        required
+                        class="w-full rounded-xl border-line bg-card2 text-sm text-ink focus:border-brass focus:ring-brass"
+                    >
+                        <option value="">-- Pilih jenis --</option>
+                        @foreach ($rulePacks as $pack)
+                            <option value="{{ $pack['category'] }}" @selected(old('category') === $pack['category'])>
+                                {{ $pack['name'] }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div>
+                    <label for="claim_amount" class="block text-sm font-medium text-ink mb-1">Nominal Klaim (Rp) *</label>
+                    <input
+                        id="claim_amount"
+                        name="claim_amount"
+                        type="number"
+                        min="1000"
+                        required
+                        value="{{ old('claim_amount') }}"
+                        placeholder="850000"
+                        class="w-full rounded-xl border-line bg-card2 font-mono text-sm text-ink focus:border-brass focus:ring-brass"
+                    >
+                </div>
+
+                <div>
+                    <label for="merchant_name" class="block text-sm font-medium text-ink mb-1">Nama Merchant / Bank / Platform *</label>
+                    <input
+                        id="merchant_name"
+                        name="merchant_name"
+                        type="text"
+                        required
+                        value="{{ old('merchant_name') }}"
+                        placeholder="Contoh: Toko Nusantara (Fiktif)"
+                        class="w-full rounded-xl border-line bg-card2 text-sm text-ink focus:border-brass focus:ring-brass"
+                    >
+                </div>
+
+                <div>
+                    <label for="order_ref" class="block text-sm font-medium text-ink mb-1">Nomor Pesanan / Referensi</label>
+                    <input
+                        id="order_ref"
+                        name="order_ref"
+                        type="text"
+                        value="{{ old('order_ref') }}"
+                        placeholder="Contoh: INV-FKT-12345"
+                        class="w-full rounded-xl border-line bg-card2 font-mono text-sm text-ink focus:border-brass focus:ring-brass"
+                    >
+                </div>
+
+                <div class="sm:col-span-2">
+                    <label for="summary" class="block text-sm font-medium text-ink mb-1">Kronologi Singkat *</label>
+                    <textarea
+                        id="summary"
+                        name="summary"
+                        rows="4"
+                        required
+                        placeholder="Ceritakan urutan kejadian secara singkat dan faktual..."
+                        class="w-full rounded-xl border-line bg-card2 text-sm text-ink focus:border-brass focus:ring-brass"
+                    >{{ old('summary') }}</textarea>
+                </div>
             </div>
-            <div>
-                <label class="block text-sm font-medium">Jenis Sengketa</label>
-                <select name="category" class="w-full rounded border-gray-300">
-                    @foreach ($rulePacks as $pack)
-                        <option value="{{ $pack['category'] }}">{{ $pack['name'] }}</option>
-                    @endforeach
-                </select>
+
+            <div class="pt-5 border-t border-line2 space-y-4">
+                <div>
+                    <h2 class="font-display text-base font-semibold text-ink">Bukti Awal (Opsional)</h2>
+                    <p class="text-xs text-ink3">Berkas disimpan secara privat di <span class="font-mono">storage/app/private</span> dengan nama ter-hash. Hanya pemilik kasus yang dapat mengunduhnya.</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="evidence_kind" class="block text-xs font-medium text-ink2 mb-1">Jenis Bukti</label>
+                        <select
+                            id="evidence_kind"
+                            name="evidence_kind"
+                            class="w-full rounded-xl border-line bg-card2 text-sm text-ink focus:border-brass focus:ring-brass"
+                        >
+                            <option value="">-- Pilih jenis bukti --</option>
+                            <option value="receipt" @selected(old('evidence_kind') === 'receipt')>Struk / Nota (receipt)</option>
+                            <option value="chat" @selected(old('evidence_kind') === 'chat')>Riwayat Chat (chat)</option>
+                            <option value="photo" @selected(old('evidence_kind') === 'photo')>Foto Bukti (photo)</option>
+                            <option value="bank_statement" @selected(old('evidence_kind') === 'bank_statement')>Mutasi Bank (bank_statement)</option>
+                            <option value="invoice" @selected(old('evidence_kind') === 'invoice')>Invoice (invoice)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="evidence_title" class="block text-xs font-medium text-ink2 mb-1">Judul Bukti</label>
+                        <input
+                            id="evidence_title"
+                            name="evidence_title"
+                            type="text"
+                            value="{{ old('evidence_title') }}"
+                            placeholder="Contoh: Nota Pembelian"
+                            class="w-full rounded-xl border-line bg-card2 text-sm text-ink focus:border-brass focus:ring-brass"
+                        >
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <label for="evidence_text" class="block text-xs font-medium text-ink2 mb-1">Kutipan / Isi Teks Bukti</label>
+                        <textarea
+                            id="evidence_text"
+                            name="evidence_text"
+                            rows="3"
+                            placeholder="Salin potongan teks bukti dummy (pola sensitif akan disamarkan otomatis oleh agen)."
+                            class="w-full rounded-xl border-line bg-card2 font-mono text-xs text-ink focus:border-brass focus:ring-brass"
+                        >{{ old('evidence_text') }}</textarea>
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <label for="evidence_file" class="block text-xs font-medium text-ink2 mb-1">Unggah Berkas (PDF / JPG / PNG / TXT, maks. 5 MB)</label>
+                        <input
+                            id="evidence_file"
+                            name="evidence_file"
+                            type="file"
+                            accept=".pdf,.jpg,.jpeg,.png,.txt"
+                            class="w-full text-xs text-ink2 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-deep file:text-brass3 hover:file:bg-deep2"
+                        >
+                    </div>
+                </div>
             </div>
-            <div>
-                <label class="block text-sm font-medium">Merchant / Penyedia</label>
-                <input type="text" name="merchant_name" value="{{ old('merchant_name') }}" class="w-full rounded border-gray-300" required>
+
+            <div class="pt-4 flex flex-wrap items-center justify-end gap-3 border-t border-line2">
+                <a href="{{ route('cases.index') }}" class="px-4 py-2 rounded-xl border border-line bg-card2 text-sm font-medium text-ink2 hover:bg-paper2">
+                    Batal
+                </a>
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-deep text-brass3 text-sm font-semibold hover:bg-deep2 shadow-soft transition-colors">
+                    Simpan Kasus
+                </button>
             </div>
-            <div>
-                <label class="block text-sm font-medium">Nominal Klaim (Rp)</label>
-                <input type="number" name="claim_amount" value="{{ old('claim_amount') }}" class="w-full rounded border-gray-300" required>
-            </div>
-            <div>
-                <label class="block text-sm font-medium">Kronologi</label>
-                <textarea name="summary" rows="3" class="w-full rounded border-gray-300" required>{{ old('summary') }}</textarea>
-            </div>
-            <div>
-                <label class="block text-sm font-medium">Jenis Bukti Awal</label>
-                <select name="evidence_kind" class="w-full rounded border-gray-300">
-                    <option value="">(Kosongkan jika menyusul)</option>
-                    <option value="receipt">Struk / Invoice</option>
-                    <option value="chat">Chat / Email</option>
-                    <option value="photo">Foto Bukti</option>
-                    <option value="bank_statement">Mutasi Rekening</option>
-                    <option value="invoice">Tagihan Langganan</option>
-                </select>
-            </div>
-            <div>
-                <label class="block text-sm font-medium">Judul Bukti</label>
-                <input type="text" name="evidence_title" value="{{ old('evidence_title') }}" class="w-full rounded border-gray-300">
-            </div>
-            <div>
-                <label class="block text-sm font-medium">Teks Bukti</label>
-                <textarea name="evidence_text" rows="2" class="w-full rounded border-gray-300">{{ old('evidence_text') }}</textarea>
-            </div>
-            <div>
-                <label class="block text-sm font-medium">Berkas Bukti (opsional)</label>
-                <input type="file" name="evidence_file" class="w-full text-sm">
-            </div>
-            <button type="submit" class="px-4 py-2 bg-gray-900 text-white rounded text-sm">Simpan Kasus</button>
         </form>
     </div>
 </x-app-layout>

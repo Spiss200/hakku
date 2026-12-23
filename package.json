@@ -18,5 +18,10 @@
     },
     "optionalDependencies": {
         "@laravel/multiplex": "^0.4.1"
+    },
+    "dependencies": {
+        "@fontsource/fraunces": "^5.3.2",
+        "@fontsource/jetbrains-mono": "^5.3.1",
+        "@fontsource/plus-jakarta-sans": "^5.3.1"
     }
 }

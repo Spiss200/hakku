@@ -9,8 +9,8 @@ Dokumen sumber kebenaran (*single source of truth*) untuk pengembangan **HAKKU**
 - **Repo**: `Spiss200/hakku`
 - **Branch kerja**: `feat/core-hakku` (dibuat dari `main` @ `30447a7`)
 - **Tag titik aman**: `pra-hakku` (`30447a7`)
-- **Task selesai**: `H0` (Fondasi), `H1` (Skema database & model), `H2` (Korpus & dummy seeder), `H3` (Provider LLM + 3 penjaga thinking), `H4` (`HakKuAgent` + 9 tools), `H5` (Verifier independen + timezone WIB), `H6` (HTTP, Policy kepemilikan, state machine, privasi bukti)
-- **Task berikutnya**: `H7` (UI Blade sesuai Design System + interaksi Alpine)
+- **Task selesai**: `H0` (Fondasi), `H1` (Skema database & model), `H2` (Korpus & dummy seeder), `H3` (Provider LLM + 3 penjaga thinking), `H4` (`HakKuAgent` + 9 tools), `H5` (Verifier independen + timezone WIB), `H6` (HTTP, Policy kepemilikan, state machine, privasi bukti), `H7` (UI Blade Design System + gerbang persetujuan)
+- **Task berikutnya**: `H8` (Penguatan gerbang persetujuan & riwayat versi/diff bila perlu) atau `H9` (Sandbox inbox balasan + scheduler SLA)
 - **Deadline**: Submit 5 Jan, kode dikunci 6 Jan 23:59
 
 ---
@@ -97,7 +97,7 @@ emerald  #177E5B · red      #C0392B · indigo   #2F54C9 · amber    #B26A05 · 
 | **H4** | `HakKuAgent` loop plan→tool→observe (≥7 langkah, ≤30 detik) | **Done** | `docs/verifikasi/H4.php` |
 | **H5** | Verifier di luar agen + uji negatif kutipan palsu | **Done** | `docs/verifikasi/H5.php` |
 | **H6** | HTTP, Policy kepemilikan, state machine | **Done** | `docs/verifikasi/H6.php` |
-| **H7** | UI Blade sesuai Design System + interaksi Alpine | Pending | `docs/verifikasi/H7.sh` |
+| **H7** | UI Blade sesuai Design System + interaksi Alpine | **Done** | `docs/verifikasi/H7.sh` |
 | **H8** | Gerbang persetujuan manusia (checkbox wajib, versi draf) | Pending | `docs/verifikasi/H8.php` |
 | **H9** | Sandbox inbox penerima + balasan simulasi + scheduler SLA | Pending | `docs/verifikasi/H9.php` |
 | **H10** | Feature/unit test lengkap & `RUN_ALL.sh` H1–H9 | Pending | `docs/verifikasi/RUN_ALL.sh` |
@@ -157,7 +157,18 @@ emerald  #177E5B · red      #C0392B · indigo   #2F54C9 · amber    #B26A05 · 
 
 ---
 
-## 10. Catatan Penting Saat H0
+## 10. UI Design System, Komponen Blade & Build (H7)
+
+- **Jalur CSS**: Tailwind **v3** via PostCSS (`tailwind.config.js` + `postcss.config.js`) + Alpine.js bawaan Breeze. **Tanpa CDN runtime.**
+- **Font self-host** via npm (`resources/js/app.js`): `@fontsource/fraunces`, `@fontsource/plus-jakarta-sans`, `@fontsource/jetbrains-mono`.
+- **Cara build**: `npm run build` (menghasilkan `public/build/manifest.json` + aset CSS/JS/font lokal).
+- **15 Komponen Blade** (`resources/views/components/`): `sidebar`, `topbar`, `stat-card`, `badge-status`, `chip-filter`, `table-row`, `drawer`, `letter`, `citation-chip`, `evidence-card`, `agent-log`, `escalation-ladder`, `toast`, `modal`, `empty-state`.
+- **Keamanan render**: 0 penggunaan `{!! !!}` pada `resources/`; komponen `letter` memisahkan token `[R..]` / `[B..]` di PHP lalu merender teks ter-escape `{{ $token }}` + `<x-citation-chip>`.
+- **Gerbang persetujuan**: modal `approve-modal` mewajibkan centang `"AI menyusun, saya yang menyetujui dan mengirim."` (tombol kirim disabled sampai dicentang); edit draf menaikkan versi dan membatalkan verdict lama.
+
+---
+
+## 11. Catatan Penting Saat H0
 
 - Saat H0 dibuat, terdapat **file untracked pra-eksisting** dari pekerjaan skema/model (`app/Models/{Approval,Complaint,DisputeCase,Escalation,Evidence,RulePack}.php` dan 6 file migration `2026_12_21_074321`–`074326`). File tersebut **tidak disentuh dan tidak di-commit di H0** agar di-review khusus pada task **H1**.
 - Pada `package.json`, tercatat `@tailwindcss/vite: ^4.0.0` sekaligus `tailwindcss: ^3.1.0` (bawaan Breeze). Saat mengerjakan H7 nanti, pastikan satu jalur konfigurasi Tailwind yang aktif (saat ini `tailwind.config.js` + `postcss.config.js`).
