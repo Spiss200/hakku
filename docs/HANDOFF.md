@@ -9,8 +9,8 @@ Dokumen sumber kebenaran (*single source of truth*) untuk pengembangan **HAKKU**
 - **Repo**: `Spiss200/hakku`
 - **Branch kerja**: `feat/core-hakku` (dibuat dari `main` @ `30447a7`)
 - **Tag titik aman**: `pra-hakku` (`30447a7`)
-- **Task selesai**: `H0`–`H7`, `H9`, `H9.1`, `H10` (Pengerasan uji unit/integrasi, penjaga HITL service, higienitas repo)
-- **Task berikutnya**: `H11` (README 9 bagian, `.env.example`, mode/akun demo, catatan deploy API)
+- **Task selesai**: `H0`–`H7`, `H9`, `H9.1`, `H10`, `H11` (README 9 bagian, artefak deploy, uji instalasi bersih)
+- **Task berikutnya**: Tidak ada task kode tersisa (lihat sisa pekerjaan non-kode di Bagian 13)
 - **Deadline**: Submit 5 Jan, kode dikunci 6 Jan 23:59
 
 ---
@@ -101,7 +101,7 @@ emerald  #177E5B · red      #C0392B · indigo   #2F54C9 · amber    #B26A05 · 
 | **H8** | Gerbang persetujuan manusia (checkbox wajib, versi draf) | Pending | `docs/verifikasi/H8.php` |
 | **H9** | Sandbox inbox penerima + balasan simulasi + scheduler SLA | **Done** | `docs/verifikasi/H9.php` |
 | **H10** | Feature/unit test lengkap & `RUN_ALL.sh` H1–H10 | **Done** | `docs/verifikasi/H10.sh` |
-| **H11** | README 9 bagian, `.env.example`, mode/akun demo, catatan deploy API | Pending | `docs/verifikasi/H11.sh` |
+| **H11** | README 9 bagian, `.env.example`, mode/akun demo, catatan deploy API | **Done** | `docs/verifikasi/H11.sh` |
 
 ---
 
@@ -202,7 +202,21 @@ emerald  #177E5B · red      #C0392B · indigo   #2F54C9 · amber    #B26A05 · 
 
 ---
 
-## 13. Catatan Penting Saat H0
+## 13. Finalisasi Siap Dinilai & Sisa Pekerjaan Non-Kode (H11)
+
+- **Utang kecil (`H11.0`)**: `DisputeCaseSeeder` kini menginisialisasi `facts['step']` untuk seluruh kasus seed terkirim/eskalasi/selesai (`HK-2026-0002`: 1, `HK-2026-0004`: 2, `HK-2026-0006`: 1, `HK-2026-0007`: 2). Diuji oleh `tests/Feature/SeedConsistencyTest.php`.
+- **Dokumentasi & Lisensi**: `README.md` (9 bagian + diagram Mermaid + disclaimer), `LICENSE` (MIT), `docs/DEPLOY.md`, dan `.env.example` bersih (`APP_KEY=` kosong).
+- **Artefak Deploy**: `Dockerfile` (multi-stage Node 22 + Composer 2 + PHP `8.4-cli-alpine` sesuai lockfile `symfony/* >= 8.4.1`, tanpa Ollama), `.dockerignore`, `docker-compose.prod.yml` (`postgres`, `app`, `queue`, `scheduler`, default `LLM_PROVIDER=fallback`). `docker-compose.yml` dev tidak disentuh.
+- **Sisa pekerjaan NON-KODE (dikerjakan manusia sebelum submit 5 Jan / kunci 6 Jan 23:59)**:
+  1. Rekam **video demo** one-take (90 detik–3 menit) menampilkan alur intake → agen → verifier → approval checkbox → sandbox kirim → balasan/eskalasi → won.
+  2. Finalisasi **proposal / makalah** lomba (latar belakang, arsitektur, evaluasi latensi, deklarasi AI).
+  3. Desain **poster / slide presentasi** lomba.
+  4. **Poles bahasa & uji visual manusia** pada ukuran layar `360px`, `768px`, dan `1280px`.
+  5. Opsional: merge `feat/core-hakku` → `main` oleh manusia setelah review final, dan deploy ke VPS/PaaS mengikuti `docs/DEPLOY.md`.
+
+---
+
+## 14. Catatan Penting Saat H0
 
 - Saat H0 dibuat, terdapat **file untracked pra-eksisting** dari pekerjaan skema/model (`app/Models/{Approval,Complaint,DisputeCase,Escalation,Evidence,RulePack}.php` dan 6 file migration `2026_12_21_074321`–`074326`). File tersebut **tidak disentuh dan tidak di-commit di H0** agar di-review khusus pada task **H1**.
 - Pada `package.json`, tercatat `@tailwindcss/vite: ^4.0.0` sekaligus `tailwindcss: ^3.1.0` (bawaan Breeze). Saat mengerjakan H7 nanti, pastikan satu jalur konfigurasi Tailwind yang aktif (saat ini `tailwind.config.js` + `postcss.config.js`).

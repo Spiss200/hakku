@@ -1,0 +1,97 @@
+# Docker Compose Produksi — HAKKU (tanpa Ollama; default LLM_PROVIDER=fallback)
+# Jalankan: docker compose -f docker-compose.prod.yml up -d --build
+# Wajib sediakan .env produksi (APP_KEY, APP_URL, DB_PASSWORD, dll.) — jangan commit rahasia!
+
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-hakku}
+      POSTGRES_USER: ${DB_USERNAME:-hakku}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    volumes:
+      - hakku_prod_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-hakku} -d ${DB_DATABASE:-hakku}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      APP_DEBUG: ${APP_DEBUG:-false}
+      APP_TIMEZONE: ${APP_TIMEZONE:-Asia/Jakarta}
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      LLM_PROVIDER: ${LLM_PROVIDER:-fallback}
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    volumes:
+      - hakku_prod_storage:/var/www/html/storage/app
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8000/ >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  queue:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      APP_DEBUG: ${APP_DEBUG:-false}
+      APP_TIMEZONE: ${APP_TIMEZONE:-Asia/Jakarta}
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      QUEUE_CONNECTION: database
+      LLM_PROVIDER: ${LLM_PROVIDER:-fallback}
+    volumes:
+      - hakku_prod_storage:/var/www/html/storage/app
+    command: ["php", "artisan", "queue:work", "--sleep=3", "--tries=3", "--max-time=3600"]
+
+  scheduler:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      APP_DEBUG: ${APP_DEBUG:-false}
+      APP_TIMEZONE: ${APP_TIMEZONE:-Asia/Jakarta}
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      QUEUE_CONNECTION: database
+      LLM_PROVIDER: ${LLM_PROVIDER:-fallback}
+    volumes:
+      - hakku_prod_storage:/var/www/html/storage/app
+    command: ["php", "artisan", "schedule:work"]
+
+volumes:
+  hakku_prod_pgdata:
+  hakku_prod_storage:

@@ -67,6 +67,7 @@ class DisputeCaseSeeder extends Seeder
                     'reference_no' => 'QR-FKT-33819',
                     'transaction_date' => '2026-12-14',
                     'issue' => 'Pendebetan ganda transaksi QRIS',
+                    'step' => 1,
                 ],
                 'citations' => [
                     ['rule_id' => 'R3', 'ref' => 'POJK 22/2023 tentang Pelindungan Konsumen dan Masyarakat di Sektor Jasa Keuangan'],
@@ -139,6 +140,7 @@ class DisputeCaseSeeder extends Seeder
                     'warranty_card' => 'WR-FKT-2026-88',
                     'purchase_date' => '2026-04-02',
                     'issue' => 'Penolakan klaim garansi dalam masa berlaku',
+                    'step' => 2,
                 ],
                 'citations' => [
                     ['rule_id' => 'R2', 'ref' => 'UU 8/1999 Pasal 25'],
@@ -221,6 +223,7 @@ class DisputeCaseSeeder extends Seeder
                 'facts' => [
                     'reference_no' => 'TRF-FKT-60911',
                     'issue' => 'Dana terpotong saat transfer gagal',
+                    'step' => 1,
                 ],
                 'citations' => [
                     ['rule_id' => 'R2', 'ref' => 'UU 8/1999 Pasal 19'],
@@ -261,6 +264,7 @@ class DisputeCaseSeeder extends Seeder
                 'facts' => [
                     'invoice_no' => 'STR-FKT-11900',
                     'issue' => 'Perpanjangan otomatis disengketakan',
+                    'step' => 2,
                 ],
                 'citations' => [
                     ['rule_id' => 'R1', 'ref' => 'UU 8/1999 Pasal 4 huruf c'],
