@@ -1,0 +1,54 @@
+{
+    "slug": "langganan-auto-renew",
+    "name": "Langganan Auto-Renew",
+    "category": "auto_renew_subscription",
+    "description": "Sengketa perpanjangan otomatis layanan digital tanpa persetujuan tegas, tanpa pemberitahuan sebelumnya, atau kesulitan membatalkan langganan.",
+    "required_proofs": [
+        "invoice",
+        "bank_statement",
+        "chat"
+    ],
+    "rules": [
+        {
+            "id": "R1",
+            "ref": "UU 8/1999 Pasal 4 huruf c",
+            "text": "Konsumen berhak memperoleh informasi yang benar, jelas, dan jujur mengenai syarat, harga, dan ketentuan perpanjangan otomatis layanan."
+        },
+        {
+            "id": "R2",
+            "ref": "UU 8/1999 Pasal 18",
+            "text": "Pelaku usaha dilarang mencantumkan klausula baku yang letaknya atau bentuknya sulit terlihat, sulit dibaca, sulit dimengerti, atau mengalihkan tanggung jawab secara sepihak."
+        },
+        {
+            "id": "R3",
+            "ref": "PP 80/2019 tentang PMSE",
+            "text": "Transaksi elektronik dalam perdagangan daring wajib didasarkan pada persetujuan para pihak serta didukung informasi syarat dan ketentuan yang transparan dan mudah diakses."
+        },
+        {
+            "id": "R4",
+            "ref": "POJK 22/2023 tentang Pelindungan Konsumen dan Masyarakat di Sektor Jasa Keuangan",
+            "text": "Untuk pendebetan yang melibatkan instrumen keuangan atau dompet digital, konsumen berhak memperoleh mekanisme pengaduan yang efektif atas transaksi yang tidak disetujui."
+        },
+        {
+            "id": "R5",
+            "ref": "UU 8/1999 Pasal 4 huruf h",
+            "text": "Konsumen berhak memperoleh pengembalian dana atau kompensasi apabila penagihan tidak sesuai persetujuan atau perjanjian yang jelas."
+        }
+    ],
+    "escalation_ladder": [
+        {
+            "channel": "merchant",
+            "sla_days": 7
+        },
+        {
+            "channel": "platform",
+            "sla_days": 14
+        },
+        {
+            "channel": "bpsk",
+            "sla_days": 30
+        }
+    ],
+    "text_is_summary": true,
+    "verified_at": "2026-12-21"
+}

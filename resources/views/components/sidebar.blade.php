@@ -1,0 +1,79 @@
+@php
+    $navItems = [
+        ['route' => 'dashboard', 'pattern' => 'dashboard', 'label' => 'Ringkasan', 'icon' => 'home'],
+        ['route' => 'cases.index', 'pattern' => 'cases.index', 'label' => 'Daftar Kasus', 'icon' => 'folder'],
+        ['route' => 'cases.create', 'pattern' => 'cases.create', 'label' => 'Ajukan Kasus', 'icon' => 'plus'],
+        ['route' => 'inbox.index', 'pattern' => 'inbox.*', 'label' => 'Inbox Terkirim', 'icon' => 'inbox'],
+        ['route' => 'corpus.index', 'pattern' => 'corpus.*', 'label' => 'Korpus Aturan', 'icon' => 'book'],
+    ];
+@endphp
+
+<div class="flex flex-col h-full">
+    {{-- Brand --}}
+    <div class="px-5 pt-6 pb-5 border-b border-deep3">
+        <a href="{{ route('dashboard') }}" class="flex items-center gap-3 group">
+            <span class="w-10 h-10 rounded-hakku bg-brass text-brassInk flex items-center justify-center font-display font-bold text-lg shadow-soft shrink-0 group-hover:bg-brass2 transition-colors">
+                H
+            </span>
+            <span class="min-w-0">
+                <span class="block font-display text-xl font-semibold tracking-tight text-paper leading-none">HAKKU</span>
+                <span class="block text-[11px] text-brass3/90 mt-1 truncate">Pendamping Hak Konsumen</span>
+            </span>
+        </a>
+    </div>
+
+    {{-- Navigation --}}
+    <nav class="flex-1 px-3 py-5 space-y-1.5 overflow-y-auto" aria-label="Navigasi utama">
+        @foreach ($navItems as $item)
+            @php $active = request()->routeIs($item['pattern']); @endphp
+            <a
+                href="{{ route($item['route']) }}"
+                @if($active) aria-current="page" @endif
+                class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors {{ $active ? 'bg-deep2 text-brass3 border border-brass/40 shadow-soft' : 'text-paper/80 hover:bg-deep2/70 hover:text-paper border border-transparent' }}"
+            >
+                @switch($item['icon'])
+                    @case('home')
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z"/></svg>
+                        @break
+                    @case('folder')
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg>
+                        @break
+                    @case('plus')
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 4v16m8-8H4"/></svg>
+                        @break
+                    @case('inbox')
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                        @break
+                    @case('book')
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                        @break
+                @endswitch
+                <span class="truncate">{{ $item['label'] }}</span>
+            </a>
+        @endforeach
+    </nav>
+
+    {{-- User Footer --}}
+    <div class="p-4 border-t border-deep3 bg-deep2/40">
+        <div class="flex items-center gap-3 mb-3">
+            <div class="w-9 h-9 rounded-full bg-deep3 border border-brass2/40 text-brass3 flex items-center justify-center font-semibold text-sm shrink-0">
+                {{ mb_strtoupper(mb_substr(auth()->user()->name ?? 'U', 0, 1)) }}
+            </div>
+            <div class="min-w-0">
+                <p class="text-sm font-medium text-paper truncate">{{ auth()->user()->name }}</p>
+                <p class="text-[11px] text-paper/60 truncate font-mono">{{ auth()->user()->email }}</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <a href="{{ route('profile.edit') }}" class="flex-1 text-center text-xs px-2.5 py-1.5 rounded-lg bg-deep3/80 text-paper/90 hover:text-brass3 hover:bg-deep3 transition-colors">
+                Profil
+            </a>
+            <form method="POST" action="{{ route('logout') }}" class="flex-1">
+                @csrf
+                <button type="submit" class="w-full text-xs px-2.5 py-1.5 rounded-lg border border-deep3 text-paper/80 hover:border-brass2/50 hover:text-brass3 transition-colors">
+                    Keluar
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

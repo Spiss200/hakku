@@ -1,0 +1,54 @@
+{
+    "slug": "transaksi-gagal-terdebet",
+    "name": "Transaksi Gagal Terdebet",
+    "category": "failed_debit",
+    "description": "Sengketa saldo atau rekening terdebet ganda maupun terdebet saat transaksi QRIS, transfer, atau kartu debit dinyatakan gagal.",
+    "required_proofs": [
+        "bank_statement",
+        "receipt",
+        "chat"
+    ],
+    "rules": [
+        {
+            "id": "R1",
+            "ref": "UU 8/1999 Pasal 4 huruf d",
+            "text": "Konsumen berhak didengar pendapat dan keluhannya atas barang dan/atau jasa yang digunakan."
+        },
+        {
+            "id": "R2",
+            "ref": "UU 8/1999 Pasal 19",
+            "text": "Pelaku usaha bertanggung jawab memberikan ganti rugi atau pengembalian nilai yang terpotong secara tidak semestinya atas kerugian konsumen."
+        },
+        {
+            "id": "R3",
+            "ref": "POJK 22/2023 tentang Pelindungan Konsumen dan Masyarakat di Sektor Jasa Keuangan",
+            "text": "Pelaku Usaha Jasa Keuangan wajib memiliki mekanisme layanan pengaduan yang jelas, transparan, dan menyelesaikan pengaduan konsumen dalam batas waktu penanganan yang ditetapkan regulator."
+        },
+        {
+            "id": "R4",
+            "ref": "PBI 23/6/PBI/2021 tentang Penyedia Jasa Pembayaran",
+            "text": "Penyedia Jasa Pembayaran wajib menerapkan keandalan sistem, penanganan pengaduan, dan pemulihan atas kegagalan pemrosesan transaksi pembayaran sesuai standar Bank Indonesia."
+        },
+        {
+            "id": "R5",
+            "ref": "UU 8/1999 Pasal 45",
+            "text": "Apabila pengaduan tidak selesai di tingkat internal, konsumen berhak melanjutkan penyelesaian sengketa melalui lembaga penyelesaian sengketa resmi seperti LAPS SJK atau pengadilan."
+        }
+    ],
+    "escalation_ladder": [
+        {
+            "channel": "bank",
+            "sla_days": 10
+        },
+        {
+            "channel": "ojk",
+            "sla_days": 20
+        },
+        {
+            "channel": "laps",
+            "sla_days": 60
+        }
+    ],
+    "text_is_summary": true,
+    "verified_at": "2026-12-21"
+}
