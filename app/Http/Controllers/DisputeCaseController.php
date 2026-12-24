@@ -230,7 +230,7 @@ class DisputeCaseController extends Controller
 
         return redirect()
             ->route('cases.show', $case->case_number)
-            ->with('success', "Kasus {$case->case_number} berhasil dibuat. Jalankan agen untuk menganalisis bukti dan menyusun draf.");
+            ->with('success', "Laporan {$case->case_number} berhasil dibuat. Tekan 'Susun surat bantuan' untuk mulai mengecek bukti dan menyiapkan surat.");
     }
 
     public function show(Request $request, string $caseNumber): View
@@ -302,9 +302,9 @@ class DisputeCaseController extends Controller
         $result = $agent->run($case, fresh: (bool) $request->boolean('fresh'));
 
         $message = match ($result->status) {
-            'approval' => "Agen selesai ({$result->stepsExecuted} langkah, {$result->totalMs} ms). Draf v{$result->complaint?->version} lolos verifikasi dan menunggu persetujuan Anda.",
-            'need_evidence' => 'Agen berhenti: bukti wajib belum lengkap ('.implode(', ', $result->missingProofs).').',
-            default => "Agen berhenti pada status penyusunan draf: {$result->stopReason}",
+            'approval' => "Selesai dalam {$result->stepsExecuted} langkah ({$result->totalMs} ms). Surat pengaduan sudah dicek dan perlu persetujuanmu.",
+            'need_evidence' => 'Belum bisa lanjut: bukti masih kurang ('.implode(', ', $result->missingProofs).').',
+            default => "Penyusunan surat berhenti sementara: {$result->stopReason}",
         };
 
         return redirect()
@@ -343,7 +343,7 @@ class DisputeCaseController extends Controller
 
         return redirect()
             ->route('cases.show', $case->case_number)
-            ->with('warning', "Draf diperbarui menjadi v{$complaint->version}. Verdict lama tidak berlaku — wajib verifikasi ulang sebelum menyetujui.");
+            ->with('warning', "Surat pengaduan diperbarui menjadi versi {$complaint->version}. Hasil pemeriksaan sebelumnya otomatis batal — tekan 'Cek ulang' sebelum menyetujui.");
     }
 
     public function verifyDraft(Request $request, string $caseNumber): RedirectResponse
@@ -368,7 +368,7 @@ class DisputeCaseController extends Controller
 
             return redirect()
                 ->route('cases.show', $case->case_number)
-                ->with('success', "Draf v{$latest->version} LOLOS verifikasi independen (".count($verdict->citations_checked).' kutipan, '.count($verdict->evidence_refs_checked).' bukti).');
+                ->with('success', "Surat pengaduan versi {$latest->version}: Sudah dicek — aman dikirim (".count($verdict->citations_checked).' dasar hukum, '.count($verdict->evidence_refs_checked).' bukti).');
         }
 
         if ($case->status === 'approval') {
@@ -377,7 +377,7 @@ class DisputeCaseController extends Controller
 
         return redirect()
             ->route('cases.show', $case->case_number)
-            ->with('error', "Draf v{$latest->version} DITOLAK verifier: ".count($verdict->blockers()).' blocker ditemukan.');
+            ->with('error', "Surat pengaduan versi {$latest->version}: Belum bisa dikirim — ada yang perlu diperbaiki (".count($verdict->blockers()).' hal perlu dicek).');
     }
 
     public function approve(ApproveComplaintRequest $request, string $caseNumber): RedirectResponse
@@ -387,7 +387,7 @@ class DisputeCaseController extends Controller
 
         if (! in_array($case->status, ['approval', 'escalate_ready'], true)) {
             throw new InvalidTransitionException(
-                "Persetujuan hanya dapat diberikan saat kasus berstatus 'Menunggu Persetujuan' atau 'Siap Eskalasi' (saat ini: ".CaseStateMachine::label($case->status).').',
+                "Persetujuan hanya dapat diberikan saat laporan berstatus 'Perlu persetujuanmu' atau 'Siap naik tingkat' (saat ini: ".CaseStateMachine::label($case->status).').',
                 from: $case->status,
                 to: 'sent',
             );
@@ -437,7 +437,7 @@ class DisputeCaseController extends Controller
 
         return redirect()
             ->route('cases.show', $case->case_number)
-            ->with('success', "Persetujuan manusia tercatat untuk draf v{$complaint->version}. Anda kini dapat mengirim surat pengaduan.");
+            ->with('success', "Persetujuanmu tercatat untuk surat pengaduan versi {$complaint->version}. Kamu sekarang bisa mengirim surat ini.");
     }
 
     public function reject(Request $request, string $caseNumber): RedirectResponse
@@ -467,7 +467,7 @@ class DisputeCaseController extends Controller
 
         return redirect()
             ->route('cases.show', $case->case_number)
-            ->with('warning', 'Draf ditolak dan dikembalikan ke tahap penyusunan draf.');
+            ->with('warning', 'Surat dikembalikan ke tahap sedang menyusun surat agar bisa diperbaiki.');
     }
 
     public function send(Request $request, string $caseNumber): RedirectResponse
@@ -542,9 +542,11 @@ class DisputeCaseController extends Controller
         // Catat ke sandbox outbox (simulasi, bukan kirim sungguhan)
         $this->outboxService->recordSent($case, $complaint, $sentAt, $slaDueAt);
 
+        $stageHuman = CaseStateMachine::stageLabel($stage);
+
         return redirect()
             ->route('cases.show', $case->case_number)
-            ->with('success', "Surat pengaduan v{$complaint->version} berhasil dicatat ke sandbox outbox (SIMULASI) untuk {$complaint->recipient_name} (tahap ".strtoupper($stage).", SLA +{$stageSlaDays} hari).");
+            ->with('success', "Surat pengaduan versi {$complaint->version} tercatat terkirim (simulasi) ke {$complaint->recipient_name} ({$stageHuman}, balasan ditunggu sampai {$slaDueAt->translatedFormat('d M Y')}).");
     }
 
     public function escalate(Request $request, string $caseNumber): RedirectResponse
@@ -591,6 +593,166 @@ class DisputeCaseController extends Controller
         }
 
         return (int) config('hakku.sla.default_days', 7);
+    }
+
+    public function seedSamples(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+        $tz = (string) config('app.timezone', 'Asia/Jakarta');
+
+        $samples = [
+            [
+                'title' => '[Contoh] Refund laptop rusak saat paket dibuka',
+                'category' => 'refund_ecommerce',
+                'rule_pack_slug' => 'refund-ecommerce',
+                'status' => 'approval',
+                'merchant_name' => 'Toko Elektronika Contoh (Fiktif)',
+                'claim_amount' => 3500000,
+                'current_stage' => 'merchant',
+                'deadline_at' => now($tz)->addDays(5),
+                'summary' => 'Data contoh: laptop diterima dengan layar retak dan penjual menolak pengembalian dana.',
+                'facts' => [
+                    'order_id' => 'CONTOH-INV-01',
+                    'issue' => 'Barang rusak saat diterima',
+                    'is_sample' => true,
+                ],
+                'citations' => [
+                    ['rule_id' => 'R3', 'ref' => 'UU 8/1999 Pasal 4 huruf h'],
+                    ['rule_id' => 'R4', 'ref' => 'UU 8/1999 Pasal 19'],
+                ],
+                'evidence' => [
+                    ['kind' => 'receipt', 'title' => 'Nota Pembelian Contoh', 'raw_text' => 'CONTOH-INV-01 Rp3.500.000'],
+                    ['kind' => 'photo', 'title' => 'Foto Layar Retak Contoh', 'raw_text' => 'Foto kondisi sudut layar retak.'],
+                    ['kind' => 'chat', 'title' => 'Chat Penjual Contoh', 'raw_text' => 'Penjual menolak retur barang.'],
+                ],
+                'with_complaint' => true,
+            ],
+            [
+                'title' => '[Contoh] Saldo terdebet ganda saat bayar QRIS',
+                'category' => 'failed_debit',
+                'rule_pack_slug' => 'transaksi-gagal-terdebet',
+                'status' => 'sent',
+                'merchant_name' => 'Bank Sinar Contoh (Fiktif)',
+                'claim_amount' => 125000,
+                'current_stage' => 'bank',
+                'deadline_at' => now($tz)->addDays(2),
+                'summary' => 'Data contoh: transaksi QRIS sempat timeout lalu terpotong dua kali di rekening.',
+                'facts' => [
+                    'reference_no' => 'CONTOH-QR-02',
+                    'issue' => 'Saldo terdebet ganda',
+                    'step' => 1,
+                    'is_sample' => true,
+                ],
+                'citations' => [
+                    ['rule_id' => 'R3', 'ref' => 'POJK 22/2023 tentang Pelindungan Konsumen dan Masyarakat di Sektor Jasa Keuangan'],
+                    ['rule_id' => 'R4', 'ref' => 'PBI 23/6/PBI/2021 tentang Penyedia Jasa Pembayaran'],
+                ],
+                'evidence' => [
+                    ['kind' => 'bank_statement', 'title' => 'Mutasi Rekening Contoh', 'raw_text' => 'Rekening ****1234 terdebet dua kali Rp125.000.'],
+                    ['kind' => 'receipt', 'title' => 'Struk QRIS Contoh', 'raw_text' => 'Ref CONTOH-QR-02 status berhasil.'],
+                    ['kind' => 'chat', 'title' => 'Tiket Pengaduan Bank Contoh', 'raw_text' => 'Laporan sudah diterima layanan pelanggan.'],
+                ],
+                'with_sent_complaint' => true,
+            ],
+            [
+                'title' => '[Contoh] Pesanan sepatu belum dikirim lewat batas waktu',
+                'category' => 'refund_ecommerce',
+                'rule_pack_slug' => 'refund-ecommerce',
+                'status' => 'need_evidence',
+                'merchant_name' => 'Toko Sepatu Contoh (Fiktif)',
+                'claim_amount' => 480000,
+                'current_stage' => 'merchant',
+                'deadline_at' => now($tz)->addDays(6),
+                'summary' => 'Data contoh: pesanan belum dikirim 7 hari. Foto bukti belum ditambahkan sehingga perlu dilengkapi.',
+                'facts' => [
+                    'order_id' => 'CONTOH-ORD-03',
+                    'issue' => 'Barang belum dikirim',
+                    'is_sample' => true,
+                ],
+                'citations' => [
+                    ['rule_id' => 'R5', 'ref' => 'PP 80/2019 tentang PMSE'],
+                ],
+                'evidence' => [
+                    ['kind' => 'receipt', 'title' => 'Bukti Bayar Contoh', 'raw_text' => 'CONTOH-ORD-03 Rp480.000'],
+                    ['kind' => 'chat', 'title' => 'Chat Penjual Contoh', 'raw_text' => 'Penjual belum memberikan nomor resi aktif.'],
+                ],
+            ],
+        ];
+
+        $createdCount = 0;
+        foreach ($samples as $sample) {
+            $evidenceItems = $sample['evidence'];
+            $withComplaint = ! empty($sample['with_complaint']);
+            $withSentComplaint = ! empty($sample['with_sent_complaint']);
+            unset($sample['evidence'], $sample['with_complaint'], $sample['with_sent_complaint']);
+
+            $case = DisputeCase::query()->create(array_merge($sample, [
+                'user_id' => $user->id,
+                'case_number' => $this->generateCaseNumber(),
+                'currency' => 'IDR',
+            ]));
+
+            $evTitles = [];
+            foreach ($evidenceItems as $idx => $ev) {
+                Evidence::query()->create([
+                    'dispute_case_id' => $case->id,
+                    'user_id' => $user->id,
+                    'kind' => $ev['kind'],
+                    'title' => $ev['title'],
+                    'raw_text' => $ev['raw_text'],
+                    'masked_text' => $ev['raw_text'],
+                    'is_verified' => true,
+                ]);
+                $evTitles[] = '[B'.($idx + 1).'] '.$ev['title'];
+            }
+
+            if ($withComplaint || $withSentComplaint) {
+                $amountFmt = 'Rp'.number_format((int) $case->claim_amount, 0, ',', '.');
+                $refCode = (string) ($case->facts['order_id'] ?? $case->facts['reference_no'] ?? $case->case_number);
+                $ruleRefs = implode(' dan ', array_map(
+                    static fn (array $c): string => "[{$c['rule_id']}]",
+                    $case->citations ?? []
+                ));
+                $complaint = Complaint::query()->create([
+                    'dispute_case_id' => $case->id,
+                    'user_id' => $user->id,
+                    'version' => 1,
+                    'recipient_stage' => $case->current_stage,
+                    'recipient_name' => $case->merchant_name,
+                    'subject' => "Pengaduan {$refCode} — {$case->title}",
+                    'body' => "Dengan hormat, saya menyampaikan pengaduan atas {$refCode} senilai {$amountFmt} merujuk {$ruleRefs}. Bukti pendukung terlampir: ".implode('; ', $evTitles).'.',
+                    'status' => $withSentComplaint ? 'sent' : 'verified',
+                    'citations' => $case->citations,
+                    'llm_provider' => 'fallback',
+                    'llm_model' => 'sample-template',
+                    'latency_ms' => 10,
+                    'sent_at' => $withSentComplaint ? now($tz)->subDays(2) : null,
+                ]);
+
+                $this->verifier->verify($complaint, persist: true);
+
+                if ($withSentComplaint) {
+                    Approval::query()->create([
+                        'dispute_case_id' => $case->id,
+                        'complaint_id' => $complaint->id,
+                        'user_id' => $user->id,
+                        'decision' => 'approved',
+                        'consent_checked' => true,
+                        'consent_text' => ApproveComplaintRequest::CONSENT_TEXT,
+                        'notes' => 'Persetujuan simulasi pada data contoh.',
+                        'decided_at' => now($tz)->subDays(2),
+                    ]);
+
+                    $this->outboxService->recordSent($case, $complaint, now($tz)->subDays(2), $case->deadline_at);
+                }
+            }
+
+            $createdCount++;
+        }
+
+        return redirect()
+            ->route('dashboard')
+            ->with('success', "{$createdCount} laporan contoh (data fiktif) berhasil disalin ke akunmu untuk dicoba.");
     }
 
     public function destroy(string $caseNumber): RedirectResponse

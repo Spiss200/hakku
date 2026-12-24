@@ -195,7 +195,7 @@ class OutboxService
                     'draft' => null,
                     'escalation' => null,
                     'outbox' => $outbox?->fresh(),
-                    'message' => "SIMULASI balasan 'dana kembali' tercatat. Kasus {$case->case_number} selesai (menang) dengan dana pulih Rp".number_format($recoveredAmount, 0, ',', '.').'.',
+                    'message' => "SIMULASI balasan 'dana kembali' tercatat. Laporan {$case->case_number} selesai — dana kembali Rp".number_format($recoveredAmount, 0, ',', '.').'.',
                 ];
             }
 
@@ -399,8 +399,8 @@ class OutboxService
             'next_stage' => $nextStage,
             'escalation' => $escalation,
             'draft' => $draft,
-            'message' => 'Eskalasi disiapkan ke tahap '.strtoupper($nextStage)." (SLA +{$nextSlaDays} hari)"
-                .($draft ? " beserta draf v{$draft->version} (BELUM dikirim — butuh persetujuan manusia)." : '.'),
+            'message' => 'Siap naik tingkat ke '.CaseStateMachine::stageLabel($nextStage)." (batas waktu +{$nextSlaDays} hari)"
+                .($draft ? " beserta surat pengaduan versi {$draft->version} (belum dikirim — perlu persetujuanmu)." : '.'),
         ];
     }
 
@@ -562,13 +562,13 @@ class OutboxService
     private function stageLabel(string $stage): string
     {
         return match (strtolower($stage)) {
-            'merchant' => 'Merchant / Penjual (Sandbox)',
-            'platform' => 'Platform / Marketplace (Sandbox)',
-            'bank' => 'Bank / Penerbit Pembayaran (Sandbox)',
-            'ojk' => 'OJK / APPK (Sandbox)',
-            'bpsk' => 'BPSK (Sandbox)',
-            'laps' => 'LAPS SJK (Sandbox)',
-            default => strtoupper($stage).' (Sandbox)',
+            'merchant' => 'Penjual (Simulasi)',
+            'platform' => 'Platform (Simulasi)',
+            'bank' => 'Bank (Simulasi)',
+            'ojk' => 'OJK (Simulasi)',
+            'bpsk' => 'BPSK (Simulasi)',
+            'laps' => 'LAPS SJK (Simulasi)',
+            default => strtoupper($stage).' (Simulasi)',
         };
     }
 }

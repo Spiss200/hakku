@@ -26,7 +26,7 @@
         @blur="show = false"
         @click="show = !show"
         class="inline-flex items-center px-1.5 py-0.5 rounded-md border font-mono text-[11px] font-semibold leading-none transition-colors {{ $chipClass }}"
-        aria-label="{{ $isRule ? 'Kutipan aturan' : 'Rujukan bukti' }} {{ $code }}"
+        aria-label="{{ $isRule ? 'Dasar hukum' : 'Bukti kamu' }} {{ $code }}"
     >
         {{ $code }}
     </button>
@@ -41,21 +41,21 @@
         @if ($source)
             @if ($isRule)
                 <span class="block font-mono text-[10px] uppercase tracking-wider text-brass2 mb-1">
-                    Aturan Korpus · {{ $source['id'] ?? $code }}
+                    Dasar hukum · {{ $source['id'] ?? $code }}
                 </span>
                 <span class="block font-semibold text-brass3 mb-1">{{ $source['ref'] ?? '-' }}</span>
                 <span class="block text-paper/90">{{ $source['text'] ?? '-' }}</span>
-                <span class="block text-[10px] text-paper/60 mt-1.5 italic">Ringkasan internal, bukan kutipan verbatim.</span>
+                <span class="block text-[10px] text-paper/60 mt-1.5 italic">Ringkasan internal, bukan kutipan kata per kata dari undang-undang.</span>
             @else
                 <span class="block font-mono text-[10px] uppercase tracking-wider text-brass2 mb-1">
-                    Bukti Kasus · {{ $source['label'] ?? $code }}
+                    Bukti kamu · {{ $source['label'] ?? $code }}
                 </span>
                 <span class="block font-semibold text-brass3 mb-1">{{ $source['title'] ?? '-' }}</span>
                 <span class="block text-paper/90 font-mono text-[11px] break-words">{{ $source['excerpt'] ?? '-' }}</span>
             @endif
         @else
-            <span class="block font-semibold text-red/90">Sumber tidak ditemukan!</span>
-            <span class="block text-paper/80 mt-0.5">Kode <span class="font-mono">{{ $code }}</span> tidak terdaftar pada korpus/bukti kasus ini.</span>
+            <span class="block font-semibold text-red/90">Sumber tidak ditemukan</span>
+            <span class="block text-paper/80 mt-0.5">Kode <span class="font-mono">{{ $code }}</span> tidak ada pada dasar hukum atau bukti laporan ini.</span>
         @endif
     </span>
 </span>

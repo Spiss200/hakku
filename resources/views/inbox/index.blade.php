@@ -1,38 +1,39 @@
 <x-app-layout>
-    <x-slot name="title">Inbox Terkirim</x-slot>
-    <x-slot name="pageTitle">Inbox Surat Terkirim — Sandbox Penerima</x-slot>
-    <x-slot name="pageSubtitle">Simulasi surat keluar per kanal dan tanggapan penerima — bukan pengiriman nyata.</x-slot>
+    <x-slot name="title">Surat terkirim</x-slot>
+    <x-slot name="pageTitle">Surat terkirim</x-slot>
+    <x-slot name="pageSubtitle">Daftar surat yang tercatat keluar di mode simulasi beserta status balasannya.</x-slot>
 
     {{-- Banner SIMULASI --}}
     <div class="mb-5 p-4 rounded-hakku bg-amber/10 border border-amber/35 text-sm text-ink flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <p>
             <span class="font-mono text-[11px] font-bold uppercase px-2 py-0.5 rounded bg-amber text-white mr-1.5">SIMULASI</span>
-            Seluruh pengiriman dan balasan di halaman ini adalah <strong>sandbox demo lokal</strong>, bukan surat atau balasan nyata dari merchant, bank, OJK, BPSK, atau LAPS SJK.
+            Semua pengiriman dan balasan di sini hanya <strong>simulasi percobaan</strong>, bukan surat sungguhan ke penjual, bank, OJK, BPSK, atau LAPS SJK.
         </p>
-        <span class="font-mono text-xs text-ink3 shrink-0">{{ $totalCount }} surat tercatat</span>
+        <span class="font-mono text-xs text-ink3 shrink-0">{{ $totalCount }} surat</span>
     </div>
 
     {{-- Filter Kanal --}}
-    <div class="flex flex-wrap items-center gap-2 mb-5" aria-label="Filter kanal sandbox">
-        <x-chip-filter :href="route('inbox.index')" :active="$activeChannel === ''" :count="$totalCount">
-            Semua Kanal
+    <div class="flex flex-wrap items-center gap-2 mb-5" aria-label="Filter penerima">
+        <x-chip-filter class="min-h-[44px] px-4" :href="route('inbox.index')" :active="$activeChannel === ''" :count="$totalCount">
+            Semua
         </x-chip-filter>
         @foreach ($channels as $ch)
             <x-chip-filter
+                class="min-h-[44px] px-4"
                 :href="route('inbox.index', ['channel' => $ch])"
                 :active="$activeChannel === $ch"
                 :count="$channelCounts[$ch] ?? 0"
             >
-                {{ strtoupper($ch) }}
+                {{ \App\Models\OutboxMessage::channelLabel($ch) }}
             </x-chip-filter>
         @endforeach
     </div>
 
     @if ($messages->isEmpty())
         <x-empty-state
-            title="Belum ada surat di kanal ini"
-            message="Surat pengaduan yang sudah disetujui manusia dan dikirim akan tercatat di outbox sandbox per kanal tujuan."
-            actionLabel="Lihat Daftar Kasus"
+            title="Belum ada surat di tujuan ini"
+            message="Surat yang sudah kamu setujui dan kirim akan muncul di sini."
+            actionLabel="Buka Masalah saya"
             :actionHref="route('cases.index')"
         />
     @else
@@ -57,12 +58,8 @@
                                 <span class="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-deep text-brass3">
                                     {{ $case?->case_number ?? '-' }}
                                 </span>
-                                <span class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-paper2 border border-line text-ink uppercase">
-                                    Kanal: {{ $msg->channel }}
-                                </span>
-                                <span class="font-mono text-[11px] text-ink3">v{{ $msg->complaint_version }}</span>
-                                <span class="font-mono text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber/15 text-amber border border-amber/30">
-                                    SIMULASI
+                                <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-paper2 border border-line text-ink">
+                                    {{ \App\Models\OutboxMessage::channelLabel($msg->channel) }}
                                 </span>
                                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full border text-[11px] font-semibold {{ $replyBadgeClass }}">
                                     {{ \App\Models\OutboxMessage::replyLabel($msg->reply_status) }}
@@ -72,25 +69,27 @@
                             <h2 class="font-display text-lg font-semibold text-ink">{{ $msg->subject }}</h2>
                             <p class="text-xs text-ink2">
                                 Tujuan: <span class="font-medium text-ink">{{ $msg->recipient_name ?: '-' }}</span>
+                                · <span class="font-mono">versi {{ $msg->complaint_version }}</span>
                                 @if ($msg->recovered_amount !== null)
-                                    · Dana pulih: <span class="font-mono font-semibold text-emerald">Rp{{ number_format((int) $msg->recovered_amount, 0, ',', '.') }}</span>
+                                    · Uang kembali: <span class="font-mono font-semibold text-emerald">Rp{{ number_format((int) $msg->recovered_amount, 0, ',', '.') }}</span>
                                 @endif
                             </p>
                         </div>
 
                         <div class="text-left lg:text-right shrink-0 space-y-0.5">
                             <p class="font-mono text-xs text-ink2">
-                                Kirim: {{ $sentAt ? $sentAt->format('d M Y H:i').' WIB' : '-' }}
+                                Dikirim: {{ $sentAt ? $sentAt->translatedFormat('d M Y H:i').' WIB' : '-' }}
                             </p>
                             <p class="font-mono text-xs {{ $slaDue && $slaDue->isPast() && $msg->reply_status === 'waiting' ? 'text-red font-semibold' : 'text-ink3' }}">
-                                SLA: {{ $slaDue ? $slaDue->format('d M Y').' WIB' : 'Selesai' }}
-                                @if ($slaDue && $slaDue->isPast() && $msg->reply_status === 'waiting')
-                                    (Lewat SLA)
+                                @if ($slaDue)
+                                    Balasan ditunggu sampai {{ $slaDue->translatedFormat('d M Y') }}
+                                @else
+                                    Selesai
                                 @endif
                             </p>
                             @if ($case)
-                                <a href="{{ route('cases.show', $case->case_number) }}" class="inline-block pt-1 text-xs font-semibold text-brass hover:underline">
-                                    Buka kasus →
+                                <a href="{{ route('cases.show', $case->case_number) }}" class="inline-flex items-center min-h-[44px] text-xs font-semibold text-brass hover:underline">
+                                    Buka laporan →
                                 </a>
                             @endif
                         </div>
@@ -102,28 +101,28 @@
 
                     @if ($msg->reply_note)
                         <div class="p-3 rounded-xl bg-paper2/70 border border-line2 text-xs text-ink2">
-                            <span class="font-semibold text-ink">Catatan Balasan (Simulasi):</span> {{ $msg->reply_note }}
+                            <span class="font-semibold text-ink">Catatan balasan (simulasi):</span> {{ $msg->reply_note }}
                         </div>
                     @endif
 
                     @if ($canSimulateReply)
                         <div class="pt-3 border-t border-line2 flex flex-wrap items-center justify-between gap-2">
-                            <span class="text-xs text-ink3">Simulasikan tanggapan penerima untuk keperluan demo:</span>
+                            <span class="text-xs text-ink3">Coba simulasikan balasan penerima:</span>
                             <div class="flex flex-wrap items-center gap-2">
                                 <form method="POST" action="{{ route('cases.reply', $case->case_number) }}">
                                     @csrf
                                     <input type="hidden" name="outcome" value="ok">
                                     <input type="hidden" name="redirect" value="inbox">
-                                    <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-emerald text-white text-xs font-semibold hover:opacity-90 transition-colors">
-                                        Simulasikan balasan: Dana kembali
+                                    <button type="submit" class="min-h-[44px] px-4 py-2 rounded-xl bg-emerald text-white text-xs font-semibold hover:opacity-90 transition-colors">
+                                        Simulasikan: Dana kembali
                                     </button>
                                 </form>
                                 <form method="POST" action="{{ route('cases.reply', $case->case_number) }}">
                                     @csrf
                                     <input type="hidden" name="outcome" value="no">
                                     <input type="hidden" name="redirect" value="inbox">
-                                    <button type="submit" class="px-3.5 py-1.5 rounded-xl border border-red/35 bg-red/10 text-red text-xs font-semibold hover:bg-red/20 transition-colors">
-                                        Simulasikan balasan: Ditolak
+                                    <button type="submit" class="min-h-[44px] px-4 py-2 rounded-xl border border-red/35 bg-red/10 text-red text-xs font-semibold hover:bg-red/20 transition-colors">
+                                        Simulasikan: Ditolak
                                     </button>
                                 </form>
                             </div>

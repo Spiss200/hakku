@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="title">{{ $case->case_number }}</x-slot>
-    <x-slot name="pageTitle">{{ $case->case_number }} — {{ \Illuminate\Support\Str::limit($case->title, 54) }}</x-slot>
-    <x-slot name="pageSubtitle">{{ $case->merchant_name ?: 'Merchant belum diisi' }} · Rp{{ number_format((int) $case->claim_amount, 0, ',', '.') }}</x-slot>
+    <x-slot name="pageTitle">{{ $case->case_number }}</x-slot>
+    <x-slot name="pageSubtitle">{{ $case->merchant_name ?: 'Penjual belum diisi' }} · Rp{{ number_format((int) $case->claim_amount, 0, ',', '.') }}</x-slot>
 
     @php
         $tz = (string) config('app.timezone', 'Asia/Jakarta');
@@ -10,182 +10,117 @@
         $verdictIssues = is_array($verdictData['issues'] ?? null) ? $verdictData['issues'] : [];
         $hasUnsentDraft = $latestComplaint && $latestComplaint->sent_at === null;
         $canApprove = in_array($case->status, ['approval', 'escalate_ready'], true) && $hasUnsentDraft && $hasPassingVerdict;
+        $canSendOnly = $canApprove && $hasHumanApproval;
+        $canReject = in_array($case->status, ['approval', 'escalate_ready'], true) && $hasUnsentDraft;
+
         $ladderSteps = $rulePack['escalation_ladder'] ?? [];
+        $currentStageKey = (string) ($case->current_stage ?: 'merchant');
         $currentStageIdx = -1;
         foreach ($ladderSteps as $i => $stepItem) {
-            if (($stepItem['channel'] ?? $stepItem['stage'] ?? null) === ($case->current_stage ?: 'merchant')) {
+            if (($stepItem['channel'] ?? $stepItem['stage'] ?? null) === $currentStageKey) {
                 $currentStageIdx = $i;
                 break;
             }
         }
+        $activeStepNum = is_numeric($case->facts['step'] ?? null)
+            ? (int) $case->facts['step']
+            : ($currentStageIdx >= 0 ? $currentStageIdx + 1 : 1);
+        $stageHeading = \App\Services\CaseStateMachine::stageHeading($currentStageKey, $activeStepNum);
+        $stageLabel = \App\Services\CaseStateMachine::stageLabel($currentStageKey);
+        $statusSentence = \App\Services\CaseStateMachine::sentence((string) $case->status);
         $hasNextStage = isset($ladderSteps[$currentStageIdx + 1]);
         $canEscalate = $case->status === 'sent' && $hasNextStage;
-        $canReject = in_array($case->status, ['approval', 'escalate_ready'], true) && $hasUnsentDraft;
-        $canSendOnly = $canApprove && $hasHumanApproval;
-        $initialTab = request()->query('tab', $latestComplaint ? 'draf' : 'ringkasan');
-        if (!in_array($initialTab, ['ringkasan', 'draf', 'log', 'bukti'], true)) {
-            $initialTab = 'ringkasan';
-        }
+
+        $needsDraftOpen = in_array($case->status, ['approval', 'escalate_ready', 'drafting'], true) || ($latestComplaint !== null && !in_array($case->status, ['won', 'lost'], true));
+        $needsEvidenceOpen = $case->status === 'need_evidence';
+        $needsLadderOpen = in_array($case->status, ['sent', 'escalate_ready'], true);
     @endphp
 
-    <div x-data="{ tab: @js($initialTab) }" class="space-y-6">
-        {{-- Header Action Strip --}}
-        <section class="bg-card border border-line rounded-hakku p-5 shadow-soft flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div class="space-y-2 min-w-0">
-                <div class="flex flex-wrap items-center gap-2">
-                    <span class="font-mono text-xs font-semibold px-2.5 py-1 rounded-lg bg-deep text-brass3">{{ $case->case_number }}</span>
-                    <x-badge-status :status="$case->status" />
-                    <span class="font-mono text-xs px-2.5 py-1 rounded-lg bg-paper2 border border-line text-ink2">
-                        Tahap: {{ strtoupper($case->current_stage ?: 'merchant') }}
-                    </span>
-                    @if ($deadlineWib)
-                        <span class="font-mono text-xs px-2.5 py-1 rounded-lg border {{ $deadlineWib->isPast() && !in_array($case->status, ['won', 'lost']) ? 'bg-red/10 text-red border-red/30 font-semibold' : 'bg-card2 text-ink2 border-line' }}">
-                            SLA s.d. {{ $deadlineWib->format('d M Y') }} WIB
-                        </span>
-                    @endif
-                </div>
-                <h2 class="font-display text-xl sm:text-2xl font-semibold text-ink break-words">{{ $case->title }}</h2>
-                <p class="text-sm text-ink2">
-                    Merchant: <span class="font-medium text-ink">{{ $case->merchant_name ?: '-' }}</span> ·
-                    Nilai klaim: <span class="font-mono font-semibold text-ink">Rp{{ number_format((int) $case->claim_amount, 0, ',', '.') }}</span>
-                </p>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2 shrink-0">
-                <button
-                    type="button"
-                    @click="$dispatch('open-drawer', 'case-drawer')"
-                    class="px-3.5 py-2 rounded-xl border border-line bg-card2 text-xs sm:text-sm font-medium text-ink hover:bg-paper2 transition-colors"
-                >
-                    Ringkasan Cepat
-                </button>
-
-                <form method="POST" action="{{ route('cases.run', $case->case_number) }}">
-                    @csrf
-                    <button type="submit" class="px-4 py-2 rounded-xl bg-deep text-brass3 text-xs sm:text-sm font-semibold hover:bg-deep2 shadow-soft transition-colors">
-                        Jalankan Agen
-                    </button>
-                </form>
-
-                @if ($canEscalate)
-                    <form method="POST" action="{{ route('cases.escalate', $case->case_number) }}">
-                        @csrf
-                        <button type="submit" class="px-4 py-2 rounded-xl bg-plum text-white text-xs sm:text-sm font-semibold hover:opacity-90 shadow-soft transition-colors">
-                            Siapkan Eskalasi
-                        </button>
-                    </form>
-                @endif
-            </div>
-        </section>
-
-        {{-- Tangga Eskalasi --}}
-        <x-escalation-ladder
-            :ladder="$rulePack['escalation_ladder'] ?? []"
-            :currentStage="$case->current_stage ?: 'merchant'"
-            :escalations="$case->escalations"
-        />
-
-        {{-- Panel Tinjau & Setujui Eskalasi (H9.1) --}}
-        @if ($case->status === 'escalate_ready')
-            <section class="bg-card border-2 border-plum/40 rounded-hakku p-5 shadow-soft flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                <div class="space-y-1.5 min-w-0">
+    <div class="space-y-5">
+        {{-- Ringkasan atas: maks. 2 badge + 1 kalimat status + 1 tombol aksi utama --}}
+        <section class="bg-card border border-line rounded-hakku p-5 sm:p-6 shadow-soft space-y-4">
+            <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+                <div class="space-y-2 min-w-0">
+                    {{-- Maksimal 2 badge terlihat di header (status + tahap) --}}
                     <div class="flex flex-wrap items-center gap-2">
-                        <span class="font-mono text-[11px] font-bold uppercase px-2 py-0.5 rounded bg-plum text-white">
-                            Tinjau &amp; Setujui Eskalasi
+                        <x-badge-status :status="$case->status" />
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-full border border-line bg-paper2 text-xs font-medium text-ink2 whitespace-nowrap">
+                            {{ $stageHeading }}
                         </span>
-                        <span class="font-mono text-xs px-2 py-0.5 rounded bg-paper2 border border-line text-ink">
-                            Tahap: {{ strtoupper($case->current_stage ?: 'platform') }}
-                        </span>
-                        @if ($hasUnsentDraft)
-                            <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded-full {{ $hasPassingVerdict ? 'bg-emerald/15 text-emerald border border-emerald/30' : 'bg-red/15 text-red border border-red/30' }}">
-                                Draf v{{ $latestComplaint->version }} · {{ $hasPassingVerdict ? 'VERDICT: LOLOS' : 'PERLU VERIFIKASI' }}
-                            </span>
-                        @endif
                     </div>
-                    <p class="text-sm text-ink2">
-                        @if ($hasUnsentDraft)
-                            Draf eskalasi ke kanal <strong>{{ strtoupper($latestComplaint->recipient_stage) }}</strong> telah disiapkan. Tinjau isinya terlebih dahulu; pengiriman tetap membutuhkan persetujuan dan centang izin Anda.
-                        @else
-                            Kasus siap dieskalasi ke tahap <strong>{{ strtoupper($case->current_stage) }}</strong>, namun belum ada draf eskalasi baru yang belum dikirim. Jalankan agen untuk menyusun draf.
+
+                    <h2 class="font-display text-xl sm:text-2xl font-semibold text-ink break-words">
+                        {{ $case->title }}
+                    </h2>
+
+                    <p class="text-sm text-ink2 leading-relaxed">
+                        {{ $statusSentence }}
+                    </p>
+
+                    <p class="text-xs text-ink3 flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <span>Pihak dituju: <strong class="text-ink">{{ $case->merchant_name ?: '-' }}</strong></span>
+                        <span>Jumlah uang yang diminta: <strong class="font-mono text-ink">Rp{{ number_format((int) $case->claim_amount, 0, ',', '.') }}</strong></span>
+                        @if ($deadlineWib && !in_array($case->status, ['won', 'lost'], true))
+                            <span class="{{ $deadlineWib->isPast() ? 'text-red font-semibold' : 'text-ink2' }}">
+                                Balasan ditunggu sampai {{ $deadlineWib->translatedFormat('d M Y') }}
+                            </span>
                         @endif
                     </p>
                 </div>
 
+                {{-- Satu tombol aksi utama sesuai status (hindari tombol yang selalu gagal) --}}
                 <div class="flex flex-wrap items-center gap-2 shrink-0">
-                    <button
-                        type="button"
-                        @click="tab = 'draf'"
-                        class="px-3.5 py-2 rounded-xl border border-line bg-card2 text-xs font-semibold text-ink hover:bg-paper2 transition-colors"
-                    >
-                        Lihat Draf
-                    </button>
-                    @if ($canReject)
-                        <button
-                            type="button"
-                            @click="$dispatch('open-modal', 'reject-modal')"
-                            class="px-3.5 py-2 rounded-xl border border-red/35 bg-red/10 text-xs font-semibold text-red hover:bg-red/20 transition-colors"
-                        >
-                            Tolak
-                        </button>
-                    @endif
                     @if ($canSendOnly)
                         <form method="POST" action="{{ route('cases.send', $case->case_number) }}">
                             @csrf
-                            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald text-white text-xs font-semibold hover:opacity-90 shadow-soft transition-colors">
-                                Kirim Eskalasi
+                            <button type="submit" class="min-h-[44px] px-5 py-2.5 rounded-xl bg-emerald text-white text-sm font-semibold hover:opacity-90 shadow-soft transition-colors">
+                                Kirim surat
                             </button>
                         </form>
-                    @elseif ($hasUnsentDraft)
+                    @elseif ($canApprove)
                         <button
                             type="button"
                             @click="$dispatch('open-modal', 'approve-modal')"
-                            @disabled(!$canApprove)
-                            class="px-4 py-2 rounded-xl text-xs font-semibold shadow-soft transition-colors {{ $canApprove ? 'bg-deep text-brass3 hover:bg-deep2' : 'bg-paper2 text-ink3 border border-line cursor-not-allowed' }}"
+                            class="min-h-[44px] px-5 py-2.5 rounded-xl bg-deep text-brass3 text-sm font-semibold hover:bg-deep2 shadow-soft transition-colors"
                         >
                             Setujui &amp; Kirim
                         </button>
+                    @elseif ($needsEvidenceOpen)
+                        <a
+                            href="#panel-bukti"
+                            @click="document.getElementById('panel-bukti').open = true"
+                            class="inline-flex items-center min-h-[44px] px-5 py-2.5 rounded-xl bg-deep text-brass3 text-sm font-semibold hover:bg-deep2 shadow-soft transition-colors"
+                        >
+                            Lengkapi bukti
+                        </a>
+                    @elseif ($canEscalate)
+                        <form method="POST" action="{{ route('cases.escalate', $case->case_number) }}">
+                            @csrf
+                            <button type="submit" class="min-h-[44px] px-5 py-2.5 rounded-xl bg-plum text-white text-sm font-semibold hover:opacity-90 shadow-soft transition-colors">
+                                Teruskan ke pihak lebih tinggi
+                            </button>
+                        </form>
+                    @elseif (in_array($case->status, ['drafting', 'escalate_ready'], true) || ($case->status === 'approval' && !$hasUnsentDraft))
+                        <form method="POST" action="{{ route('cases.run', $case->case_number) }}">
+                            @csrf
+                            <button type="submit" class="min-h-[44px] px-5 py-2.5 rounded-xl bg-deep text-brass3 text-sm font-semibold hover:bg-deep2 shadow-soft transition-colors">
+                                Susun surat bantuan
+                            </button>
+                        </form>
                     @endif
                 </div>
-            </section>
-        @endif
+            </div>
+        </section>
 
-        {{-- Simulasi Balasan Penerima (Sandbox Demo) --}}
-        @if ($case->status === 'sent')
-            <section class="bg-card2 border border-amber/35 rounded-hakku p-4 sm:p-5 shadow-soft flex flex-col md:flex-row md:items-center justify-between gap-3">
-                <div class="space-y-0.5">
-                    <div class="flex items-center gap-2">
-                        <span class="font-mono text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber text-white">SIMULASI</span>
-                        <h3 class="text-sm font-semibold text-ink">Simulasi Balasan Penerima (Sandbox)</h3>
-                    </div>
-                    <p class="text-xs text-ink2">
-                        Hanya simulasi demo (bukan balasan nyata). <strong>Dana kembali</strong> menandai menang &amp; mencatat nominal pulih; <strong>Ditolak</strong> menyiapkan tahap eskalasi &amp; draf baru tanpa mengirim.
-                    </p>
-                </div>
-                <div class="flex flex-wrap items-center gap-2 shrink-0">
-                    <form method="POST" action="{{ route('cases.reply', $case->case_number) }}">
-                        @csrf
-                        <input type="hidden" name="outcome" value="ok">
-                        <button type="submit" class="px-3.5 py-2 rounded-xl bg-emerald text-white text-xs font-semibold hover:opacity-90 transition-colors">
-                            Dana Kembali
-                        </button>
-                    </form>
-                    <form method="POST" action="{{ route('cases.reply', $case->case_number) }}">
-                        @csrf
-                        <input type="hidden" name="outcome" value="no">
-                        <button type="submit" class="px-3.5 py-2 rounded-xl border border-red/35 bg-red/10 text-red text-xs font-semibold hover:bg-red/20 transition-colors">
-                            Ditolak
-                        </button>
-                    </form>
-                </div>
-            </section>
-        @elseif ($case->status === 'won' && !empty($case->facts['recovered_amount']))
+        {{-- Hasil akhir bila menang --}}
+        @if ($case->status === 'won' && !empty($case->facts['recovered_amount']))
             <section class="bg-emerald/10 border border-emerald/35 rounded-hakku p-4 text-sm text-ink flex flex-wrap items-center justify-between gap-2">
                 <p>
-                    <span class="font-semibold text-emerald">Kasus selesai (menang)</span>
+                    <span class="font-semibold text-emerald">Selesai — dana kembali</span>
                     @if (!empty($case->facts['simulated_reply']['is_simulated']))
-                        <span class="font-mono text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber/20 text-amber ml-1">SIMULASI</span>
+                        <span class="font-mono text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber/20 text-amber ml-1">Simulasi</span>
                     @endif
-                    — nominal pulih tercatat:
+                    — uang kembali tercatat:
                 </p>
                 <span class="font-mono font-bold text-emerald text-base">
                     Rp{{ number_format((int) $case->facts['recovered_amount'], 0, ',', '.') }}
@@ -193,45 +128,289 @@
             </section>
         @endif
 
-        {{-- Tab Navigation --}}
-        <div role="tablist" aria-label="Detail kasus" class="flex flex-wrap gap-2 border-b border-line pb-3">
-            @foreach (['ringkasan' => 'Ringkasan', 'draf' => 'Draf & Persetujuan', 'log' => 'Log Agen', 'bukti' => 'Bukti ('.$case->evidence->count().')'] as $key => $label)
-                <button
-                    type="button"
-                    role="tab"
-                    :aria-selected="tab === '{{ $key }}'"
-                    @click="tab = '{{ $key }}'"
-                    :class="tab === '{{ $key }}' ? 'bg-deep text-brass3 border-deep shadow-soft' : 'bg-card text-ink2 border-line hover:bg-paper2 hover:text-ink'"
-                    class="px-4 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition-colors"
-                >
-                    {{ $label }}
-                </button>
-            @endforeach
-        </div>
+        {{-- Simulasi Balasan Penerima saat status Terkirim --}}
+        @if ($case->status === 'sent')
+            <section class="bg-card2 border border-amber/35 rounded-hakku p-4 sm:p-5 shadow-soft flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div class="space-y-0.5">
+                    <div class="flex items-center gap-2">
+                        <span class="font-mono text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber text-white">SIMULASI</span>
+                        <h3 class="text-sm font-semibold text-ink">Coba balasan penerima</h3>
+                    </div>
+                    <p class="text-xs text-ink2">
+                        Hanya percobaan demo, bukan balasan nyata. Pilih hasil untuk melihat langkah berikutnya.
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <form method="POST" action="{{ route('cases.reply', $case->case_number) }}">
+                        @csrf
+                        <input type="hidden" name="outcome" value="ok">
+                        <button type="submit" class="min-h-[44px] px-4 py-2 rounded-xl bg-emerald text-white text-xs font-semibold hover:opacity-90 transition-colors">
+                            Dana kembali
+                        </button>
+                    </form>
+                    <form method="POST" action="{{ route('cases.reply', $case->case_number) }}">
+                        @csrf
+                        <input type="hidden" name="outcome" value="no">
+                        <button type="submit" class="min-h-[44px] px-4 py-2 rounded-xl border border-red/35 bg-red/10 text-red text-xs font-semibold hover:bg-red/20 transition-colors">
+                            Ditolak
+                        </button>
+                    </form>
+                </div>
+            </section>
+        @endif
 
-        {{-- TAB 1: RINGKASAN --}}
-        <section x-show="tab === 'ringkasan'" x-cloak role="tabpanel" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div class="lg:col-span-2 space-y-5">
-                <div class="bg-card border border-line rounded-hakku p-5 shadow-soft">
-                    <h3 class="font-display text-lg font-semibold text-ink mb-2">Kronologi Kasus</h3>
-                    <p class="text-sm text-ink2 leading-relaxed whitespace-pre-line">{{ $case->summary ?: 'Belum ada ringkasan kronologi.' }}</p>
+        {{-- Bukti kurang banner bila need_evidence --}}
+        @if (!empty($case->facts['missing_proofs']))
+            <section class="bg-amber/10 border border-amber/35 rounded-hakku p-4 text-sm text-ink">
+                <p class="font-semibold text-amber">Bukti belum lengkap</p>
+                <p class="text-xs text-ink2 mt-1">
+                    Tambahkan bukti berikut agar surat bisa disusun dan dicek:
+                    <span class="font-mono font-semibold text-ink">{{ implode(', ', (array) $case->facts['missing_proofs']) }}</span>
+                </p>
+            </section>
+        @endif
+
+        {{-- Panel utama Surat Pengaduan & Persetujuan --}}
+        @if ($latestComplaint)
+            <details class="bg-card border border-line rounded-hakku shadow-soft group" @if($needsDraftOpen) open @endif>
+                <summary class="px-5 py-4 cursor-pointer list-none flex items-center justify-between gap-3 min-h-[44px]">
+                    <div class="min-w-0">
+                        <h3 class="font-display text-lg font-semibold text-ink">
+                            Surat pengaduan
+                            <span class="font-mono text-xs font-normal text-ink3 ml-1">versi {{ $latestComplaint->version }}</span>
+                        </h3>
+                        <p class="text-xs mt-0.5 {{ $hasPassingVerdict ? 'text-emerald font-medium' : 'text-red font-medium' }}">
+                            {{ $hasPassingVerdict ? 'Sudah dicek — aman dikirim' : 'Belum bisa dikirim — ada yang perlu diperbaiki' }}
+                        </p>
+                    </div>
+                    <span class="text-xs font-medium text-ink3 shrink-0 group-open:hidden">Buka</span>
+                    <span class="text-xs font-medium text-ink3 shrink-0 hidden group-open:inline">Tutup</span>
+                </summary>
+
+                <div class="px-5 pb-5 pt-2 border-t border-line2 space-y-5">
+                    {{-- Status Pemeriksaan Jujur --}}
+                    <div class="rounded-xl border p-4 {{ $hasPassingVerdict ? 'bg-emerald/10 border-emerald/35' : 'bg-red/10 border-red/35' }}">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <p class="text-sm font-semibold {{ $hasPassingVerdict ? 'text-emerald' : 'text-red' }}">
+                                    {{ $hasPassingVerdict ? 'Sudah dicek — aman dikirim' : 'Belum bisa dikirim — ada yang perlu diperbaiki' }}
+                                </p>
+                                <p class="text-xs text-ink2 mt-0.5">
+                                    @if ($hasPassingVerdict)
+                                        Semua dasar hukum, bukti kamu, dan keamanan data pada surat ini sudah diperiksa.
+                                    @else
+                                        Perbaiki bagian yang bermasalah lalu tekan Cek ulang sebelum mengirim surat.
+                                    @endif
+                                </p>
+                            </div>
+                            <form method="POST" action="{{ route('cases.verify', $case->case_number) }}" class="shrink-0">
+                                @csrf
+                                <button type="submit" class="min-h-[44px] px-4 py-2 rounded-xl border border-ink/20 bg-card text-xs font-semibold text-ink hover:bg-paper2 transition-colors">
+                                    Cek ulang
+                                </button>
+                            </form>
+                        </div>
+
+                        @if (!empty($verdictIssues))
+                            <ul class="mt-3 pt-3 border-t border-line2 space-y-1.5">
+                                @foreach ($verdictIssues as $issue)
+                                    <li class="text-xs text-ink flex items-start gap-2">
+                                        <span class="w-1.5 h-1.5 rounded-full mt-1.5 shrink-0 {{ ($issue['severity'] ?? '') === 'blocker' ? 'bg-red' : 'bg-amber' }}"></span>
+                                        <span>{{ $issue['message'] ?? '' }}</span>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @endif
+                    </div>
+
+                    {{-- Isi Surat dengan chip kutipan --}}
+                    <x-letter
+                        :subject="$latestComplaint->subject"
+                        :body="$latestComplaint->body"
+                        :recipientName="$latestComplaint->recipient_name ?: ($case->merchant_name ?: '-')"
+                        :recipientStage="$latestComplaint->recipient_stage ?: $currentStageKey"
+                        :version="$latestComplaint->version"
+                        :rulesMap="$rulesMap"
+                        :evidenceMap="$evidenceMap"
+                    />
+
+                    {{-- Aksi Surat --}}
+                    <div class="bg-card2 border border-line rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="text-xs text-ink2 space-y-0.5">
+                            <p class="font-semibold text-ink text-sm">
+                                {{ $case->status === 'escalate_ready' ? 'Tinjau & setujui surat naik tingkat' : 'Keputusan kamu' }}
+                            </p>
+                            <p>
+                                Tujuan: <strong class="text-ink">{{ $stageLabel }}</strong> ·
+                                Waktu tunggu: <strong class="font-mono text-ink">{{ $activeSlaDays }} hari</strong> ·
+                                Jumlah: <strong class="font-mono text-ink">Rp{{ number_format((int) $case->claim_amount, 0, ',', '.') }}</strong>
+                            </p>
+                            @if (!$canApprove && $hasUnsentDraft && !$hasPassingVerdict)
+                                <p class="text-red font-medium">
+                                    Surat belum bisa dikirim sampai pemeriksaan menyatakan aman.
+                                </p>
+                            @endif
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2 shrink-0">
+                            @if ($hasUnsentDraft)
+                                <button
+                                    type="button"
+                                    @click="$dispatch('open-modal', 'edit-draft-modal')"
+                                    class="min-h-[44px] px-4 py-2 rounded-xl border border-line bg-card text-xs sm:text-sm font-semibold text-ink hover:bg-paper2 transition-colors"
+                                >
+                                    Edit surat
+                                </button>
+                            @endif
+
+                            @if ($canReject)
+                                <button
+                                    type="button"
+                                    @click="$dispatch('open-modal', 'reject-modal')"
+                                    class="min-h-[44px] px-4 py-2 rounded-xl border border-red/35 bg-red/10 text-xs sm:text-sm font-semibold text-red hover:bg-red/20 transition-colors"
+                                >
+                                    Tolak
+                                </button>
+                            @endif
+
+                            @if ($canSendOnly)
+                                <form method="POST" action="{{ route('cases.send', $case->case_number) }}">
+                                    @csrf
+                                    <button type="submit" class="min-h-[44px] px-4 py-2 rounded-xl bg-emerald text-white text-xs sm:text-sm font-semibold hover:opacity-90 shadow-soft transition-colors">
+                                        Kirim surat
+                                    </button>
+                                </form>
+                            @elseif ($canApprove)
+                                <button
+                                    type="button"
+                                    @click="$dispatch('open-modal', 'approve-modal')"
+                                    class="min-h-[44px] px-4 py-2 rounded-xl bg-deep text-brass3 text-xs sm:text-sm font-semibold hover:bg-deep2 shadow-soft transition-colors"
+                                >
+                                    Setujui &amp; Kirim
+                                </button>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+            </details>
+        @else
+            <section class="bg-card border border-line rounded-hakku p-6 shadow-soft flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h3 class="font-display text-base font-semibold text-ink">Belum ada surat pengaduan</h3>
+                    <p class="text-sm text-ink2 mt-0.5">
+                        Lengkapi bukti yang diperlukan lalu tekan <strong>Susun surat bantuan</strong>.
+                    </p>
+                </div>
+                <form method="POST" action="{{ route('cases.run', $case->case_number) }}" class="shrink-0">
+                    @csrf
+                    <button type="submit" class="min-h-[44px] px-4 py-2 rounded-xl border border-line bg-card2 text-sm font-semibold text-ink hover:bg-paper2 transition-colors">
+                        Susun surat bantuan
+                    </button>
+                </form>
+            </section>
+        @endif
+
+        {{-- Panel lipat 1: Jalur pengaduan & batas waktu --}}
+        <details class="bg-card border border-line rounded-hakku shadow-soft group" @if($needsLadderOpen) open @endif>
+            <summary class="px-5 py-4 cursor-pointer list-none flex items-center justify-between gap-2 min-h-[44px]">
+                <div>
+                    <h3 class="font-display text-base font-semibold text-ink">Jalur pengaduan &amp; batas waktu</h3>
+                    <p class="text-xs text-ink3">Urutan pihak yang dihubungi bila masalah belum selesai</p>
+                </div>
+                <span class="text-xs font-medium text-ink3 group-open:hidden">Buka</span>
+                <span class="text-xs font-medium text-ink3 hidden group-open:inline">Tutup</span>
+            </summary>
+            <div class="px-5 pb-5 border-t border-line2 pt-4">
+                <x-escalation-ladder
+                    :ladder="$rulePack['escalation_ladder'] ?? []"
+                    :currentStage="$currentStageKey"
+                    :escalations="$case->escalations"
+                    class="border-0 shadow-none p-0 bg-transparent"
+                />
+            </div>
+        </details>
+
+        {{-- Panel lipat 2: Kronologi & Bukti --}}
+        <details id="panel-bukti" class="bg-card border border-line rounded-hakku shadow-soft group" @if($needsEvidenceOpen) open @endif>
+            <summary class="px-5 py-4 cursor-pointer list-none flex items-center justify-between gap-2 min-h-[44px]">
+                <div>
+                    <h3 class="font-display text-base font-semibold text-ink">Kronologi &amp; bukti ({{ $case->evidence->count() }})</h3>
+                    <p class="text-xs text-ink3">Cerita kejadian dan dokumen pendukung yang kamu lampirkan</p>
+                </div>
+                <span class="text-xs font-medium text-ink3 group-open:hidden">Buka</span>
+                <span class="text-xs font-medium text-ink3 hidden group-open:inline">Tutup</span>
+            </summary>
+
+            <div class="px-5 pb-5 border-t border-line2 pt-4 space-y-6">
+                <div class="p-4 rounded-xl bg-card2 border border-line2">
+                    <h4 class="text-xs font-semibold uppercase tracking-wider text-ink3 mb-1">Cerita kejadian</h4>
+                    <p class="text-sm text-ink2 leading-relaxed whitespace-pre-line">{{ $case->summary ?: 'Belum ada kronologi.' }}</p>
                 </div>
 
-                @if (!empty($case->facts['missing_proofs']))
-                    <div class="bg-amber/10 border border-amber/35 rounded-hakku p-4 text-sm text-ink">
-                        <p class="font-semibold text-amber mb-1">Bukti wajib masih kurang:</p>
-                        <p class="font-mono text-xs">{{ implode(', ', (array) $case->facts['missing_proofs']) }}</p>
-                        <button type="button" @click="tab = 'bukti'" class="mt-2 text-xs font-semibold text-deep underline">
-                            Tambah bukti sekarang →
-                        </button>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2 space-y-4">
+                        @if ($case->evidence->isEmpty())
+                            <x-empty-state
+                                title="Belum ada bukti terlampir"
+                                message="Tambahkan struk, tangkapan chat, foto barang, atau mutasi bank agar surat bisa dicek dengan lengkap."
+                            />
+                        @else
+                            @foreach ($case->evidence->values() as $idx => $ev)
+                                <x-evidence-card :evidence="$ev" :label="'B'.($idx + 1)" :caseNumber="$case->case_number" />
+                            @endforeach
+                        @endif
                     </div>
-                @endif
 
-                <div class="bg-card border border-line rounded-hakku p-5 shadow-soft">
-                    <h3 class="font-display text-lg font-semibold text-ink mb-3">Riwayat Persetujuan Manusia</h3>
-                    @if ($case->approvals->isEmpty())
-                        <p class="text-sm text-ink3">Belum ada catatan persetujuan atau penolakan manusia. Agen tidak pernah menulis tabel persetujuan.</p>
-                    @else
+                    <aside class="bg-card2 border border-line rounded-hakku p-4 h-fit">
+                        <h4 class="font-display text-base font-semibold text-ink mb-1">Tambah bukti</h4>
+                        <p class="text-xs text-ink3 mb-3">Disimpan privat dan hanya bisa dibuka oleh kamu.</p>
+
+                        <form method="POST" action="{{ route('evidence.store', $case->case_number) }}" enctype="multipart/form-data" class="space-y-3">
+                            @csrf
+                            <div>
+                                <label for="ev-kind" class="block text-xs font-medium text-ink2 mb-1">Jenis bukti *</label>
+                                <select id="ev-kind" name="kind" required class="w-full min-h-[44px] rounded-xl border-line bg-card text-sm text-ink focus:border-brass focus:ring-brass">
+                                    <option value="receipt">Struk / Nota</option>
+                                    <option value="chat">Tangkapan chat</option>
+                                    <option value="photo">Foto barang</option>
+                                    <option value="bank_statement">Mutasi bank</option>
+                                    <option value="invoice">Tagihan / Invoice</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="ev-title" class="block text-xs font-medium text-ink2 mb-1">Nama bukti *</label>
+                                <input id="ev-title" name="title" type="text" required placeholder="Contoh: Foto paket rusak" class="w-full min-h-[44px] rounded-xl border-line bg-card text-sm text-ink focus:border-brass focus:ring-brass">
+                            </div>
+                            <div>
+                                <label for="ev-text" class="block text-xs font-medium text-ink2 mb-1">Isi bukti (tempel teksnya)</label>
+                                <textarea id="ev-text" name="raw_text" rows="3" placeholder="Tempel teks bukti contoh..." class="w-full rounded-xl border-line bg-card font-mono text-xs text-ink focus:border-brass focus:ring-brass"></textarea>
+                            </div>
+                            <div>
+                                <label for="ev-file" class="block text-xs font-medium text-ink2 mb-1">Berkas (opsional, maks. 5 MB)</label>
+                                <input id="ev-file" name="file" type="file" accept=".pdf,.jpg,.jpeg,.png,.txt" class="w-full min-h-[44px] text-xs text-ink2 file:mr-2 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-deep file:text-brass3">
+                            </div>
+                            <button type="submit" class="w-full min-h-[44px] py-2.5 rounded-xl bg-deep text-brass3 text-sm font-semibold hover:bg-deep2 transition-colors">
+                                Simpan bukti
+                            </button>
+                        </form>
+                    </aside>
+                </div>
+            </div>
+        </details>
+
+        {{-- Panel lipat 3: Riwayat persetujuan & versi surat --}}
+        @if ($case->approvals->isNotEmpty() || $case->complaints->count() > 1)
+            <details class="bg-card border border-line rounded-hakku shadow-soft group">
+                <summary class="px-5 py-4 cursor-pointer list-none flex items-center justify-between gap-2 min-h-[44px]">
+                    <div>
+                        <h3 class="font-display text-base font-semibold text-ink">Riwayat persetujuan &amp; versi surat</h3>
+                        <p class="text-xs text-ink3">{{ $case->approvals->count() }} catatan keputusan · {{ $case->complaints->count() }} versi surat</p>
+                    </div>
+                    <span class="text-xs font-medium text-ink3 group-open:hidden">Buka</span>
+                    <span class="text-xs font-medium text-ink3 hidden group-open:inline">Tutup</span>
+                </summary>
+                <div class="px-5 pb-5 border-t border-line2 pt-4 space-y-4">
+                    @if ($case->approvals->isNotEmpty())
                         <ul class="space-y-2.5">
                             @foreach ($case->approvals->sortByDesc('created_at') as $approval)
                                 <li class="p-3 rounded-xl border border-line2 bg-card2 text-xs space-y-1">
@@ -240,7 +419,7 @@
                                             {{ $approval->decision === 'approved' ? 'Disetujui' : 'Ditolak' }}
                                         </span>
                                         <span class="font-mono text-ink3">
-                                            {{ $approval->decided_at?->copy()->setTimezone($tz)->format('d M Y H:i') }} WIB
+                                            {{ $approval->decided_at?->copy()->setTimezone($tz)->translatedFormat('d M Y H:i') }} WIB
                                         </span>
                                     </div>
                                     @if ($approval->consent_text)
@@ -253,224 +432,97 @@
                             @endforeach
                         </ul>
                     @endif
-                </div>
-            </div>
 
-            <aside class="space-y-5">
-                <div class="bg-card border border-line rounded-hakku p-5 shadow-soft space-y-3">
-                    <h3 class="font-display text-base font-semibold text-ink">Korpus Aturan Aktif</h3>
-                    @if ($rulePack)
-                        <p class="text-sm font-semibold text-deep2">{{ $rulePack['name'] }}</p>
-                        <p class="text-xs text-ink2">{{ $rulePack['description'] ?? '' }}</p>
-                        <div class="pt-2 border-t border-line2">
-                            <p class="text-[11px] font-mono uppercase text-ink3 mb-1">Bukti Wajib</p>
-                            <div class="flex flex-wrap gap-1.5">
-                                @foreach ($rulePack['required_proofs'] ?? [] as $rp)
-                                    <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-paper2 border border-line text-ink2">{{ $rp }}</span>
+                    @if ($case->complaints->count() > 1)
+                        <div class="pt-3 border-t border-line2">
+                            <h4 class="text-xs font-semibold uppercase tracking-wider text-ink3 mb-2">Semua versi surat</h4>
+                            <ul class="space-y-1.5 text-xs">
+                                @foreach ($case->complaints->sortByDesc('version') as $cmp)
+                                    <li class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg bg-paper2/60 border border-line2">
+                                        <span class="font-mono font-semibold text-ink">versi {{ $cmp->version }} · {{ \App\Services\CaseStateMachine::stageLabel((string) $cmp->recipient_stage) }}</span>
+                                        <span class="{{ $cmp->is_verified ? 'text-emerald' : 'text-ink3' }}">
+                                            {{ $cmp->is_verified ? 'Sudah dicek' : 'Belum dicek ulang' }}
+                                            @if ($cmp->sent_at)
+                                                · dikirim {{ $cmp->sent_at->copy()->setTimezone($tz)->translatedFormat('d M Y') }}
+                                            @endif
+                                        </span>
+                                    </li>
                                 @endforeach
-                            </div>
+                            </ul>
                         </div>
-                        <p class="text-[11px] text-ink3 italic pt-2">
-                            Catatan: isi aturan adalah ringkasan internal, bukan kutipan verbatim UU.
-                        </p>
-                    @else
-                        <p class="text-xs text-ink3">Belum diklasifikasikan ke rule pack.</p>
                     @endif
                 </div>
-            </aside>
-        </section>
+            </details>
+        @endif
 
-        {{-- TAB 2: DRAF & GERBANG PERSETUJUAN (H7.4) --}}
-        <section x-show="tab === 'draf'" x-cloak role="tabpanel" class="space-y-5">
-            @if (!$latestComplaint)
-                <x-empty-state
-                    title="Belum ada draf pengaduan"
-                    message="Lengkapi bukti wajib kasus ini lalu jalankan HakKuAgent untuk menyusun draf surat pengaduan."
-                />
-            @else
-                {{-- Badge Verdict JUJUR --}}
-                <div class="rounded-hakku border p-4 sm:p-5 shadow-soft {{ $hasPassingVerdict ? 'bg-emerald/10 border-emerald/35' : 'bg-red/10 border-red/35' }}">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div>
-                            <div class="flex items-center gap-2 flex-wrap">
-                                <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-full {{ $hasPassingVerdict ? 'bg-emerald text-white' : 'bg-red text-white' }}">
-                                    {{ $hasPassingVerdict ? 'VERDICT: LOLOS' : 'VERDICT: DITOLAK / PERLU VERIFIKASI' }}
-                                </span>
-                                <span class="font-mono text-xs text-ink2">Draf v{{ $latestComplaint->version }}</span>
-                                @if ($latestComplaint->llm_provider)
-                                    <span class="font-mono text-[11px] text-ink3">· sumber: {{ $latestComplaint->llm_provider }}</span>
-                                @endif
-                            </div>
-                            <p class="text-xs text-ink2 mt-1.5">
-                                @if ($hasPassingVerdict)
-                                    Seluruh kutipan aturan, rujukan bukti, sumber klaim, masking data sensitif, dan kebersihan tag thinking terverifikasi independen.
-                                @else
-                                    Draf ini belum memiliki verdict lulus yang berlaku untuk isi saat ini. Perbaiki atau jalankan verifikasi ulang sebelum menyetujui.
-                                @endif
-                            </p>
-                        </div>
+        {{-- Panel lipat 4: Lihat detail teknis (lapisan kedua untuk juri — informasi TIDAK dihapus) --}}
+        <details class="bg-card border border-line rounded-hakku shadow-soft group">
+            <summary class="px-5 py-4 cursor-pointer list-none flex items-center justify-between gap-2 min-h-[44px]">
+                <div>
+                    <h3 class="font-display text-base font-semibold text-ink">Lihat detail teknis</h3>
+                    <p class="text-xs text-ink3">Riwayat kerja AI, sumber penyusun, versi surat, dan kode pemeriksaan</p>
+                </div>
+                <span class="text-xs font-medium text-ink3 group-open:hidden">Buka</span>
+                <span class="text-xs font-medium text-ink3 hidden group-open:inline">Tutup</span>
+            </summary>
 
-                        <div class="flex flex-wrap items-center gap-2 shrink-0">
-                            <form method="POST" action="{{ route('cases.verify', $case->case_number) }}">
-                                @csrf
-                                <button type="submit" class="px-3.5 py-2 rounded-xl border border-ink/20 bg-card text-xs font-semibold text-ink hover:bg-paper2 transition-colors">
-                                    Verifikasi Ulang
-                                </button>
-                            </form>
-                        </div>
+            <div class="px-5 pb-5 border-t border-line2 pt-4 space-y-5">
+                <dl class="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 rounded-xl bg-card2 border border-line2 text-xs">
+                    <div>
+                        <dt class="text-ink3">Nomor laporan</dt>
+                        <dd class="font-mono font-semibold text-ink mt-0.5">{{ $case->case_number }}</dd>
                     </div>
+                    <div>
+                        <dt class="text-ink3">Versi surat</dt>
+                        <dd class="font-mono font-semibold text-ink mt-0.5">{{ $latestComplaint ? 'v'.$latestComplaint->version : '-' }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-ink3">Provider penyusun</dt>
+                        <dd class="font-mono font-semibold text-ink mt-0.5">{{ $latestComplaint?->llm_provider ?? '-' }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-ink3">Model / latensi</dt>
+                        <dd class="font-mono font-semibold text-ink mt-0.5">
+                            {{ $latestComplaint?->llm_model ?? '-' }}
+                            @if ($latestComplaint?->latency_ms)
+                                ({{ $latestComplaint->latency_ms }} ms)
+                            @endif
+                        </dd>
+                    </div>
+                </dl>
 
-                    @if (!empty($verdictIssues))
-                        <ul class="mt-3 pt-3 border-t border-line2 space-y-1.5">
+                @if (!empty($verdictIssues))
+                    <div class="p-4 rounded-xl bg-paper2/60 border border-line2 space-y-2">
+                        <h4 class="text-xs font-semibold uppercase tracking-wider text-ink3">Kode pemeriksaan surat</h4>
+                        <ul class="space-y-1.5">
                             @foreach ($verdictIssues as $issue)
-                                <li class="text-xs flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                                    <span class="font-mono text-[10px] font-bold uppercase px-1.5 py-0.5 rounded w-fit {{ ($issue['severity'] ?? '') === 'blocker' ? 'bg-red text-white' : 'bg-amber text-white' }}">
+                                <li class="text-xs flex flex-wrap items-center gap-2">
+                                    <span class="font-mono text-[10px] font-bold uppercase px-1.5 py-0.5 rounded {{ ($issue['severity'] ?? '') === 'blocker' ? 'bg-red text-white' : 'bg-amber text-white' }}">
                                         {{ $issue['code'] ?? 'issue' }}
                                     </span>
-                                    <span class="text-ink">{{ $issue['message'] ?? '' }}</span>
+                                    <span class="text-ink2">{{ $issue['message'] ?? '' }}</span>
                                 </li>
                             @endforeach
                         </ul>
-                    @endif
-                </div>
-
-                {{-- Surat Draf dengan citation-chip aman --}}
-                <x-letter
-                    :subject="$latestComplaint->subject"
-                    :body="$latestComplaint->body"
-                    :recipientName="$latestComplaint->recipient_name ?: ($case->merchant_name ?: '-')"
-                    :recipientStage="$latestComplaint->recipient_stage ?: ($case->current_stage ?: 'merchant')"
-                    :version="$latestComplaint->version"
-                    :rulesMap="$rulesMap"
-                    :evidenceMap="$evidenceMap"
-                />
-
-                {{-- Gerbang Tindakan Manusia --}}
-                <div class="bg-card border border-line rounded-hakku p-5 shadow-soft flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div class="text-xs text-ink2 space-y-0.5">
-                        <p class="font-semibold text-ink text-sm">Gerbang Persetujuan Manusia</p>
-                        <p>
-                            Kanal tujuan: <span class="font-mono font-semibold text-ink">{{ strtoupper($latestComplaint->recipient_stage ?: ($case->current_stage ?: 'merchant')) }}</span> ·
-                            SLA: <span class="font-mono font-semibold text-ink">{{ $activeSlaDays }} hari</span> ·
-                            Nominal: <span class="font-mono font-semibold text-ink">Rp{{ number_format((int) $case->claim_amount, 0, ',', '.') }}</span>
-                        </p>
                     </div>
-
-                    <div class="flex flex-wrap items-center gap-2 shrink-0">
-                        <button
-                            type="button"
-                            @click="$dispatch('open-modal', 'edit-draft-modal')"
-                            class="px-4 py-2 rounded-xl border border-line bg-card2 text-xs sm:text-sm font-semibold text-ink hover:bg-paper2 transition-colors"
-                        >
-                            Edit Draf
-                        </button>
-
-                        @if ($canReject)
-                            <button
-                                type="button"
-                                @click="$dispatch('open-modal', 'reject-modal')"
-                                class="px-4 py-2 rounded-xl border border-red/35 bg-red/10 text-xs sm:text-sm font-semibold text-red hover:bg-red/20 transition-colors"
-                            >
-                                Tolak
-                            </button>
-                        @endif
-
-                        @if ($canSendOnly)
-                            <form method="POST" action="{{ route('cases.send', $case->case_number) }}">
-                                @csrf
-                                <button type="submit" class="px-4 py-2 rounded-xl bg-emerald text-white text-xs sm:text-sm font-semibold hover:opacity-90 shadow-soft transition-colors">
-                                    Kirim Sekarang
-                                </button>
-                            </form>
-                        @else
-                            <button
-                                type="button"
-                                @click="$dispatch('open-modal', 'approve-modal')"
-                                @disabled(!$canApprove)
-                                class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-soft transition-colors {{ $canApprove ? 'bg-deep text-brass3 hover:bg-deep2' : 'bg-paper2 text-ink3 border border-line cursor-not-allowed' }}"
-                            >
-                                Setujui &amp; Kirim
-                            </button>
-                        @endif
-                    </div>
-                </div>
-            @endif
-        </section>
-
-        {{-- TAB 3: LOG AGEN --}}
-        <section x-show="tab === 'log'" x-cloak role="tabpanel">
-            <x-agent-log :logs="$case->tool_log ?? []" />
-        </section>
-
-        {{-- TAB 4: BUKTI --}}
-        <section x-show="tab === 'bukti'" x-cloak role="tabpanel" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div class="lg:col-span-2 space-y-4">
-                @if ($case->evidence->isEmpty())
-                    <x-empty-state
-                        title="Belum ada bukti terlampir"
-                        message="Tambahkan struk, riwayat chat, foto, atau mutasi rekening agar agen dapat menyusun draf yang sah."
-                    />
-                @else
-                    @foreach ($case->evidence->values() as $idx => $ev)
-                        <x-evidence-card :evidence="$ev" :label="'B'.($idx + 1)" :caseNumber="$case->case_number" />
-                    @endforeach
                 @endif
-            </div>
 
-            <aside class="bg-card border border-line rounded-hakku p-5 shadow-soft h-fit">
-                <h3 class="font-display text-base font-semibold text-ink mb-1">Tambah Bukti</h3>
-                <p class="text-xs text-ink3 mb-4">Tersimpan privat di <span class="font-mono">storage/app/private</span>.</p>
-
-                <form method="POST" action="{{ route('evidence.store', $case->case_number) }}" enctype="multipart/form-data" class="space-y-3">
-                    @csrf
-                    <div>
-                        <label for="ev-kind" class="block text-xs font-medium text-ink2 mb-1">Jenis Bukti *</label>
-                        <select id="ev-kind" name="kind" required class="w-full rounded-xl border-line bg-card2 text-sm text-ink focus:border-brass focus:ring-brass">
-                            <option value="receipt">Struk / Nota (receipt)</option>
-                            <option value="chat">Riwayat Chat (chat)</option>
-                            <option value="photo">Foto Bukti (photo)</option>
-                            <option value="bank_statement">Mutasi Bank (bank_statement)</option>
-                            <option value="invoice">Invoice (invoice)</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label for="ev-title" class="block text-xs font-medium text-ink2 mb-1">Judul Bukti *</label>
-                        <input id="ev-title" name="title" type="text" required placeholder="Contoh: Foto Paket Rusak" class="w-full rounded-xl border-line bg-card2 text-sm text-ink focus:border-brass focus:ring-brass">
-                    </div>
-                    <div>
-                        <label for="ev-text" class="block text-xs font-medium text-ink2 mb-1">Teks / Ringkasan Bukti</label>
-                        <textarea id="ev-text" name="raw_text" rows="3" placeholder="Teks bukti dummy..." class="w-full rounded-xl border-line bg-card2 font-mono text-xs text-ink focus:border-brass focus:ring-brass"></textarea>
-                    </div>
-                    <div>
-                        <label for="ev-file" class="block text-xs font-medium text-ink2 mb-1">Berkas (opsional, maks. 5 MB)</label>
-                        <input id="ev-file" name="file" type="file" accept=".pdf,.jpg,.jpeg,.png,.txt" class="w-full text-xs text-ink2 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-deep file:text-brass3">
-                    </div>
-                    <button type="submit" class="w-full py-2 rounded-xl bg-deep text-brass3 text-sm font-semibold hover:bg-deep2 transition-colors">
-                        Simpan Bukti
-                    </button>
-                </form>
-            </aside>
-        </section>
-    </div>
-
-    {{-- Drawer Ringkasan Cepat --}}
-    <x-drawer name="case-drawer" :title="$case->case_number" :subtitle="$case->title">
-        <div class="space-y-4">
-            <div class="flex flex-wrap gap-2">
-                <x-badge-status :status="$case->status" />
-                <span class="font-mono text-xs px-2.5 py-1 rounded-full bg-paper2 border border-line text-ink2">
-                    Rp{{ number_format((int) $case->claim_amount, 0, ',', '.') }}
-                </span>
-            </div>
-            <div class="p-4 rounded-xl bg-card2 border border-line2 text-sm text-ink2 leading-relaxed">
-                {{ $case->summary }}
-            </div>
-            <div>
-                <h3 class="text-xs font-semibold uppercase tracking-wider text-ink3 mb-2">Log Terbaru</h3>
                 <x-agent-log :logs="$case->tool_log ?? []" />
+
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-line2">
+                    <p class="text-[11px] text-ink3">
+                        Dasar hukum aktif: <span class="font-mono">{{ $rulePack['slug'] ?? '-' }}</span> (ringkasan internal, bukan kutipan verbatim).
+                    </p>
+                    <form method="POST" action="{{ route('cases.run', $case->case_number) }}">
+                        @csrf
+                        <button type="submit" class="min-h-[44px] px-4 py-2 rounded-xl border border-line bg-card2 text-xs font-semibold text-ink hover:bg-paper2 transition-colors">
+                            Susun surat bantuan ulang
+                        </button>
+                    </form>
+                </div>
             </div>
-        </div>
-    </x-drawer>
+        </details>
+    </div>
 
     {{-- Modal Konfirmasi Persetujuan (Checkbox WAJIB) --}}
     @if ($latestComplaint)
@@ -486,109 +538,115 @@
                 <input type="hidden" name="and_send" value="1">
 
                 <div>
-                    <p class="font-mono text-[11px] uppercase tracking-wider text-brass font-semibold">Konfirmasi Pengiriman Manusia</p>
-                    <h2 class="font-display text-xl font-semibold text-ink mt-1">Setujui &amp; Kirim Draf v{{ $latestComplaint->version }}</h2>
+                    <p class="text-[11px] uppercase tracking-wider text-brass font-semibold">Konfirmasi sebelum mengirim</p>
+                    <h2 class="font-display text-xl font-semibold text-ink mt-1">
+                        Setujui &amp; kirim surat <span class="font-mono text-sm font-normal text-ink3">versi {{ $latestComplaint->version }}</span>
+                    </h2>
                     <p class="text-sm text-ink2 mt-1">
-                        Pastikan Anda telah memeriksa seluruh isi surat, nominal klaim, dan chip rujukan aturan/bukti sebelum mengirim.
+                        Pastikan isi surat, jumlah uang yang diminta, dan bukti kamu sudah benar.
                     </p>
                 </div>
 
                 <dl class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-xl bg-card2 border border-line text-xs">
                     <div>
-                        <dt class="text-ink3">Kanal Tujuan</dt>
-                        <dd class="font-mono font-semibold text-ink mt-0.5">{{ strtoupper($latestComplaint->recipient_stage ?: ($case->current_stage ?: 'merchant')) }}</dd>
+                        <dt class="text-ink3">Tujuan</dt>
+                        <dd class="font-semibold text-ink mt-0.5">{{ $stageLabel }}</dd>
                     </div>
                     <div>
-                        <dt class="text-ink3">SLA Tahap Ini</dt>
+                        <dt class="text-ink3">Waktu tunggu</dt>
                         <dd class="font-mono font-semibold text-ink mt-0.5">{{ $activeSlaDays }} hari</dd>
                     </div>
                     <div>
-                        <dt class="text-ink3">Nilai Klaim</dt>
+                        <dt class="text-ink3">Jumlah diminta</dt>
                         <dd class="font-mono font-semibold text-ink mt-0.5">Rp{{ number_format((int) $case->claim_amount, 0, ',', '.') }}</dd>
                     </div>
                 </dl>
 
-                <label class="flex items-start gap-3 p-4 rounded-xl border-2 cursor-pointer transition-colors" :class="consent ? 'border-emerald bg-emerald/10' : 'border-line bg-paper2/60'">
+                <label class="flex items-start gap-3 p-4 min-h-[44px] rounded-xl border-2 cursor-pointer transition-colors" :class="consent ? 'border-emerald bg-emerald/10' : 'border-line bg-paper2/60'">
                     <input
                         type="checkbox"
                         name="consent"
                         value="1"
                         x-model="consent"
-                        class="mt-0.5 rounded border-line text-emerald focus:ring-emerald"
+                        class="mt-0.5 w-4 h-4 rounded border-line text-emerald focus:ring-emerald"
                     >
                     <span class="text-sm font-semibold text-ink leading-snug">
-                        AI menyusun, saya yang menyetujui dan mengirim.
+                        Saya sudah membaca surat ini. AI yang menyusun, saya yang menyetujui dan mengirim.
                     </span>
                 </label>
 
                 <div>
                     <label for="approve-notes" class="block text-xs font-medium text-ink2 mb-1">Catatan (opsional)</label>
-                    <input id="approve-notes" name="notes" type="text" placeholder="Catatan singkat untuk arsip persetujuan" class="w-full rounded-xl border-line bg-card2 text-sm text-ink focus:border-brass focus:ring-brass">
+                    <input id="approve-notes" name="notes" type="text" placeholder="Catatan singkat untuk arsip kamu" class="w-full min-h-[44px] rounded-xl border-line bg-card2 text-sm text-ink focus:border-brass focus:ring-brass">
                 </div>
 
-                <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-line2">
-                    <button type="button" @click="$dispatch('close-modal', 'approve-modal')" class="px-4 py-2 rounded-xl border border-line bg-card2 text-sm font-medium text-ink2 hover:bg-paper2">
-                        Batal
-                    </button>
-                    <button
-                        type="submit"
-                        :disabled="!consent"
-                        :class="consent ? 'bg-emerald text-white hover:opacity-90 cursor-pointer' : 'bg-paper2 text-ink3 border border-line cursor-not-allowed'"
-                        class="px-5 py-2 rounded-xl text-sm font-semibold shadow-soft transition-colors"
-                    >
-                        Konfirmasi Setujui &amp; Kirim
-                    </button>
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-line2">
+                    <span x-show="!consent" class="text-xs text-ink3">Centang kotak persetujuan dulu untuk mengaktifkan tombol kirim.</span>
+                    <span x-show="consent" x-cloak class="text-xs text-emerald font-medium">Siap dikirim atas persetujuanmu.</span>
+                    <div class="flex items-center justify-end gap-2">
+                        <button type="button" @click="$dispatch('close-modal', 'approve-modal')" class="min-h-[44px] px-4 py-2 rounded-xl border border-line bg-card2 text-sm font-medium text-ink2 hover:bg-paper2">
+                            Batal
+                        </button>
+                        <button
+                            type="submit"
+                            :disabled="!consent"
+                            :class="consent ? 'bg-emerald text-white hover:opacity-90 cursor-pointer' : 'bg-paper2 text-ink3 border border-line cursor-not-allowed'"
+                            class="min-h-[44px] px-5 py-2 rounded-xl text-sm font-semibold shadow-soft transition-colors"
+                        >
+                            Kirim sekarang
+                        </button>
+                    </div>
                 </div>
             </form>
         </x-modal>
 
-        {{-- Modal Edit Draf (versi naik, verdict lama hangus) --}}
+        {{-- Modal Edit Surat (versi naik, hasil pemeriksaan lama hangus) --}}
         <x-modal name="edit-draft-modal" maxWidth="2xl">
             <form method="POST" action="{{ route('cases.draft.update', $case->case_number) }}" class="p-6 space-y-4">
                 @csrf
                 <div>
-                    <h2 class="font-display text-xl font-semibold text-ink">Edit Draf Pengaduan</h2>
+                    <h2 class="font-display text-xl font-semibold text-ink">Edit surat pengaduan</h2>
                     <p class="text-xs text-amber mt-1 font-medium">
-                        Menyimpan perubahan akan menaikkan versi menjadi v{{ $latestComplaint->version + 1 }} dan membatalkan verdict lama (wajib verifikasi ulang).
+                        Jika disimpan, surat akan menjadi versi {{ $latestComplaint->version + 1 }} dan perlu dicek ulang sebelum dikirim.
                     </p>
                 </div>
                 <div>
-                    <label for="draft-subject" class="block text-xs font-medium text-ink2 mb-1">Subjek Surat *</label>
-                    <input id="draft-subject" name="subject" type="text" required value="{{ $latestComplaint->subject }}" class="w-full rounded-xl border-line bg-card2 text-sm text-ink focus:border-brass focus:ring-brass">
+                    <label for="draft-subject" class="block text-xs font-medium text-ink2 mb-1">Judul surat *</label>
+                    <input id="draft-subject" name="subject" type="text" required value="{{ $latestComplaint->subject }}" class="w-full min-h-[44px] rounded-xl border-line bg-card2 text-sm text-ink focus:border-brass focus:ring-brass">
                 </div>
                 <div>
-                    <label for="draft-body" class="block text-xs font-medium text-ink2 mb-1">Isi Surat *</label>
+                    <label for="draft-body" class="block text-xs font-medium text-ink2 mb-1">Isi surat *</label>
                     <textarea id="draft-body" name="body" rows="8" required class="w-full rounded-xl border-line bg-card2 font-mono text-xs text-ink focus:border-brass focus:ring-brass">{{ $latestComplaint->body }}</textarea>
                 </div>
                 <div class="flex items-center justify-end gap-2 pt-2 border-t border-line2">
-                    <button type="button" @click="$dispatch('close-modal', 'edit-draft-modal')" class="px-4 py-2 rounded-xl border border-line bg-card2 text-sm font-medium text-ink2 hover:bg-paper2">
+                    <button type="button" @click="$dispatch('close-modal', 'edit-draft-modal')" class="min-h-[44px] px-4 py-2 rounded-xl border border-line bg-card2 text-sm font-medium text-ink2 hover:bg-paper2">
                         Batal
                     </button>
-                    <button type="submit" class="px-5 py-2 rounded-xl bg-deep text-brass3 text-sm font-semibold hover:bg-deep2">
-                        Simpan sebagai v{{ $latestComplaint->version + 1 }}
+                    <button type="submit" class="min-h-[44px] px-5 py-2 rounded-xl bg-deep text-brass3 text-sm font-semibold hover:bg-deep2">
+                        Simpan sebagai versi {{ $latestComplaint->version + 1 }}
                     </button>
                 </div>
             </form>
         </x-modal>
 
-        {{-- Modal Tolak Draf --}}
+        {{-- Modal Tolak Surat --}}
         <x-modal name="reject-modal" maxWidth="md">
             <form method="POST" action="{{ route('cases.reject', $case->case_number) }}" class="p-6 space-y-4">
                 @csrf
                 <div>
-                    <h2 class="font-display text-lg font-semibold text-ink">Tolak Draf v{{ $latestComplaint->version }}</h2>
-                    <p class="text-xs text-ink2 mt-1">Draf akan dikembalikan ke status Penyusunan Draf untuk diperbaiki.</p>
+                    <h2 class="font-display text-lg font-semibold text-ink">Tolak surat <span class="font-mono text-sm font-normal text-ink3">versi {{ $latestComplaint->version }}</span></h2>
+                    <p class="text-xs text-ink2 mt-1">Surat dikembalikan ke tahap sedang menyusun surat agar bisa diperbaiki.</p>
                 </div>
                 <div>
                     <label for="reject-notes" class="block text-xs font-medium text-ink2 mb-1">Alasan penolakan</label>
-                    <textarea id="reject-notes" name="notes" rows="3" placeholder="Jelaskan bagian yang perlu diperbaiki..." class="w-full rounded-xl border-line bg-card2 text-sm text-ink focus:border-brass focus:ring-brass"></textarea>
+                    <textarea id="reject-notes" name="notes" rows="3" placeholder="Bagian mana yang perlu diperbaiki?" class="w-full rounded-xl border-line bg-card2 text-sm text-ink focus:border-brass focus:ring-brass"></textarea>
                 </div>
                 <div class="flex items-center justify-end gap-2 pt-2 border-t border-line2">
-                    <button type="button" @click="$dispatch('close-modal', 'reject-modal')" class="px-4 py-2 rounded-xl border border-line bg-card2 text-sm font-medium text-ink2 hover:bg-paper2">
+                    <button type="button" @click="$dispatch('close-modal', 'reject-modal')" class="min-h-[44px] px-4 py-2 rounded-xl border border-line bg-card2 text-sm font-medium text-ink2 hover:bg-paper2">
                         Batal
                     </button>
-                    <button type="submit" class="px-4 py-2 rounded-xl bg-red text-white text-sm font-semibold hover:opacity-90">
-                        Tolak Draf
+                    <button type="submit" class="min-h-[44px] px-4 py-2 rounded-xl bg-red text-white text-sm font-semibold hover:opacity-90">
+                        Tolak surat
                     </button>
                 </div>
             </form>

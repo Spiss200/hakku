@@ -38,12 +38,12 @@
             @if ($undoCase)
                 <form method="POST" action="{{ route('cases.restore', $undoCase) }}">
                     @csrf
-                    <button type="submit" class="px-3 py-1 rounded-lg bg-deep text-brass3 text-xs font-semibold hover:bg-deep2 transition-colors">
+                    <button type="submit" class="min-h-[44px] px-3.5 py-2 rounded-lg bg-deep text-brass3 text-xs font-semibold hover:bg-deep2 transition-colors">
                         Urungkan
                     </button>
                 </form>
             @endif
-            <button type="button" @click="show = false" class="p-1 text-ink3 hover:text-ink rounded" aria-label="Tutup notifikasi">
+            <button type="button" @click="show = false" class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2 text-ink3 hover:text-ink rounded" aria-label="Tutup pemberitahuan">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
         </div>

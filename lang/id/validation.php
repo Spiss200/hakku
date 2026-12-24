@@ -1,0 +1,52 @@
+<?php
+
+return [
+    'accepted' => ':attribute harus dicentang.',
+    'confirmed' => 'Konfirmasi :attribute tidak cocok.',
+    'current_password' => 'Kata sandi saat ini tidak sesuai.',
+    'date' => ':attribute harus berupa tanggal yang valid.',
+    'email' => ':attribute harus berupa alamat email yang valid.',
+    'file' => ':attribute harus berupa berkas.',
+    'in' => 'Pilihan :attribute tidak valid.',
+    'integer' => ':attribute harus berupa angka bulat.',
+    'lowercase' => ':attribute harus memakai huruf kecil.',
+    'max' => [
+        'array' => ':attribute maksimal :max item.',
+        'file' => 'Ukuran :attribute maksimal :max KB.',
+        'numeric' => ':attribute maksimal :max.',
+        'string' => ':attribute maksimal :max karakter.',
+    ],
+    'mimes' => ':attribute harus berformat: :values.',
+    'min' => [
+        'array' => ':attribute minimal :min item.',
+        'file' => 'Ukuran :attribute minimal :min KB.',
+        'numeric' => ':attribute minimal :min.',
+        'string' => ':attribute minimal :min karakter.',
+    ],
+    'required' => ':attribute wajib diisi.',
+    'string' => ':attribute harus berupa teks.',
+    'unique' => ':attribute sudah terdaftar.',
+    'password' => [
+        'min' => 'Kata sandi minimal :min karakter.',
+    ],
+
+    'attributes' => [
+        'name' => 'Nama',
+        'email' => 'Email',
+        'password' => 'Kata sandi',
+        'current_password' => 'Kata sandi saat ini',
+        'title' => 'Judul masalah',
+        'category' => 'Jenis masalah',
+        'merchant_name' => 'Nama penjual atau pihak terkait',
+        'claim_amount' => 'Jumlah uang yang diminta',
+        'summary' => 'Cerita singkat',
+        'consent' => 'Pernyataan persetujuan',
+        'subject' => 'Judul surat',
+        'body' => 'Isi surat',
+        'kind' => 'Jenis bukti',
+        'raw_text' => 'Isi bukti',
+        'evidence_text' => 'Isi bukti',
+        'evidence_file' => 'Berkas bukti',
+        'file' => 'Berkas bukti',
+    ],
+];

@@ -1,17 +1,17 @@
 @php
     $navItems = [
         ['route' => 'dashboard', 'pattern' => 'dashboard', 'label' => 'Ringkasan', 'icon' => 'home'],
-        ['route' => 'cases.index', 'pattern' => 'cases.index', 'label' => 'Daftar Kasus', 'icon' => 'folder'],
-        ['route' => 'cases.create', 'pattern' => 'cases.create', 'label' => 'Ajukan Kasus', 'icon' => 'plus'],
-        ['route' => 'inbox.index', 'pattern' => 'inbox.*', 'label' => 'Inbox Terkirim', 'icon' => 'inbox'],
-        ['route' => 'corpus.index', 'pattern' => 'corpus.*', 'label' => 'Korpus Aturan', 'icon' => 'book'],
+        ['route' => 'cases.index', 'pattern' => 'cases.index', 'label' => 'Masalah saya', 'icon' => 'folder'],
+        ['route' => 'cases.create', 'pattern' => 'cases.create', 'label' => 'Lapor masalah', 'icon' => 'plus'],
+        ['route' => 'inbox.index', 'pattern' => 'inbox.*', 'label' => 'Surat terkirim', 'icon' => 'inbox'],
+        ['route' => 'corpus.index', 'pattern' => 'corpus.*', 'label' => 'Dasar hukum', 'icon' => 'book'],
     ];
 @endphp
 
 <div class="flex flex-col h-full">
     {{-- Brand --}}
     <div class="px-5 pt-6 pb-5 border-b border-deep3">
-        <a href="{{ route('dashboard') }}" class="flex items-center gap-3 group">
+        <a href="{{ route('dashboard') }}" class="flex items-center gap-3 group min-h-[44px]">
             <span class="w-10 h-10 rounded-hakku bg-brass text-brassInk flex items-center justify-center font-display font-bold text-lg shadow-soft shrink-0 group-hover:bg-brass2 transition-colors">
                 H
             </span>
@@ -23,13 +23,13 @@
     </div>
 
     {{-- Navigation --}}
-    <nav class="flex-1 px-3 py-5 space-y-1.5 overflow-y-auto" aria-label="Navigasi utama">
+    <nav class="flex-1 px-3 py-5 space-y-1.5 overflow-y-auto" aria-label="Menu utama">
         @foreach ($navItems as $item)
             @php $active = request()->routeIs($item['pattern']); @endphp
             <a
                 href="{{ route($item['route']) }}"
                 @if($active) aria-current="page" @endif
-                class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors {{ $active ? 'bg-deep2 text-brass3 border border-brass/40 shadow-soft' : 'text-paper/80 hover:bg-deep2/70 hover:text-paper border border-transparent' }}"
+                class="flex items-center gap-3 px-3.5 py-2.5 min-h-[44px] rounded-xl text-sm font-medium transition-colors {{ $active ? 'bg-deep2 text-brass3 border border-brass/40 shadow-soft' : 'text-paper/80 hover:bg-deep2/70 hover:text-paper border border-transparent' }}"
             >
                 @switch($item['icon'])
                     @case('home')
@@ -65,12 +65,12 @@
             </div>
         </div>
         <div class="flex items-center gap-2">
-            <a href="{{ route('profile.edit') }}" class="flex-1 text-center text-xs px-2.5 py-1.5 rounded-lg bg-deep3/80 text-paper/90 hover:text-brass3 hover:bg-deep3 transition-colors">
+            <a href="{{ route('profile.edit') }}" class="flex-1 text-center text-xs px-2.5 py-2 min-h-[44px] flex items-center justify-center rounded-lg bg-deep3/80 text-paper/90 hover:text-brass3 hover:bg-deep3 transition-colors">
                 Profil
             </a>
             <form method="POST" action="{{ route('logout') }}" class="flex-1">
                 @csrf
-                <button type="submit" class="w-full text-xs px-2.5 py-1.5 rounded-lg border border-deep3 text-paper/80 hover:border-brass2/50 hover:text-brass3 transition-colors">
+                <button type="submit" class="w-full text-xs px-2.5 py-2 min-h-[44px] rounded-lg border border-deep3 text-paper/80 hover:border-brass2/50 hover:text-brass3 transition-colors">
                     Keluar
                 </button>
             </form>

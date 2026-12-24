@@ -32,9 +32,9 @@
         @if ($evidence->file_path && $caseNumber)
             <a
                 href="{{ route('evidence.download', [$caseNumber, $evidence]) }}"
-                class="text-xs font-medium px-2.5 py-1 rounded-lg border border-line bg-card2 text-ink hover:bg-paper2 whitespace-nowrap shrink-0"
+                class="inline-flex items-center min-h-[44px] text-xs font-medium px-3 py-2 rounded-lg border border-line bg-card2 text-ink hover:bg-paper2 whitespace-nowrap shrink-0"
             >
-                Unduh Berkas
+                Unduh berkas
             </a>
         @endif
     </div>

@@ -85,11 +85,11 @@ class EscalationLadderTest extends TestCase
         $this->assertSame('platform', $d2->recipient_stage);
         $this->assertNull($d2->sent_at);
 
-        // Pastikan UI menampilkan panel Tinjau & Setujui Eskalasi tanpa tombol Siapkan Eskalasi yang 422
+        // Pastikan UI menampilkan panel tinjau surat naik tingkat tanpa tombol Siapkan Eskalasi yang 422
         $this->actingAs($user)
             ->get(route('cases.show', $case->case_number))
             ->assertOk()
-            ->assertSee('Tinjau &amp; Setujui Eskalasi', false)
+            ->assertSee('Tinjau &amp; setujui surat naik tingkat', false)
             ->assertDontSee('Siapkan Eskalasi');
 
         // 5. Approve & kirim draf v2 -> sent (platform), step=2, SLA +14 hari

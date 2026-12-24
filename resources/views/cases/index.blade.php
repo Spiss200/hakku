@@ -1,7 +1,7 @@
 <x-app-layout>
-    <x-slot name="title">Daftar Kasus</x-slot>
-    <x-slot name="pageTitle">Daftar Kasus Sengketa</x-slot>
-    <x-slot name="pageSubtitle">Cari, saring, urutkan, dan kelola pengaduan konsumen Anda.</x-slot>
+    <x-slot name="title">Masalah saya</x-slot>
+    <x-slot name="pageTitle">Masalah saya</x-slot>
+    <x-slot name="pageSubtitle">Cari, saring, dan pantau semua laporan konsumen yang kamu buat.</x-slot>
 
     @php
         $caseNumbers = $cases->pluck('case_number')->values()->all();
@@ -24,11 +24,12 @@
     >
         {{-- Filter Chips Status --}}
         <div class="flex flex-wrap items-center gap-2">
-            <x-chip-filter :href="route('cases.index', array_merge($filters, ['status' => '']))" :active="$filters['status'] === ''">
+            <x-chip-filter class="min-h-[44px] px-4" :href="route('cases.index', array_merge($filters, ['status' => '']))" :active="$filters['status'] === ''">
                 Semua
             </x-chip-filter>
             @foreach ($statusLabels as $key => $label)
                 <x-chip-filter
+                    class="min-h-[44px] px-4"
                     :href="route('cases.index', array_merge($filters, ['status' => $key]))"
                     :active="$filters['status'] === $key"
                 >
@@ -42,7 +43,7 @@
             <input type="hidden" name="status" value="{{ $filters['status'] }}">
 
             <div class="md:col-span-5">
-                <label for="search-q" class="block text-xs font-medium text-ink2 mb-1">Cari cepat (nomor, judul, merchant)</label>
+                <label for="search-q" class="block text-xs font-medium text-ink2 mb-1">Cari cepat (nomor, judul, penjual)</label>
                 <input
                     id="search-q"
                     type="search"
@@ -50,16 +51,16 @@
                     x-model="q"
                     value="{{ $filters['q'] }}"
                     placeholder="Contoh: HK-2026-0001 atau laptop..."
-                    class="w-full rounded-xl border-line bg-card2 text-sm text-ink focus:border-brass focus:ring-brass"
+                    class="w-full min-h-[44px] rounded-xl border-line bg-card2 text-sm text-ink focus:border-brass focus:ring-brass"
                 >
             </div>
 
             <div class="md:col-span-3">
-                <label for="filter-category" class="block text-xs font-medium text-ink2 mb-1">Jenis sengketa</label>
+                <label for="filter-category" class="block text-xs font-medium text-ink2 mb-1">Jenis masalah</label>
                 <select
                     id="filter-category"
                     name="category"
-                    class="w-full rounded-xl border-line bg-card2 text-sm text-ink focus:border-brass focus:ring-brass"
+                    class="w-full min-h-[44px] rounded-xl border-line bg-card2 text-sm text-ink focus:border-brass focus:ring-brass"
                 >
                     <option value="">Semua jenis</option>
                     @foreach ($rulePacks as $pack)
@@ -75,20 +76,20 @@
                 <select
                     id="filter-sort"
                     name="sort"
-                    class="w-full rounded-xl border-line bg-card2 text-sm text-ink focus:border-brass focus:ring-brass"
+                    class="w-full min-h-[44px] rounded-xl border-line bg-card2 text-sm text-ink focus:border-brass focus:ring-brass"
                 >
                     <option value="latest" @selected($filters['sort'] === 'latest')>Terbaru</option>
-                    <option value="deadline" @selected($filters['sort'] === 'deadline')>Deadline terdekat</option>
-                    <option value="amount_desc" @selected($filters['sort'] === 'amount_desc')>Nominal tertinggi</option>
-                    <option value="amount_asc" @selected($filters['sort'] === 'amount_asc')>Nominal terendah</option>
+                    <option value="deadline" @selected($filters['sort'] === 'deadline')>Batas waktu terdekat</option>
+                    <option value="amount_desc" @selected($filters['sort'] === 'amount_desc')>Jumlah tertinggi</option>
+                    <option value="amount_asc" @selected($filters['sort'] === 'amount_asc')>Jumlah terendah</option>
                 </select>
             </div>
 
             <div class="md:col-span-2 flex gap-2">
-                <button type="submit" class="flex-1 px-4 py-2 rounded-xl bg-deep text-brass3 text-sm font-semibold hover:bg-deep2 transition-colors">
+                <button type="submit" class="flex-1 min-h-[44px] px-4 py-2 rounded-xl bg-deep text-brass3 text-sm font-semibold hover:bg-deep2 transition-colors">
                     Terapkan
                 </button>
-                <a href="{{ route('cases.index') }}" class="px-3 py-2 rounded-xl border border-line bg-card2 text-ink2 text-sm hover:bg-paper2 transition-colors" title="Reset filter">
+                <a href="{{ route('cases.index') }}" class="min-h-[44px] inline-flex items-center justify-center px-3 py-2 rounded-xl border border-line bg-card2 text-ink2 text-sm hover:bg-paper2 transition-colors" title="Reset filter">
                     Reset
                 </a>
             </div>
@@ -101,13 +102,13 @@
                 <input type="hidden" name="case_numbers[]" :value="num">
             </template>
             <p class="text-sm">
-                <span class="font-mono font-semibold text-brass3" x-text="selected.length"></span> kasus dipilih
+                <span class="font-mono font-semibold text-brass3" x-text="selected.length"></span> masalah dipilih
             </p>
             <div class="flex items-center gap-2">
-                <button type="button" @click="selected = []" class="px-3 py-1.5 rounded-lg border border-deep3 text-xs text-paper/80 hover:text-paper">
+                <button type="button" @click="selected = []" class="min-h-[44px] px-3.5 py-2 rounded-lg border border-deep3 text-xs text-paper/80 hover:text-paper">
                     Batal
                 </button>
-                <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-red text-white text-xs font-semibold hover:opacity-90">
+                <button type="submit" class="min-h-[44px] px-4 py-2 rounded-lg bg-red text-white text-xs font-semibold hover:opacity-90">
                     Arsipkan Terpilih
                 </button>
             </div>
@@ -116,9 +117,9 @@
         {{-- Cases Table --}}
         @if ($cases->isEmpty())
             <x-empty-state
-                title="Tidak ada kasus yang cocok"
-                message="Coba ubah filter atau mulai pengajuan kasus sengketa baru Anda."
-                actionLabel="Ajukan Kasus Baru"
+                title="Belum ada masalah yang cocok"
+                message="Coba ubah kata pencarian atau laporkan masalah baru kamu."
+                actionLabel="Lapor masalah"
                 :actionHref="route('cases.create')"
             />
         @else
@@ -132,15 +133,15 @@
                                         type="checkbox"
                                         @change="toggleAll($event.target.checked)"
                                         :checked="selected.length === allNumbers.length && allNumbers.length > 0"
-                                        aria-label="Pilih semua kasus"
-                                        class="rounded border-line text-deep focus:ring-brass"
+                                        aria-label="Pilih semua masalah"
+                                        class="w-4 h-4 rounded border-line text-deep focus:ring-brass"
                                     >
                                 </th>
-                                <th class="px-4 py-3">Kasus</th>
+                                <th class="px-4 py-3">Masalah</th>
                                 <th class="px-4 py-3">Status</th>
-                                <th class="px-4 py-3">Merchant</th>
-                                <th class="px-4 py-3 text-right">Nominal</th>
-                                <th class="px-4 py-3">Deadline SLA</th>
+                                <th class="px-4 py-3">Penjual / Pihak</th>
+                                <th class="px-4 py-3 text-right">Jumlah diminta</th>
+                                <th class="px-4 py-3">Batas waktu</th>
                                 <th class="px-4 py-3 text-right">Aksi</th>
                             </tr>
                         </thead>
@@ -159,8 +160,8 @@
                                             type="checkbox"
                                             value="{{ $case->case_number }}"
                                             x-model="selected"
-                                            aria-label="Pilih kasus {{ $case->case_number }}"
-                                            class="rounded border-line text-deep focus:ring-brass mt-0.5"
+                                            aria-label="Pilih masalah {{ $case->case_number }}"
+                                            class="w-4 h-4 rounded border-line text-deep focus:ring-brass mt-1"
                                         >
                                     </td>
                                     <td class="px-4 py-3.5 align-top min-w-[240px]">
@@ -168,7 +169,7 @@
                                             <span class="font-mono text-xs font-semibold text-brass group-hover:underline">{{ $case->case_number }}</span>
                                             <span class="block font-medium text-ink mt-0.5 group-hover:text-deep2">{{ $case->title }}</span>
                                             <span class="block text-xs text-ink3 mt-0.5">
-                                                {{ $case->evidence->count() }} bukti · {{ $case->complaints->count() }} draf
+                                                {{ $case->evidence->count() }} bukti · {{ $case->complaints->count() }} surat
                                             </span>
                                         </a>
                                     </td>
@@ -182,22 +183,22 @@
                                         Rp{{ number_format((int) $case->claim_amount, 0, ',', '.') }}
                                     </td>
                                     <td class="px-4 py-3.5 align-top font-mono text-xs whitespace-nowrap {{ $dl && $dl->isPast() && !in_array($case->status, ['won', 'lost']) ? 'text-red font-semibold' : 'text-ink2' }}">
-                                        {{ $dl ? $dl->format('d M Y') : '-' }}
+                                        {{ $dl ? $dl->translatedFormat('d M Y') : '-' }}
                                     </td>
                                     <td class="px-4 py-3.5 align-top text-right whitespace-nowrap">
                                         <div class="inline-flex items-center gap-1.5">
                                             <a
                                                 href="{{ route('cases.show', $case->case_number) }}"
-                                                class="px-3 py-1.5 rounded-lg bg-deep text-brass3 text-xs font-semibold hover:bg-deep2 transition-colors"
+                                                class="inline-flex items-center justify-center min-h-[44px] px-3.5 py-2 rounded-lg bg-deep text-brass3 text-xs font-semibold hover:bg-deep2 transition-colors"
                                             >
-                                                Detail
+                                                Buka
                                             </a>
                                             <form method="POST" action="{{ route('cases.destroy', $case->case_number) }}">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button
                                                     type="submit"
-                                                    class="px-2.5 py-1.5 rounded-lg border border-line text-xs text-red hover:bg-red/10 transition-colors"
+                                                    class="min-h-[44px] px-3 py-2 rounded-lg border border-line text-xs text-red hover:bg-red/10 transition-colors"
                                                     aria-label="Arsipkan {{ $case->case_number }}"
                                                 >
                                                     Hapus

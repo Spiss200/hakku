@@ -92,7 +92,7 @@ class SandboxEscalationTest extends TestCase
             ->assertOk()
             ->assertSee('SIMULASI')
             ->assertSee($case->case_number)
-            ->assertSee('Menunggu Balasan');
+            ->assertSee('Menunggu balasan');
     }
 
     public function test_simulated_reply_ok_marks_won_records_recovered_amount_and_clears_deadline(): void

@@ -41,16 +41,16 @@ class StoreDisputeCaseRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'title.required' => 'Judul sengketa wajib diisi.',
-            'category.required' => 'Jenis sengketa wajib dipilih.',
-            'category.in' => 'Jenis sengketa tidak dikenali.',
-            'merchant_name.required' => 'Nama merchant atau penyedia wajib diisi.',
-            'claim_amount.required' => 'Nominal klaim wajib diisi.',
-            'claim_amount.integer' => 'Nominal klaim harus berupa angka bulat Rupiah.',
-            'claim_amount.min' => 'Nominal klaim minimal Rp1.000.',
-            'summary.required' => 'Kronologi singkat wajib diisi.',
-            'summary.min' => 'Kronologi singkat minimal 10 karakter.',
-            'evidence_file.mimes' => 'Berkas bukti hanya mendukung format PDF, JPG, PNG, atau TXT.',
+            'title.required' => 'Judul masalah wajib diisi.',
+            'category.required' => 'Jenis masalah wajib dipilih.',
+            'category.in' => 'Jenis masalah yang dipilih tidak tersedia.',
+            'merchant_name.required' => 'Nama penjual atau pihak terkait wajib diisi.',
+            'claim_amount.required' => 'Jumlah uang yang diminta wajib diisi.',
+            'claim_amount.integer' => 'Jumlah uang yang diminta harus berupa angka bulat Rupiah.',
+            'claim_amount.min' => 'Jumlah uang yang diminta minimal Rp1.000.',
+            'summary.required' => 'Cerita singkat kejadian wajib diisi.',
+            'summary.min' => 'Cerita singkat minimal 10 karakter.',
+            'evidence_file.mimes' => 'Berkas bukti hanya mendukung PDF, JPG, PNG, atau TXT.',
             'evidence_file.max' => 'Ukuran berkas bukti maksimal 5 MB.',
         ];
     }

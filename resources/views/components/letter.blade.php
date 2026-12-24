@@ -10,14 +10,15 @@
 
 @php
     $lines = preg_split("/\r\n|\n|\r/", (string) $body) ?: [];
+    $stageHuman = \App\Services\CaseStateMachine::stageLabel((string) $recipientStage);
 @endphp
 
 <article {{ $attributes->merge(['class' => 'bg-card border border-line rounded-hakku shadow-soft overflow-hidden']) }}>
     {{-- Kop Surat --}}
     <header class="px-5 py-4 bg-card2 border-b border-line flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div class="min-w-0">
-            <p class="text-[11px] font-mono uppercase tracking-wider text-ink3">
-                Draf Surat Pengaduan · Kanal {{ strtoupper((string) $recipientStage) }}
+            <p class="text-[11px] font-medium uppercase tracking-wider text-ink3">
+                Surat pengaduan · Tujuan: {{ $stageHuman }}
             </p>
             <h3 class="font-display text-base sm:text-lg font-semibold text-ink mt-0.5 break-words">
                 {{ $subject }}
@@ -26,8 +27,8 @@
                 Kepada: <span class="font-medium text-ink">{{ $recipientName }}</span>
             </p>
         </div>
-        <span class="font-mono text-xs px-2.5 py-1 rounded-full bg-paper2 border border-line text-ink2 self-start shrink-0">
-            v{{ $version }}
+        <span class="font-mono text-[11px] px-2.5 py-1 rounded-full bg-paper2 border border-line text-ink3 self-start shrink-0">
+            versi {{ $version }}
         </span>
     </header>
 
@@ -58,10 +59,8 @@
     </div>
 
     {{-- Legenda chip --}}
-    <footer class="px-5 py-3 bg-paper2/60 border-t border-line2 flex flex-wrap items-center gap-3 text-[11px] text-ink3">
-        <span>Arahkan / fokus tombol untuk melihat sumber:</span>
-        <span class="inline-flex items-center gap-1"><span class="px-1.5 py-0.5 rounded bg-indigo/10 text-indigo border border-indigo/30 font-mono">R1</span> Aturan korpus</span>
-        <span class="inline-flex items-center gap-1"><span class="px-1.5 py-0.5 rounded bg-emerald/10 text-emerald border border-emerald/30 font-mono">B1</span> Bukti kasus</span>
-        <span class="inline-flex items-center gap-1"><span class="px-1.5 py-0.5 rounded bg-red/10 text-red border border-red/35 font-mono">R99</span> Tidak valid</span>
+    <footer class="px-5 py-3 bg-paper2/60 border-t border-line2 flex flex-wrap items-center gap-3 text-xs text-ink2">
+        <span class="font-medium">R = dasar hukum, B = bukti kamu.</span>
+        <span class="text-ink3">Arahkan atau tekan label berwarna untuk melihat sumbernya.</span>
     </footer>
 </article>

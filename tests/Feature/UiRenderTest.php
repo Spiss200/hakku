@@ -32,25 +32,29 @@ class UiRenderTest extends TestCase
         $this->actingAs($owner)
             ->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('Dana Pulih')
-            ->assertSee('Sebaran Status Kasus')
+            ->assertSee('Uang kembali')
+            ->assertSee('Sedang berjalan')
+            ->assertSee('Surat siap kirim')
+            ->assertSee('Posisi semua masalah')
             ->assertSee('<svg', false)
             ->assertSee('bukan nasihat hukum');
 
         $this->actingAs($owner)
             ->get(route('cases.index'))
             ->assertOk()
+            ->assertSee('Masalah saya')
             ->assertSee('HK-2026-0001')
             ->assertSee('Arsipkan Terpilih');
 
         $this->actingAs($owner)
             ->get(route('inbox.index'))
             ->assertOk()
-            ->assertSee('Inbox Surat Terkirim');
+            ->assertSee('Surat terkirim');
 
         $this->actingAs($owner)
             ->get(route('corpus.index'))
             ->assertOk()
+            ->assertSee('Dasar hukum')
             ->assertSee('Ringkasan, bukan kutipan verbatim');
     }
 
@@ -65,11 +69,13 @@ class UiRenderTest extends TestCase
         $this->actingAs($owner)
             ->get(route('cases.show', $case->case_number))
             ->assertOk()
-            ->assertSee('VERDICT: LOLOS')
-            ->assertSee('Kutipan aturan')
-            ->assertSee('Rujukan bukti')
-            ->assertSee('AI menyusun, saya yang menyetujui dan mengirim.')
+            ->assertSee('Sudah dicek — aman dikirim')
+            ->assertSee('Dasar hukum')
+            ->assertSee('Bukti kamu')
+            ->assertSee('R = dasar hukum, B = bukti kamu.')
+            ->assertSee('Saya sudah membaca surat ini. AI yang menyusun, saya yang menyetujui dan mengirim.')
             ->assertSee(':disabled="!consent"', false)
+            ->assertSee('Lihat detail teknis')
             ->assertSee('parse_evidence');
 
         $this->actingAs($stranger)

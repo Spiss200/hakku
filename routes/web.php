@@ -19,6 +19,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/kasus', [DisputeCaseController::class, 'index'])->name('cases.index');
     Route::get('/kasus/baru', [DisputeCaseController::class, 'create'])->name('cases.create');
     Route::post('/kasus', [DisputeCaseController::class, 'store'])->name('cases.store');
+    Route::post('/kasus/contoh', [DisputeCaseController::class, 'seedSamples'])->name('cases.samples');
     Route::post('/kasus/hapus-massal', [DisputeCaseController::class, 'bulkDestroy'])->name('cases.bulk-destroy');
 
     Route::get('/kasus/{caseNumber}', [DisputeCaseController::class, 'show'])->name('cases.show');
