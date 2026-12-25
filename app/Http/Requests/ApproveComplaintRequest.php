@@ -6,7 +6,7 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class ApproveComplaintRequest extends FormRequest
 {
-    public const CONSENT_TEXT = 'AI menyusun, saya yang menyetujui dan mengirim.';
+    public const CONSENT_TEXT = 'Saya sudah membaca surat ini. AI yang menyusun, saya yang menyetujui dan mengirim.';
 
     public function authorize(): bool
     {
@@ -31,8 +31,8 @@ class ApproveComplaintRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'consent.required' => 'Anda wajib mencentang pernyataan persetujuan sebelum menyetujui draf.',
-            'consent.accepted' => 'Anda wajib mencentang pernyataan: "AI menyusun, saya yang menyetujui dan mengirim."',
+            'consent.required' => 'Kamu perlu mencentang pernyataan persetujuan sebelum mengirim surat.',
+            'consent.accepted' => 'Kamu perlu mencentang pernyataan: "Saya sudah membaca surat ini. AI yang menyusun, saya yang menyetujui dan mengirim."',
         ];
     }
 }

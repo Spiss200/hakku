@@ -31,7 +31,7 @@ class StoreEvidenceRequest extends FormRequest
     {
         return [
             'kind.required' => 'Jenis bukti wajib dipilih.',
-            'kind.in' => 'Jenis bukti tidak dikenali.',
+            'kind.in' => 'Jenis bukti yang dipilih tidak tersedia.',
             'title.required' => 'Judul bukti wajib diisi.',
             'file.mimes' => 'Berkas bukti hanya mendukung PDF, JPG, PNG, atau TXT.',
             'file.max' => 'Ukuran berkas bukti maksimal 5 MB.',

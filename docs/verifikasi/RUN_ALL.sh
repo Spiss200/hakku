@@ -51,8 +51,8 @@ echo "      OK: semua kunci wajib config/hakku.php valid (provider=" . $cfg["pro
 echo "[3/4] Menjalankan php artisan test"
 php artisan test
 
-# -- HARUS: jalankan skrip verifikasi H1-H11 yang ada secara konsisten
-echo "[4/4] Menjalankan skrip verifikasi per task (H1-H11)"
+# -- HARUS: jalankan skrip verifikasi H1-H12 yang ada secara konsisten
+echo "[4/4] Menjalankan skrip verifikasi per task (H1-H12)"
 RAN_COUNT=0
 PG_HOST="${DB_HOST:-127.0.0.1}"
 PG_PORT="${DB_PORT:-5434}"
@@ -60,7 +60,7 @@ PG_USER="${DB_USERNAME:-hakku}"
 PG_PASS="${DB_PASSWORD:-secret}"
 PG_TEST_DB="${HAKKU_TEST_DB:-hakku_test}"
 
-for task in H1 H2 H3 H4 H5 H6 H7 H8 H9 H10 H11; do
+for task in H1 H2 H3 H4 H5 H6 H7 H8 H9 H10 H11 H12; do
   if [[ -f "docs/verifikasi/${task}.sh" ]]; then
     echo "      -> menjalankan docs/verifikasi/${task}.sh"
     bash "docs/verifikasi/${task}.sh"
@@ -82,5 +82,10 @@ for task in H1 H2 H3 H4 H5 H6 H7 H8 H9 H10 H11; do
   fi
 done
 echo "      OK: ${RAN_COUNT} skrip Hx dijalankan"
+
+if [[ -f "docs/verifikasi/H12_FIX.sh" ]]; then
+  echo "      -> menjalankan docs/verifikasi/H12_FIX.sh"
+  bash "docs/verifikasi/H12_FIX.sh"
+fi
 
 echo "=== [HAKKU] RUN_ALL SELESAI (EXIT 0) ==="

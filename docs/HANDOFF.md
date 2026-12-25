@@ -9,8 +9,8 @@ Dokumen sumber kebenaran (*single source of truth*) untuk pengembangan **HAKKU**
 - **Repo**: `Spiss200/hakku`
 - **Branch kerja**: `feat/core-hakku` (dibuat dari `main` @ `30447a7`)
 - **Tag titik aman**: `pra-hakku` (`30447a7`)
-- **Task selesai**: `H0`–`H7`, `H9`, `H9.1`, `H10`, `H11` (README 9 bagian, artefak deploy, uji instalasi bersih)
-- **Task berikutnya**: Tidak ada task kode tersisa (lihat sisa pekerjaan non-kode di Bagian 13)
+- **Task selesai**: `H0`–`H7`, `H9`, `H9.1`, `H10`, `H11`, `H12` (Poles bahasa manusia, tampilan sederhana, & onboarding akun baru)
+- **Task berikutnya**: Tidak ada task kode tersisa (review visual manusia & merge `feat/core-hakku` → `main`)
 - **Deadline**: Submit 5 Jan, kode dikunci 6 Jan 23:59
 
 ---
@@ -102,6 +102,7 @@ emerald  #177E5B · red      #C0392B · indigo   #2F54C9 · amber    #B26A05 · 
 | **H9** | Sandbox inbox penerima + balasan simulasi + scheduler SLA | **Done** | `docs/verifikasi/H9.php` |
 | **H10** | Feature/unit test lengkap & `RUN_ALL.sh` H1–H10 | **Done** | `docs/verifikasi/H10.sh` |
 | **H11** | README 9 bagian, `.env.example`, mode/akun demo, catatan deploy API | **Done** | `docs/verifikasi/H11.sh` |
+| **H12** | Poles bahasa manusia, tampilan sederhana, tanggal `id`, onboarding akun baru | **Done** | `docs/verifikasi/H12.sh` |
 
 ---
 
@@ -216,7 +217,51 @@ emerald  #177E5B · red      #C0392B · indigo   #2F54C9 · amber    #B26A05 · 
 
 ---
 
-## 14. Catatan Penting Saat H0
+## 14. Glosarium Bahasa Manusia & Onboarding Akun Baru (H12)
+
+Seluruh UI, flash message, validasi FormRequest (`lang/id/`), dan format tanggal (`Carbon::setLocale('id')` + `translatedFormat`) memakai istilah ramah konsumen berikut sebagai acuan tim:
+
+| Istilah Teknis Lama | Istilah Resmi UI (H12) |
+|---|---|
+| `VERDICT: LOLOS` | `Sudah dicek — aman dikirim` |
+| `VERDICT: DITOLAK / BLOCKER` | `Belum bisa dikirim — ada yang perlu diperbaiki` |
+| `Verifier` / `Verifikasi Ulang` | `Pemeriksaan` / `Cek ulang` |
+| `LOLOS VERIFIER` (statistik) | `Surat siap kirim` |
+| `Draf v1` | `Surat pengaduan` + label `versi 1` |
+| `TANGGA ESKALASI & SLA` | `Jalur pengaduan & batas waktu` |
+| `SLA s.d. <tanggal>` | `Balasan ditunggu sampai <tanggal>` |
+| `merchant`/`platform`/`bank`/`ojk`/`bpsk`/`laps` | `Penjual` / `Platform` / `Bank` / `OJK` / `BPSK` / `LAPS SJK` |
+| `Menunggu Setuju` | `Perlu persetujuanmu` |
+| `Penyusunan Draf` | `Sedang menyusun surat` |
+| `Perlu Bukti` | `Bukti belum lengkap` |
+| `Siap Eskalasi` | `Siap naik tingkat` |
+| `Selesai (Menang)` / `Ditutup (Kalah)` | `Selesai — dana kembali` / `Ditutup — tidak berhasil` |
+| `Jalankan Agen` | `Susun surat bantuan` |
+| `Log Agen` / `tool_log` | `Riwayat kerja AI` (di dalam panel lipat `Lihat detail teknis`) |
+| `Nominal Klaim` | `Jumlah uang yang diminta` |
+| `Kutipan / Isi Teks Bukti` | `Isi bukti (tempel teksnya)` |
+| `Ajukan Kasus` / `Daftar Kasus Sengketa` | `Lapor masalah` / `Masalah saya` |
+| `Inbox Terkirim` / `Korpus Aturan` | `Surat terkirim` / `Dasar hukum` |
+| `Dana Pulih` / `Kasus Aktif` | `Uang kembali` / `Sedang berjalan` |
+| Checkbox persetujuan wajib | `"Saya sudah membaca surat ini. AI yang menyusun, saya yang menyetujui dan mengirim."` |
+| Penjelasan chip kutipan | `"R = dasar hukum, B = bukti kamu."` |
+
+- **Akun baru**: saat dashboard kosong, tampil empty state ramah dengan tombol **"Salin 3 kasus contoh"** (`POST /kasus/contoh`, terisolasi hanya ke akun pengguna yang sedang login).
+- **Detail teknis tidak dihapus**: kode issue pemeriksaan, `tool_log` (`Riwayat kerja AI`), versi surat, dan provider penyusun disimpan rapi dalam panel lipat `Lihat detail teknis` (default tertutup).
+
+---
+
+## 15. Perbaikan Review PR #1 — Integritas Consent & Verifikasi Anti Hijau-Palsu (H12.2)
+
+- **Pemisahan sumber persetujuan (`approvals.source`)**: migration additive `2026_12_25_190000_add_source_to_approvals_table.php` menambah enum `source` (`human` | `sample`, default `human`, indexed). `OutboxService::assertReadyToSend()`, `SendViaUserTool`, dan `DisputeCaseController::show()` hanya menerima `source = 'human'`.
+- **Onboarding atomik & idempoten**: `POST /kasus/contoh` dibatasi `throttle:5,1`; `seedSamples()` berjalan dalam `DB::transaction()` dengan `lockForUpdate()` pada baris `users`, menolak salin ulang bila contoh sudah ada, menggunakan `pg_advisory_xact_lock` untuk penomoran kasus di PostgreSQL, membuat `Escalation` `bank`, dan menyimpan fixture `Approval` (`source='sample'`, `consent_checked=false`) + `OutboxMessage` langsung tanpa melewati `recordSent()`.
+- **Agregat & tampilan jujur**: `dashboard()` mengecualikan kasus `facts.is_sample=true` dari `"Uang kembali"` (menampilkannya terpisah dengan label `(contoh)`); `cases/show.blade.php` memprioritaskan indeks ladder untuk label tahap tampilan tanpa mengubah penghitung kirim `facts['step']`; `escalation-ladder` hanya menulis `"Balasan ditunggu sampai"` untuk eskalasi `sent`; penanda teks `"(Sudah lewat)"` dikembalikan di dashboard dan inbox.
+- **Anti hijau-palsu & higienitas**: `docs/verifikasi/H12.sh` hanya menghapus ekspresi `$case->tool_log` (bukan seluruh baris) dan memeriksa exit code `grep` (`>= 2` selalu gagal); `docs/verifikasi/H12_FIX.sh` menjalankan uji negatif otomatis (dan dipanggil dari `RUN_ALL.sh`); `docs/verifikasi/H10.sh` menambah pola `gsk_`; `lang/id/validation.php` dilengkapi `uploaded`, `array`, `required_with`, serta atribut FormRequest.
+- Rincian seluruh 11 temuan ada di **`docs/REVIEW_NOTES.md`**.
+
+---
+
+## 16. Catatan Penting Saat H0
 
 - Saat H0 dibuat, terdapat **file untracked pra-eksisting** dari pekerjaan skema/model (`app/Models/{Approval,Complaint,DisputeCase,Escalation,Evidence,RulePack}.php` dan 6 file migration `2026_12_21_074321`–`074326`). File tersebut **tidak disentuh dan tidak di-commit di H0** agar di-review khusus pada task **H1**.
 - Pada `package.json`, tercatat `@tailwindcss/vite: ^4.0.0` sekaligus `tailwindcss: ^3.1.0` (bawaan Breeze). Saat mengerjakan H7 nanti, pastikan satu jalur konfigurasi Tailwind yang aktif (saat ini `tailwind.config.js` + `postcss.config.js`).

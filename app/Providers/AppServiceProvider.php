@@ -17,6 +17,7 @@ use App\Models\DisputeCase;
 use App\Policies\DisputeCasePolicy;
 use App\Services\AI\LlmManager;
 use App\Services\AI\LlmProvider;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -52,6 +53,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Carbon::setLocale((string) config('app.locale', 'id'));
         Gate::policy(DisputeCase::class, DisputeCasePolicy::class);
     }
 }

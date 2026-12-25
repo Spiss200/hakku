@@ -1,0 +1,17 @@
+reviews:
+  profile: assertive
+  path_filters:
+    - "!vendor/**"
+    - "!node_modules/**"
+    - "!public/build/**"
+    - "!package-lock.json"
+    - "!composer.lock"
+  path_instructions:
+    - path: "app/Services/Verification/**"
+      instructions: "Verifier harus independen. Tolak perubahan yang melemahkan pemeriksaan."
+    - path: "app/Services/Sandbox/**"
+      instructions: "Pengiriman wajib approval manusia + verdict lolos untuk versi draf itu."
+    - path: "app/Http/Controllers/**"
+      instructions: "Policy pemilik wajib; user lain harus 403."
+    - path: "resources/views/**"
+      instructions: "Konten pengguna wajib ter-escape. Dilarang {!! !!} dan CDN runtime."

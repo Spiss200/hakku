@@ -65,11 +65,11 @@
                 <footer class="px-4 sm:px-6 lg:px-8 py-4 border-t border-line2 bg-paper2/60">
                     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-ink3">
                         <p>
-                            <span class="font-semibold text-ink2">Disclaimer:</span>
-                            HAKKU adalah prototipe pendamping administratif dengan data dummy. Korpus aturan merupakan <strong>ringkasan</strong>, bukan kutipan verbatim undang-undang, dan <strong>bukan nasihat hukum</strong>.
+                            <span class="font-semibold text-ink2">Catatan:</span>
+                            HAKKU adalah prototipe lomba dengan data contoh (dummy). Dasar hukum di aplikasi adalah <strong>ringkasan</strong>, bukan kutipan kata per kata undang-undang, dan <strong>bukan nasihat hukum</strong>.
                         </p>
-                        <p class="font-mono text-[11px] text-ink3 shrink-0">
-                            WIB (Asia/Jakarta) · AI Mode: {{ strtoupper((string) config('hakku.llm.provider', 'fallback')) }}
+                        <p class="text-[11px] text-ink3 shrink-0">
+                            Waktu Indonesia Barat (WIB)
                         </p>
                     </div>
                 </footer>

@@ -12,10 +12,20 @@ class OutboxMessage extends Model
     public const CHANNELS = ['merchant', 'platform', 'bank', 'ojk', 'bpsk', 'laps'];
 
     /** @var array<string, string> */
+    public const CHANNEL_LABELS = [
+        'merchant' => 'Penjual',
+        'platform' => 'Platform',
+        'bank' => 'Bank',
+        'ojk' => 'OJK',
+        'bpsk' => 'BPSK',
+        'laps' => 'LAPS SJK',
+    ];
+
+    /** @var array<string, string> */
     public const REPLY_LABELS = [
-        'waiting' => 'Menunggu Balasan',
-        'refunded' => 'Dana Kembali (Simulasi)',
-        'rejected' => 'Ditolak (Simulasi)',
+        'waiting' => 'Menunggu balasan',
+        'refunded' => 'Dana kembali (simulasi)',
+        'rejected' => 'Ditolak (simulasi)',
     ];
 
     protected $fillable = [
@@ -73,5 +83,12 @@ class OutboxMessage extends Model
     public static function replyLabel(string $status): string
     {
         return self::REPLY_LABELS[$status] ?? ucfirst($status);
+    }
+
+    public static function channelLabel(string $channel): string
+    {
+        $key = strtolower(trim($channel));
+
+        return self::CHANNEL_LABELS[$key] ?? strtoupper($channel);
     }
 }

@@ -6,24 +6,24 @@
 
 @if ($entries === [])
     <x-empty-state
-        title="Belum ada log agen"
-        message="Jalankan HakKuAgent untuk melihat urutan plan → tool → observe beserta durasi tiap langkah."
+        title="Belum ada riwayat kerja AI"
+        message="Tekan tombol 'Susun surat bantuan' agar AI mulai membaca bukti dan menyiapkan surat."
     />
 @else
     <div class="bg-card border border-line rounded-hakku overflow-hidden shadow-soft">
         <div class="px-4 py-3 bg-card2 border-b border-line flex items-center justify-between gap-2">
-            <h4 class="text-sm font-semibold text-ink">Jejak Eksekusi Agen</h4>
-            <span class="font-mono text-xs text-ink3">{{ count($entries) }} langkah · format baku H4</span>
+            <h4 class="text-sm font-semibold text-ink">Riwayat kerja AI</h4>
+            <span class="font-mono text-xs text-ink3">{{ count($entries) }} langkah</span>
         </div>
         <div class="overflow-x-auto">
             <table class="min-w-full text-xs text-left">
                 <thead class="bg-paper2/60 text-ink3 uppercase tracking-wider font-mono text-[10px]">
                     <tr>
-                        <th class="px-3 py-2.5">Step</th>
-                        <th class="px-3 py-2.5">Tool</th>
-                        <th class="px-3 py-2.5">Hasil Ringkas</th>
-                        <th class="px-3 py-2.5">Provider</th>
-                        <th class="px-3 py-2.5 text-right">Durasi</th>
+                        <th class="px-3 py-2.5">No</th>
+                        <th class="px-3 py-2.5">Langkah</th>
+                        <th class="px-3 py-2.5">Hasil</th>
+                        <th class="px-3 py-2.5">Mesin</th>
+                        <th class="px-3 py-2.5 text-right">Waktu</th>
                         <th class="px-3 py-2.5 text-center">Status</th>
                     </tr>
                 </thead>
@@ -44,7 +44,7 @@
                                 @if (!empty($entry['ok']))
                                     <span class="px-2 py-0.5 rounded-full bg-emerald/10 text-emerald border border-emerald/25 font-semibold text-[10px]">OK</span>
                                 @else
-                                    <span class="px-2 py-0.5 rounded-full bg-red/10 text-red border border-red/25 font-semibold text-[10px]">BLOK</span>
+                                    <span class="px-2 py-0.5 rounded-full bg-red/10 text-red border border-red/25 font-semibold text-[10px]">TERTAHAN</span>
                                 @endif
                             </td>
                         </tr>

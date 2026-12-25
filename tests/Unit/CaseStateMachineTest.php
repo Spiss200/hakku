@@ -65,7 +65,13 @@ class CaseStateMachineTest extends TestCase
         $this->assertFalse($machine->canTransition('need_evidence', 'sent'));
         $this->assertFalse($machine->canTransition('need_evidence', 'approval'));
         $this->assertFalse($machine->canTransition('unknown_status', 'sent'));
-        $this->assertSame('Menunggu Persetujuan', CaseStateMachine::label('approval'));
-        $this->assertSame('Siap Eskalasi', CaseStateMachine::label('escalate_ready'));
+        $this->assertSame('Perlu persetujuanmu', CaseStateMachine::label('approval'));
+        $this->assertSame('Siap naik tingkat', CaseStateMachine::label('escalate_ready'));
+        $this->assertSame('Bukti belum lengkap', CaseStateMachine::label('need_evidence'));
+        $this->assertSame('Sedang menyusun surat', CaseStateMachine::label('drafting'));
+        $this->assertSame('Selesai — dana kembali', CaseStateMachine::label('won'));
+        $this->assertSame('Ditutup — tidak berhasil', CaseStateMachine::label('lost'));
+        $this->assertSame('Tahap 1: Hubungi penjual', CaseStateMachine::stageHeading('merchant', 1));
+        $this->assertSame('Tahap 3: Hubungi LAPS SJK', CaseStateMachine::stageHeading('laps', 3));
     }
 }

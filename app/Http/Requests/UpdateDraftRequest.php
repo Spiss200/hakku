@@ -28,7 +28,7 @@ class UpdateDraftRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'subject.required' => 'Subjek surat pengaduan wajib diisi.',
+            'subject.required' => 'Judul surat pengaduan wajib diisi.',
             'body.required' => 'Isi surat pengaduan wajib diisi.',
             'body.min' => 'Isi surat pengaduan minimal 20 karakter.',
         ];

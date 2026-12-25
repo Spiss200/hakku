@@ -14,14 +14,16 @@
         }
     }
     $escByStage = collect($escalations)->keyBy('stage');
+    $tz = (string) config('app.timezone', 'Asia/Jakarta');
 @endphp
 
 <div {{ $attributes->merge(['class' => 'bg-card border border-line rounded-hakku p-4 shadow-soft']) }}>
-    <h4 class="text-xs font-semibold uppercase tracking-wider text-ink3 mb-3">Tangga Eskalasi &amp; SLA</h4>
+    <h4 class="text-xs font-semibold uppercase tracking-wider text-ink3 mb-3">Jalur pengaduan &amp; batas waktu</h4>
     <ol class="flex flex-col sm:flex-row sm:items-center gap-3">
         @foreach ($steps as $i => $step)
             @php
                 $channel = (string) ($step['channel'] ?? $step['stage'] ?? '-');
+                $channelLabel = \App\Services\CaseStateMachine::stageLabel($channel);
                 $slaDays = (int) ($step['sla_days'] ?? 7);
                 $isActive = $i === $activeIndex;
                 $isPassed = $activeIndex > -1 && $i < $activeIndex;
@@ -30,25 +32,30 @@
             <li class="flex-1 flex items-center gap-2 min-w-0">
                 <div class="w-full p-3 rounded-xl border transition-colors {{ $isActive ? 'bg-deep text-paper border-deep3 shadow-soft' : ($isPassed ? 'bg-emerald/10 border-emerald/30 text-ink' : 'bg-card2 border-line text-ink2') }}">
                     <div class="flex items-center justify-between gap-2">
-                        <span class="font-mono text-xs font-semibold uppercase {{ $isActive ? 'text-brass3' : ($isPassed ? 'text-emerald' : 'text-ink') }}">
-                            {{ $i + 1 }}. {{ $channel }}
+                        <span class="text-xs font-semibold {{ $isActive ? 'text-brass3' : ($isPassed ? 'text-emerald' : 'text-ink') }}">
+                            {{ \App\Services\CaseStateMachine::stageHeading($channel, $i + 1) }}
                         </span>
-                        <span class="font-mono text-[11px] {{ $isActive ? 'text-paper/80' : 'text-ink3' }}">
-                            SLA {{ $slaDays }}h
+                        <span class="font-mono text-[11px] {{ $isActive ? 'text-paper/80' : 'text-ink3' }} shrink-0">
+                            {{ $slaDays }} hari
                         </span>
                     </div>
                     <p class="text-[11px] mt-1 {{ $isActive ? 'text-paper/85' : 'text-ink3' }}">
-                        @if ($esc)
-                            Status: {{ ucfirst($esc->status) }}
-                            @if ($esc->sla_due_at)
-                                · s.d. {{ $esc->sla_due_at->copy()->setTimezone(config('app.timezone', 'Asia/Jakarta'))->format('d M Y') }}
-                            @endif
+                        @if ($esc && $esc->status === 'sent' && $esc->sla_due_at)
+                            Balasan ditunggu sampai {{ $esc->sla_due_at->copy()->setTimezone($tz)->translatedFormat('d M Y') }}
+                        @elseif ($esc && $esc->status === 'ready')
+                            Siap diajukan — menunggu persetujuanmu sebelum dikirim
+                        @elseif ($esc && $esc->status === 'won')
+                            Selesai — dana kembali
+                        @elseif ($esc && $esc->status === 'rejected')
+                            Ditolak — lanjut ke tahap berikutnya
+                        @elseif ($esc && $esc->status === 'overdue')
+                            Melewati batas waktu tunggu balasan
                         @elseif ($isActive)
-                            Tahap aktif saat ini
+                            Tahap yang sedang berjalan ({{ $channelLabel }})
                         @elseif ($isPassed)
-                            Tahap sudah dilalui
+                            Tahap sudah dilewati
                         @else
-                            Tahap lanjutan bila SLA lewat
+                            Jika belum selesai, lanjut ke {{ $channelLabel }}
                         @endif
                     </p>
                 </div>
