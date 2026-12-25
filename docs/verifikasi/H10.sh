@@ -32,7 +32,7 @@ if git ls-files --error-unmatch .env >/dev/null 2>&1; then
     echo "GAGAL: file .env ikut ter-commit di git!" >&2
     exit 1
 fi
-SECRET_HITS="$(git grep -nE '(sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----)' -- . ':!docs/verifikasi/H10.sh' || true)"
+SECRET_HITS="$(git grep -nE '(sk-[A-Za-z0-9]{20,}|gsk_[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----)' -- . ':!docs/verifikasi/H10.sh' || true)"
 if [[ -n "$SECRET_HITS" ]]; then
     echo "GAGAL: ditemukan pola rahasia pada file ter-commit:" >&2
     echo "$SECRET_HITS" >&2

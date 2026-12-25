@@ -44,12 +44,13 @@ class OutboxService
             ->where('complaint_id', $complaint->id)
             ->where('user_id', $case->user_id)
             ->where('decision', 'approved')
+            ->where('source', Approval::SOURCE_HUMAN)
             ->where('consent_checked', true)
             ->exists();
 
         if (! $hasApproval) {
             throw new InvalidTransitionException(
-                "Pengiriman ditolak: draf v{$complaint->version} belum memiliki persetujuan manusia dengan centang izin.",
+                "Pengiriman ditolak: draf v{$complaint->version} belum memiliki persetujuan manusia asli dengan centang izin (approval sumber sample tidak dapat dipakai mengirim).",
                 from: (string) $case->status,
                 to: 'sent',
             );

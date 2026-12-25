@@ -22,9 +22,9 @@
                 break;
             }
         }
-        $activeStepNum = is_numeric($case->facts['step'] ?? null)
-            ? (int) $case->facts['step']
-            : ($currentStageIdx >= 0 ? $currentStageIdx + 1 : 1);
+        $activeStepNum = $currentStageIdx >= 0
+            ? $currentStageIdx + 1
+            : (is_numeric($case->facts['step'] ?? null) ? (int) $case->facts['step'] : 1);
         $stageHeading = \App\Services\CaseStateMachine::stageHeading($currentStageKey, $activeStepNum);
         $stageLabel = \App\Services\CaseStateMachine::stageLabel($currentStageKey);
         $statusSentence = \App\Services\CaseStateMachine::sentence((string) $case->status);

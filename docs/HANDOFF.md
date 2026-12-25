@@ -251,7 +251,17 @@ Seluruh UI, flash message, validasi FormRequest (`lang/id/`), dan format tanggal
 
 ---
 
-## 15. Catatan Penting Saat H0
+## 15. Perbaikan Review PR #1 — Integritas Consent & Verifikasi Anti Hijau-Palsu (H12.2)
+
+- **Pemisahan sumber persetujuan (`approvals.source`)**: migration additive `2026_12_25_190000_add_source_to_approvals_table.php` menambah enum `source` (`human` | `sample`, default `human`, indexed). `OutboxService::assertReadyToSend()`, `SendViaUserTool`, dan `DisputeCaseController::show()` hanya menerima `source = 'human'`.
+- **Onboarding atomik & idempoten**: `POST /kasus/contoh` dibatasi `throttle:5,1`; `seedSamples()` berjalan dalam `DB::transaction()` dengan `lockForUpdate()` pada baris `users`, menolak salin ulang bila contoh sudah ada, menggunakan `pg_advisory_xact_lock` untuk penomoran kasus di PostgreSQL, membuat `Escalation` `bank`, dan menyimpan fixture `Approval` (`source='sample'`, `consent_checked=false`) + `OutboxMessage` langsung tanpa melewati `recordSent()`.
+- **Agregat & tampilan jujur**: `dashboard()` mengecualikan kasus `facts.is_sample=true` dari `"Uang kembali"` (menampilkannya terpisah dengan label `(contoh)`); `cases/show.blade.php` memprioritaskan indeks ladder untuk label tahap tampilan tanpa mengubah penghitung kirim `facts['step']`; `escalation-ladder` hanya menulis `"Balasan ditunggu sampai"` untuk eskalasi `sent`; penanda teks `"(Sudah lewat)"` dikembalikan di dashboard dan inbox.
+- **Anti hijau-palsu & higienitas**: `docs/verifikasi/H12.sh` hanya menghapus ekspresi `$case->tool_log` (bukan seluruh baris) dan memeriksa exit code `grep` (`>= 2` selalu gagal); `docs/verifikasi/H12_FIX.sh` menjalankan uji negatif otomatis (dan dipanggil dari `RUN_ALL.sh`); `docs/verifikasi/H10.sh` menambah pola `gsk_`; `lang/id/validation.php` dilengkapi `uploaded`, `array`, `required_with`, serta atribut FormRequest.
+- Rincian seluruh 11 temuan ada di **`docs/REVIEW_NOTES.md`**.
+
+---
+
+## 16. Catatan Penting Saat H0
 
 - Saat H0 dibuat, terdapat **file untracked pra-eksisting** dari pekerjaan skema/model (`app/Models/{Approval,Complaint,DisputeCase,Escalation,Evidence,RulePack}.php` dan 6 file migration `2026_12_21_074321`–`074326`). File tersebut **tidak disentuh dan tidak di-commit di H0** agar di-review khusus pada task **H1**.
 - Pada `package.json`, tercatat `@tailwindcss/vite: ^4.0.0` sekaligus `tailwindcss: ^3.1.0` (bawaan Breeze). Saat mengerjakan H7 nanti, pastikan satu jalur konfigurasi Tailwind yang aktif (saat ini `tailwind.config.js` + `postcss.config.js`).

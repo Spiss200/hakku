@@ -42,7 +42,7 @@
             <x-stat-card
                 label="Uang kembali"
                 :value="'Rp'.number_format((int) $stats['recovered_amount'], 0, ',', '.')"
-                hint="Total dari masalah yang sudah selesai"
+                :hint="($stats['sample_recovered_amount'] ?? 0) > 0 ? 'Tidak termasuk Rp'.number_format((int) $stats['sample_recovered_amount'], 0, ',', '.').' (contoh)' : 'Total dari masalah asli yang sudah selesai'"
                 accent="emerald"
                 :mono="true"
             >
@@ -201,7 +201,11 @@
                                     <div class="flex items-center justify-between gap-2">
                                         <span class="font-mono text-xs font-semibold text-ink">{{ $uc->case_number }}</span>
                                         <span class="font-mono text-[11px] font-semibold {{ $isOverdue ? 'text-red' : 'text-amber' }}">
-                                            {{ $dl ? 'Balasan ditunggu sampai '.$dl->translatedFormat('d M Y') : '-' }}
+                                            @if ($dl)
+                                                Balasan ditunggu sampai {{ $dl->translatedFormat('d M Y') }}{{ $isOverdue ? ' (Sudah lewat)' : '' }}
+                                            @else
+                                                -
+                                            @endif
                                         </span>
                                     </div>
                                     <p class="text-sm font-medium text-ink mt-1 truncate">{{ $uc->title }}</p>

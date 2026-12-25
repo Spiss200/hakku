@@ -173,6 +173,10 @@ class HumanCopyAndOnboardingTest extends TestCase
             ])
             ->assertSessionHasErrors('consent');
 
-        $this->assertDatabaseCount('approvals', 1); // hanya 1 approval simulasi dari sample #2 (sent)
+        $this->assertDatabaseCount('approvals', 1); // hanya 1 fixture approval dari sample #2 (bukan persetujuan manusia)
+        $this->assertDatabaseHas('approvals', [
+            'source' => 'sample',
+            'consent_checked' => false,
+        ]);
     }
 }

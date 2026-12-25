@@ -12,12 +12,15 @@ use App\Models\Complaint;
 use App\Models\DisputeCase;
 use App\Models\Escalation;
 use App\Models\Evidence;
+use App\Models\OutboxMessage;
+use App\Models\User;
 use App\Services\CaseStateMachine;
 use App\Services\RulePackService;
 use App\Services\Sandbox\OutboxService;
 use App\Services\Verification\VerifierService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -40,7 +43,13 @@ class DisputeCaseController extends Controller
             ->latest('updated_at')
             ->get();
 
-        $recoveredAmount = $cases->where('status', 'won')->sum('claim_amount');
+        $wonCases = $cases->where('status', 'won');
+        $recoveredAmount = $wonCases
+            ->reject(fn (DisputeCase $c): bool => (bool) data_get($c->facts, 'is_sample', false))
+            ->sum('claim_amount');
+        $sampleRecoveredAmount = $wonCases
+            ->filter(fn (DisputeCase $c): bool => (bool) data_get($c->facts, 'is_sample', false))
+            ->sum('claim_amount');
         $activeCount = $cases->whereNotIn('status', ['won', 'lost'])->count();
         $tz = (string) config('app.timezone', 'Asia/Jakarta');
         $urgentThreshold = now($tz)->addDays(3);
@@ -85,6 +94,7 @@ class DisputeCaseController extends Controller
             'cases' => $cases,
             'stats' => [
                 'recovered_amount' => $recoveredAmount,
+                'sample_recovered_amount' => $sampleRecoveredAmount,
                 'active_count' => $activeCount,
                 'urgent_count' => $urgentCases->count(),
                 'verified_percent' => $verifiedPercent,
@@ -272,6 +282,7 @@ class DisputeCaseController extends Controller
             ? $latestComplaint->approvals
                 ->where('user_id', $case->user_id)
                 ->where('decision', 'approved')
+                ->where('source', Approval::SOURCE_HUMAN)
                 ->where('consent_checked', true)
                 ->isNotEmpty()
             : false;
@@ -424,6 +435,7 @@ class DisputeCaseController extends Controller
             'complaint_id' => $complaint->id,
             'user_id' => $request->user()->id,
             'decision' => 'approved',
+            'source' => Approval::SOURCE_HUMAN,
             'consent_checked' => true,
             'consent_text' => ApproveComplaintRequest::CONSENT_TEXT,
             'notes' => $request->validated('notes'),
@@ -454,6 +466,7 @@ class DisputeCaseController extends Controller
                 'complaint_id' => $complaint->id,
                 'user_id' => $request->user()->id,
                 'decision' => 'rejected',
+                'source' => Approval::SOURCE_HUMAN,
                 'consent_checked' => false,
                 'consent_text' => null,
                 'notes' => trim((string) $request->input('notes', 'Ditolak oleh pengguna untuk diperbaiki.')),
@@ -679,75 +692,136 @@ class DisputeCaseController extends Controller
             ],
         ];
 
-        $createdCount = 0;
-        foreach ($samples as $sample) {
-            $evidenceItems = $sample['evidence'];
-            $withComplaint = ! empty($sample['with_complaint']);
-            $withSentComplaint = ! empty($sample['with_sent_complaint']);
-            unset($sample['evidence'], $sample['with_complaint'], $sample['with_sent_complaint']);
+        $createdCount = DB::transaction(function () use ($user, $tz, $samples): int {
+            // Kunci baris user agar double-submit paralel tidak menggandakan kasus contoh
+            $lockedUser = User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
 
-            $case = DisputeCase::query()->create(array_merge($sample, [
-                'user_id' => $user->id,
-                'case_number' => $this->generateCaseNumber(),
-                'currency' => 'IDR',
-            ]));
+            $alreadyHasSamples = DisputeCase::withTrashed()
+                ->where('user_id', $lockedUser->id)
+                ->where(function ($q): void {
+                    $q->where('facts->is_sample', true)
+                        ->orWhere('title', 'like', '[Contoh]%');
+                })
+                ->exists();
 
-            $evTitles = [];
-            foreach ($evidenceItems as $idx => $ev) {
-                Evidence::query()->create([
-                    'dispute_case_id' => $case->id,
-                    'user_id' => $user->id,
-                    'kind' => $ev['kind'],
-                    'title' => $ev['title'],
-                    'raw_text' => $ev['raw_text'],
-                    'masked_text' => $ev['raw_text'],
-                    'is_verified' => true,
-                ]);
-                $evTitles[] = '[B'.($idx + 1).'] '.$ev['title'];
+            if ($alreadyHasSamples) {
+                return 0;
             }
 
-            if ($withComplaint || $withSentComplaint) {
-                $amountFmt = 'Rp'.number_format((int) $case->claim_amount, 0, ',', '.');
-                $refCode = (string) ($case->facts['order_id'] ?? $case->facts['reference_no'] ?? $case->case_number);
-                $ruleRefs = implode(' dan ', array_map(
-                    static fn (array $c): string => "[{$c['rule_id']}]",
-                    $case->citations ?? []
-                ));
-                $complaint = Complaint::query()->create([
-                    'dispute_case_id' => $case->id,
-                    'user_id' => $user->id,
-                    'version' => 1,
-                    'recipient_stage' => $case->current_stage,
-                    'recipient_name' => $case->merchant_name,
-                    'subject' => "Pengaduan {$refCode} — {$case->title}",
-                    'body' => "Dengan hormat, saya menyampaikan pengaduan atas {$refCode} senilai {$amountFmt} merujuk {$ruleRefs}. Bukti pendukung terlampir: ".implode('; ', $evTitles).'.',
-                    'status' => $withSentComplaint ? 'sent' : 'verified',
-                    'citations' => $case->citations,
-                    'llm_provider' => 'fallback',
-                    'llm_model' => 'sample-template',
-                    'latency_ms' => 10,
-                    'sent_at' => $withSentComplaint ? now($tz)->subDays(2) : null,
-                ]);
+            $created = 0;
+            $sentAtFixture = now($tz)->subDays(2);
 
-                $this->verifier->verify($complaint, persist: true);
+            foreach ($samples as $sample) {
+                $evidenceItems = $sample['evidence'];
+                $withComplaint = ! empty($sample['with_complaint']);
+                $withSentComplaint = ! empty($sample['with_sent_complaint']);
+                unset($sample['evidence'], $sample['with_complaint'], $sample['with_sent_complaint']);
 
-                if ($withSentComplaint) {
-                    Approval::query()->create([
+                $case = DisputeCase::query()->create(array_merge($sample, [
+                    'user_id' => $lockedUser->id,
+                    'case_number' => $this->generateCaseNumber(),
+                    'currency' => 'IDR',
+                ]));
+
+                $evTitles = [];
+                foreach ($evidenceItems as $idx => $ev) {
+                    Evidence::query()->create([
                         'dispute_case_id' => $case->id,
-                        'complaint_id' => $complaint->id,
-                        'user_id' => $user->id,
-                        'decision' => 'approved',
-                        'consent_checked' => true,
-                        'consent_text' => ApproveComplaintRequest::CONSENT_TEXT,
-                        'notes' => 'Persetujuan simulasi pada data contoh.',
-                        'decided_at' => now($tz)->subDays(2),
+                        'user_id' => $lockedUser->id,
+                        'kind' => $ev['kind'],
+                        'title' => $ev['title'],
+                        'raw_text' => $ev['raw_text'],
+                        'masked_text' => $ev['raw_text'],
+                        'is_verified' => true,
+                    ]);
+                    $evTitles[] = '[B'.($idx + 1).'] '.$ev['title'];
+                }
+
+                if ($withComplaint || $withSentComplaint) {
+                    $amountFmt = 'Rp'.number_format((int) $case->claim_amount, 0, ',', '.');
+                    $refCode = (string) ($case->facts['order_id'] ?? $case->facts['reference_no'] ?? $case->case_number);
+                    $ruleRefs = implode(' dan ', array_map(
+                        static fn (array $c): string => "[{$c['rule_id']}]",
+                        $case->citations ?? []
+                    ));
+                    $complaint = Complaint::query()->create([
+                        'dispute_case_id' => $case->id,
+                        'user_id' => $lockedUser->id,
+                        'version' => 1,
+                        'recipient_stage' => $case->current_stage,
+                        'recipient_name' => $case->merchant_name,
+                        'subject' => "Pengaduan {$refCode} — {$case->title}",
+                        'body' => "Dengan hormat, saya menyampaikan pengaduan atas {$refCode} senilai {$amountFmt} merujuk {$ruleRefs}. Bukti pendukung terlampir: ".implode('; ', $evTitles).'.',
+                        'status' => $withSentComplaint ? 'sent' : 'verified',
+                        'citations' => $case->citations,
+                        'llm_provider' => 'fallback',
+                        'llm_model' => 'sample-template',
+                        'latency_ms' => 10,
+                        'sent_at' => $withSentComplaint ? $sentAtFixture : null,
                     ]);
 
-                    $this->outboxService->recordSent($case, $complaint, now($tz)->subDays(2), $case->deadline_at);
+                    $this->verifier->verify($complaint, persist: true);
+
+                    if ($withSentComplaint) {
+                        // Data contoh TIDAK boleh memalsukan persetujuan manusia: source='sample', consent_checked=false.
+                        Approval::query()->create([
+                            'dispute_case_id' => $case->id,
+                            'complaint_id' => $complaint->id,
+                            'user_id' => $lockedUser->id,
+                            'decision' => 'approved',
+                            'source' => Approval::SOURCE_SAMPLE,
+                            'consent_checked' => false,
+                            'consent_text' => null,
+                            'notes' => 'Fixture data contoh — bukan persetujuan manusia.',
+                            'decided_at' => $sentAtFixture,
+                        ]);
+
+                        Escalation::query()->create([
+                            'dispute_case_id' => $case->id,
+                            'user_id' => $lockedUser->id,
+                            'stage' => $case->current_stage,
+                            'level' => 1,
+                            'recipient_name' => $case->merchant_name,
+                            'status' => 'sent',
+                            'sla_due_at' => $case->deadline_at,
+                            'sent_at' => $sentAtFixture,
+                            'metadata' => [
+                                'is_sample' => true,
+                                'is_simulated' => true,
+                            ],
+                        ]);
+
+                        // Buat fixture OutboxMessage langsung (bukan lewat gerbang kirim nyata recordSent()).
+                        $channel = in_array($complaint->recipient_stage, OutboxMessage::CHANNELS, true)
+                            ? $complaint->recipient_stage
+                            : 'merchant';
+                        OutboxMessage::query()->create([
+                            'dispute_case_id' => $case->id,
+                            'complaint_id' => $complaint->id,
+                            'user_id' => $lockedUser->id,
+                            'channel' => $channel,
+                            'recipient_name' => $complaint->recipient_name ?: $case->merchant_name,
+                            'complaint_version' => (int) $complaint->version,
+                            'subject' => (string) $complaint->subject,
+                            'body_summary' => mb_substr(trim((string) preg_replace('/\s+/', ' ', (string) $complaint->body)), 0, 320),
+                            'sla_due_at' => $case->deadline_at,
+                            'sent_at' => $sentAtFixture,
+                            'reply_status' => 'waiting',
+                            'is_simulated' => true,
+                        ]);
+                    }
                 }
+
+                $created++;
             }
 
-            $createdCount++;
+            return $created;
+        });
+
+        if ($createdCount === 0) {
+            return redirect()
+                ->route('dashboard')
+                ->with('warning', 'Laporan contoh sudah pernah disalin ke akunmu.');
         }
 
         return redirect()
@@ -811,6 +885,11 @@ class DisputeCaseController extends Controller
     {
         $year = now((string) config('app.timezone', 'Asia/Jakarta'))->format('Y');
         $prefix = "HK-{$year}-";
+
+        if (DB::connection()->getDriverName() === 'pgsql') {
+            DB::select('SELECT pg_advisory_xact_lock(?)', [crc32("hakku-case-number-{$year}")]);
+        }
+
         $existing = DisputeCase::withTrashed()
             ->where('case_number', 'like', $prefix.'%')
             ->pluck('case_number')

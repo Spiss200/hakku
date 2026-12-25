@@ -83,4 +83,9 @@ for task in H1 H2 H3 H4 H5 H6 H7 H8 H9 H10 H11 H12; do
 done
 echo "      OK: ${RAN_COUNT} skrip Hx dijalankan"
 
+if [[ -f "docs/verifikasi/H12_FIX.sh" ]]; then
+  echo "      -> menjalankan docs/verifikasi/H12_FIX.sh"
+  bash "docs/verifikasi/H12_FIX.sh"
+fi
+
 echo "=== [HAKKU] RUN_ALL SELESAI (EXIT 0) ==="

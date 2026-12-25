@@ -54,6 +54,7 @@ class SendViaUserTool implements AgentTool
             ->where('complaint_id', $complaint->id)
             ->where('user_id', $case->user_id)
             ->where('decision', 'approved')
+            ->where('source', Approval::SOURCE_HUMAN)
             ->where('consent_checked', true)
             ->exists();
 

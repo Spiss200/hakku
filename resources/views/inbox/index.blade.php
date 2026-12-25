@@ -80,9 +80,12 @@
                             <p class="font-mono text-xs text-ink2">
                                 Dikirim: {{ $sentAt ? $sentAt->translatedFormat('d M Y H:i').' WIB' : '-' }}
                             </p>
-                            <p class="font-mono text-xs {{ $slaDue && $slaDue->isPast() && $msg->reply_status === 'waiting' ? 'text-red font-semibold' : 'text-ink3' }}">
+                            @php
+                                $isInboxOverdue = $slaDue && $slaDue->isPast() && $msg->reply_status === 'waiting';
+                            @endphp
+                            <p class="font-mono text-xs {{ $isInboxOverdue ? 'text-red font-semibold' : 'text-ink3' }}">
                                 @if ($slaDue)
-                                    Balasan ditunggu sampai {{ $slaDue->translatedFormat('d M Y') }}
+                                    Balasan ditunggu sampai {{ $slaDue->translatedFormat('d M Y') }}{{ $isInboxOverdue ? ' (Sudah lewat)' : '' }}
                                 @else
                                     Selesai
                                 @endif

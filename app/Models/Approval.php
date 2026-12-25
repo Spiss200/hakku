@@ -8,11 +8,16 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Approval extends Model
 {
+    public const SOURCE_HUMAN = 'human';
+
+    public const SOURCE_SAMPLE = 'sample';
+
     protected $fillable = [
         'dispute_case_id',
         'complaint_id',
         'user_id',
         'decision',
+        'source',
         'consent_checked',
         'consent_text',
         'notes',

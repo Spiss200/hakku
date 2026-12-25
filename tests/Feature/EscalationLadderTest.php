@@ -85,12 +85,12 @@ class EscalationLadderTest extends TestCase
         $this->assertSame('platform', $d2->recipient_stage);
         $this->assertNull($d2->sent_at);
 
-        // Pastikan UI menampilkan panel tinjau surat naik tingkat tanpa tombol Siapkan Eskalasi yang 422
+        // Pastikan UI menampilkan panel tinjau surat naik tingkat tanpa form aksi cases.escalate
         $this->actingAs($user)
             ->get(route('cases.show', $case->case_number))
             ->assertOk()
             ->assertSee('Tinjau &amp; setujui surat naik tingkat', false)
-            ->assertDontSee('Siapkan Eskalasi');
+            ->assertDontSee(route('cases.escalate', $case->case_number));
 
         // 5. Approve & kirim draf v2 -> sent (platform), step=2, SLA +14 hari
         $this->actingAs($user)->post(route('cases.approve', $case->case_number), [
@@ -130,11 +130,11 @@ class EscalationLadderTest extends TestCase
         $this->assertSame(now($tz)->addDays(30)->toDateString(), $case->deadline_at->copy()->setTimezone($tz)->toDateString());
         $this->assertSame(1, OutboxMessage::query()->where('dispute_case_id', $case->id)->where('channel', 'bpsk')->where('is_simulated', true)->count());
 
-        // Karena sudah di anak tangga tertinggi (bpsk), tombol Siapkan Eskalasi tidak muncul
+        // Karena sudah di anak tangga tertinggi (bpsk), form aksi cases.escalate tidak muncul
         $this->actingAs($user)
             ->get(route('cases.show', $case->case_number))
             ->assertOk()
-            ->assertDontSee('Siapkan Eskalasi');
+            ->assertDontSee(route('cases.escalate', $case->case_number));
 
         // 8. Balasan simulasi 'ok' -> won, dana pulih Rp2.500.000 tercatat, deadline selesai
         $this->actingAs($user)->post(route('cases.reply', $case->case_number), ['outcome' => 'ok'])->assertRedirect();

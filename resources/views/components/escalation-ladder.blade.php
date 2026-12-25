@@ -40,8 +40,16 @@
                         </span>
                     </div>
                     <p class="text-[11px] mt-1 {{ $isActive ? 'text-paper/85' : 'text-ink3' }}">
-                        @if ($esc && $esc->sla_due_at)
+                        @if ($esc && $esc->status === 'sent' && $esc->sla_due_at)
                             Balasan ditunggu sampai {{ $esc->sla_due_at->copy()->setTimezone($tz)->translatedFormat('d M Y') }}
+                        @elseif ($esc && $esc->status === 'ready')
+                            Siap diajukan — menunggu persetujuanmu sebelum dikirim
+                        @elseif ($esc && $esc->status === 'won')
+                            Selesai — dana kembali
+                        @elseif ($esc && $esc->status === 'rejected')
+                            Ditolak — lanjut ke tahap berikutnya
+                        @elseif ($esc && $esc->status === 'overdue')
+                            Melewati batas waktu tunggu balasan
                         @elseif ($isActive)
                             Tahap yang sedang berjalan ({{ $channelLabel }})
                         @elseif ($isPassed)
