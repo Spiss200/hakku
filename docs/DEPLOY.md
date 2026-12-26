@@ -1,35 +1,68 @@
-# Panduan Deploy Produksi — HAKKU
+# Panduan Deploy Produksi — HAKKU (Berbasis Image GHCR)
 
-Panduan ini membawa **HAKKU** dari server VPS/PaaS kosong hingga URL hidup menggunakan **`Dockerfile`** dan **`docker-compose.prod.yml`** (tanpa Ollama). Default deploy berjalan penuh menggunakan **`LLM_PROVIDER=fallback`** (tanpa API key eksternal).
+Panduan ini men-deploy **HAKKU** dari server VPS/PaaS kosong hingga URL HTTPS hidup menggunakan image publik yang sudah dibangun CI:
 
----
-
-## 1. Persiapan Server
-
-- OS: Linux (Ubuntu 22.04/24.04 direkomendasikan), minimal 1 vCPU / 1–2 GB RAM (karena tidak menjalankan LLM lokal).
-- Pasang Docker Engine + Docker Compose v2.
-- Siapkan domain/subdomain (mis. `hakku.contoh.id`) yang mengarah ke IP server untuk reverse proxy HTTPS (Caddy/Nginx).
+- **Image**: `ghcr.io/spiss200/hakku:latest` (publik, ~262 MB, **tanpa login registry** dan **tanpa build di server**)
+- **Compose produksi**: `docker-compose.prod.yml` (`postgres`, `app`, `queue`, `scheduler`, tanpa Ollama)
+- **Mode default**: `LLM_PROVIDER=fallback` (berjalan penuh tanpa API key eksternal)
 
 ---
 
-## 2. Clone & Konfigurasi Environment Produksi
+## 1. Install Docker di Server
+
+Spesifikasi minimum: Linux (Ubuntu 22.04/24.04), 1 vCPU, 1–2 GB RAM, dan domain yang sudah mengarah ke IP publik server (mis. `hakku.contoh.id`).
 
 ```bash
-git clone https://github.com/Spiss200/hakku.git /opt/hakku
-cd /opt/hakku
-git checkout feat/core-hakku
+sudo apt-get update
+sudo apt-get install -y ca-certificates curl
+curl -fsSL https://get.docker.com | sudo sh
+sudo usermod -aG docker "$USER"
+newgrp docker
 
-cp .env.example .env
+docker --version
+docker compose version
 ```
 
-Edit `.env` dan pastikan nilai berikut terisi (jangan commit `.env`):
+---
+
+## 2. Pull Image Publik dari GHCR
+
+Server **tidak** membangun image dari source code — cukup tarik image siap pakai dari GitHub Container Registry:
+
+```bash
+docker pull ghcr.io/spiss200/hakku:latest
+```
+
+---
+
+## 3. Siapkan `docker-compose.prod.yml` & `.env`
+
+Unduh file konfigurasi produksi ke `/opt/hakku` (atau clone repo branch `main` hanya untuk file konfigurasi):
+
+```bash
+sudo mkdir -p /opt/hakku && sudo chown "$USER":"$USER" /opt/hakku
+cd /opt/hakku
+curl -fsSL https://raw.githubusercontent.com/Spiss200/hakku/main/docker-compose.prod.yml -o docker-compose.prod.yml
+curl -fsSL https://raw.githubusercontent.com/Spiss200/hakku/main/.env.example -o .env
+```
+
+Generate `APP_KEY` baru tanpa perlu memasang PHP di host:
+
+```bash
+docker run --rm ghcr.io/spiss200/hakku:latest php -r 'echo "base64:".base64_encode(random_bytes(32))."\n";'
+```
+
+Edit `/opt/hakku/.env` dan pastikan nilai berikut terisi (ganti placeholder rahasia; **jangan pernah commit `.env`**):
 
 ```env
 APP_NAME=HAKKU
 APP_ENV=production
 APP_DEBUG=false
+APP_KEY=base64:TEMPEL_HASIL_GENERATE_DI_SINI
 APP_URL=https://hakku.contoh.id
 APP_TIMEZONE=Asia/Jakarta
+APP_LOCALE=id
+APP_FALLBACK_LOCALE=id
 
 DB_CONNECTION=pgsql
 DB_HOST=postgres
@@ -46,22 +79,29 @@ QUEUE_CONNECTION=database
 LLM_PROVIDER=fallback
 ```
 
-Generate `APP_KEY` baru (menggunakan container sementara atau PHP lokal):
+Validasi sintaks compose sebelum menjalankan container:
 
 ```bash
-docker run --rm -v "$PWD":/app -w /app php:8.4-cli-alpine php -r 'echo "base64:".base64_encode(random_bytes(32))."\n";'
-# Tempel hasilnya ke baris APP_KEY=... pada file .env
+docker compose -f docker-compose.prod.yml config --quiet
 ```
 
 ---
 
-## 3. Build & Jalankan Stack
+## 4. Jalankan Stack Produksi
 
 ```bash
-docker compose -f docker-compose.prod.yml up -d --build
+cd /opt/hakku
+docker compose -f docker-compose.prod.yml up -d
+docker compose -f docker-compose.prod.yml ps
 ```
 
-Jalankan inisialisasi database, seeder demo, `storage:link`, dan optimasi cache Laravel:
+Pastikan keempat layanan (`postgres`, `app`, `queue`, `scheduler`) berstatus `running` / `healthy`.
+
+---
+
+## 5. Migrasi, Seeder Demo, Storage Link, & Cache Laravel
+
+Jalankan sekali saat instalasi awal:
 
 ```bash
 docker compose -f docker-compose.prod.yml exec app php artisan migrate --force --seed
@@ -71,35 +111,26 @@ docker compose -f docker-compose.prod.yml exec app php artisan route:cache
 docker compose -f docker-compose.prod.yml exec app php artisan view:cache
 ```
 
-Pastikan semua layanan (`postgres`, `app`, `queue`, `scheduler`) berjalan:
+Akun demo untuk juri setelah `--seed`:
+- **Email**: `demo@hakku.test`
+- **Password**: `password`
+
+> **Catatan:** Seluruh data yang tampil adalah data dummy dan pengiriman/balasan berada di sandbox simulasi.
+
+---
+
+## 6. Reverse Proxy HTTPS (Caddy)
+
+Pasang Caddy agar sertifikat TLS/HTTPS diterbitkan dan diperpanjang otomatis:
 
 ```bash
-docker compose -f docker-compose.prod.yml ps
+sudo apt-get install -y debian-keyring debian-archive-keyring apt-transport-https curl
+curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/gpg.key' | sudo gpg --dearmor -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
+curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt' | sudo tee /etc/apt/sources.list.d/caddy-stable.list
+sudo apt-get update && sudo apt-get install -y caddy
 ```
 
----
-
-## 4. Queue Worker & Cron Scheduler
-
-Di `docker-compose.prod.yml`, layanan `queue` dan `scheduler` **sudah berjalan otomatis**:
-- `queue`: `php artisan queue:work --sleep=3 --tries=3 --max-time=3600`
-- `scheduler`: `php artisan schedule:work` (menjalankan `ScanOverdueDeadlinesJob` tiap jam pada zona waktu `Asia/Jakarta`).
-
-Jika men-deploy di VPS **tanpa Docker**, gunakan cron + Supervisor:
-
-```cron
-* * * * * cd /var/www/hakku && php artisan schedule:run >> /dev/null 2>&1
-```
-
-Contoh command Supervisor untuk worker:
-
-```ini
-command=php /var/www/hakku/artisan queue:work --sleep=3 --tries=3 --max-time=3600
-```
-
----
-
-## 5. Reverse Proxy HTTPS (Caddy Contoh)
+Isi `/etc/caddy/Caddyfile`:
 
 ```caddyfile
 hakku.contoh.id {
@@ -107,13 +138,74 @@ hakku.contoh.id {
 }
 ```
 
-Pastikan `APP_URL=https://hakku.contoh.id` sesuai URL publik.
+Reload Caddy (pastikan port `80` dan `443` terbuka di firewall, sedangkan port `8000` cukup lokal atau dibatasi firewall):
+
+```bash
+sudo systemctl reload caddy
+sudo systemctl status caddy --no-pager
+```
+
+Pastikan `APP_URL=https://hakku.contoh.id` di `.env` cocok dengan domain publik.
 
 ---
 
-## 6. Opsi Beralih ke `LLM_PROVIDER=api` (Ketika API Key Tersedia)
+## 7. Cron Scheduler & Queue Worker
 
-HAKKU tetap bisa dinilai tanpa API key (`LLM_PROVIDER=fallback`). Saat endpoint API OpenAI-compatible sudah tersedia, ubah **hanya** `.env` lalu muat ulang container — **tidak perlu mengubah kode**:
+Di `docker-compose.prod.yml`, layanan berikut **sudah berjalan otomatis**:
+- `queue`: `php artisan queue:work --sleep=3 --tries=3 --max-time=3600`
+- `scheduler`: `php artisan schedule:work` (menjalankan `ScanOverdueDeadlinesJob` tiap jam, zona waktu `Asia/Jakarta`).
+
+Jika Anda memilih memicu scheduler lewat **cron host** (alih-alih container `scheduler`), tambahkan baris berikut dengan `crontab -e`:
+
+```cron
+* * * * * cd /opt/hakku && docker compose -f docker-compose.prod.yml exec -T app php artisan schedule:run >> /var/log/hakku-schedule.log 2>&1
+```
+
+---
+
+## 8. Verifikasi dari Luar Jaringan
+
+Jalankan perintah berikut dari **komputer lokal / luar server**:
+
+```bash
+# 1) Cek respons HTTPS publik (harus HTTP 200 atau 302)
+curl -fsSI https://hakku.contoh.id
+
+# 2) Cek halaman login dapat diakses
+curl -fsS -o /dev/null -w "%{http_code}\n" https://hakku.contoh.id/login
+```
+
+Kemudian buka `https://hakku.contoh.id/login` di peramban dan masuk dengan `demo@hakku.test` / `password`.
+
+Untuk inspeksi log layanan di server:
+
+```bash
+docker compose -f docker-compose.prod.yml logs --tail=50 app queue scheduler
+```
+
+---
+
+## 9. Update ke Image Terbaru
+
+Setiap kali CI menerbitkan image baru ke `ghcr.io/spiss200/hakku:latest`, perbarui server dengan perintah berikut (tanpa build di server):
+
+```bash
+cd /opt/hakku
+docker compose -f docker-compose.prod.yml pull
+docker compose -f docker-compose.prod.yml up -d
+docker compose -f docker-compose.prod.yml exec app php artisan migrate --force
+docker compose -f docker-compose.prod.yml exec app php artisan optimize:clear
+docker compose -f docker-compose.prod.yml exec app php artisan config:cache
+docker compose -f docker-compose.prod.yml exec app php artisan route:cache
+docker compose -f docker-compose.prod.yml exec app php artisan view:cache
+docker compose -f docker-compose.prod.yml restart queue scheduler
+```
+
+---
+
+## 10. Opsi Beralih ke `LLM_PROVIDER=api` (Tanpa Ubah Kode / Rebuild)
+
+Saat API key OpenAI-compatible tersedia, ubah **hanya** `.env`:
 
 ```env
 LLM_PROVIDER=api
@@ -125,22 +217,13 @@ HAKKU_API_TIMEOUT=25
 HAKKU_API_RETRY=1
 ```
 
-Terapkan perubahan dan uji koneksi:
+Terapkan dan uji:
 
 ```bash
+cd /opt/hakku
 docker compose -f docker-compose.prod.yml up -d
 docker compose -f docker-compose.prod.yml exec app php artisan config:cache
 docker compose -f docker-compose.prod.yml exec app php artisan hakku:llm-ping --provider=api
 ```
 
-Jika API eksternal sewaktu-waktu gangguan atau timeout, `LlmManager` otomatis jatuh kembali ke `FallbackDriver` sehingga aplikasi tetap menghasilkan draf sah.
-
----
-
-## 7. Akses Demo Juri
-
-Setelah `migrate --force --seed`, juri dapat login langsung memakai akun demo:
-- **Email**: `demo@hakku.test`
-- **Password**: `password`
-
-> **Pengingat:** Seluruh data yang tampil adalah data dummy dan seluruh pengiriman/balasan berada di sandbox simulasi.
+Jika API eksternal mengalami gangguan atau timeout, `LlmManager` otomatis jatuh kembali ke `FallbackDriver` sehingga aplikasi tetap berfungsi.
