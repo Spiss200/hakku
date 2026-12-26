@@ -1,4 +1,7 @@
-@props(['status'])
+@props([
+    'status',
+    'size' => 'sm',
+])
 
 @php
     $meta = [
@@ -13,9 +16,12 @@
         'draft' => ['label' => 'Surat sementara', 'cls' => 'bg-paper2 text-ink2 border-line'],
     ];
     $info = $meta[$status] ?? ['label' => ucfirst(str_replace('_', ' ', (string) $status)), 'cls' => 'bg-paper2 text-ink2 border-line'];
+    $sizeCls = $size === 'md'
+        ? 'px-3 py-1.5 text-xs'
+        : 'px-2.5 py-1 text-[11px]';
 @endphp
 
-<span {{ $attributes->merge(['class' => 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-semibold whitespace-nowrap '.$info['cls']]) }}>
-    <span class="w-1.5 h-1.5 rounded-full bg-current opacity-80"></span>
+<span {{ $attributes->merge(['class' => 'inline-flex items-center gap-1.5 rounded-pill border font-semibold whitespace-nowrap '.$sizeCls.' '.$info['cls']]) }}>
+    <span class="w-1.5 h-1.5 rounded-pill bg-current opacity-85 shrink-0" aria-hidden="true"></span>
     {{ $info['label'] }}
 </span>

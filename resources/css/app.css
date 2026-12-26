@@ -10,13 +10,100 @@
     }
 
     body {
-        @apply font-sans bg-paper text-ink antialiased overflow-x-hidden;
+        @apply font-sans bg-paper text-ink text-body antialiased overflow-x-hidden;
+        /* L0: kertas hangat + tekstur grain sangat halus (data-URI lokal, tanpa CDN) */
+        background-image:
+            radial-gradient(rgba(21, 40, 48, 0.028) 1px, transparent 0),
+            radial-gradient(rgba(169, 126, 34, 0.022) 1px, transparent 0);
+        background-size: 24px 24px;
+        background-position: 0 0, 12px 12px;
     }
 
     :focus-visible {
         outline: 2px solid #A97E22;
         outline-offset: 2px;
         border-radius: 6px;
+    }
+
+    @media (max-width: 767px) {
+        input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+        select,
+        textarea {
+            font-size: 16px;
+        }
+    }
+}
+
+@layer components {
+    /* Tiga lapis permukaan + satu focal ink gelap */
+    .surface-l1 {
+        background-color: #FFFDF6;
+        border: 1px solid rgba(21, 40, 48, 0.08);
+        border-radius: 16px;
+        box-shadow: 0 2px 12px -2px rgba(12, 33, 41, 0.06), 0 1px 3px rgba(12, 33, 41, 0.04);
+    }
+
+    .surface-l2 {
+        background-color: #FBF7EC;
+        border: 1px solid rgba(21, 40, 48, 0.08);
+        border-radius: 11px;
+        box-shadow: none;
+    }
+
+    .surface-l3 {
+        background: linear-gradient(155deg, #0C2129 0%, #123642 68%, #0E2933 100%);
+        border: 1px solid rgba(217, 180, 91, 0.28);
+        border-radius: 16px;
+        box-shadow: 0 18px 40px -16px rgba(12, 33, 41, 0.45), inset 0 1px 0 rgba(240, 212, 138, 0.18);
+    }
+
+    /* Tipografi tanda tangan: letterpress halus & garis kuningan hairline */
+    .letterpress {
+        text-shadow: 0 1px 0 rgba(255, 253, 246, 0.85);
+    }
+
+    .brass-rule {
+        height: 1px;
+        background: linear-gradient(90deg, rgba(169, 126, 34, 0.45) 0%, rgba(216, 205, 182, 0.55) 60%, rgba(216, 205, 182, 0) 100%);
+    }
+
+    /* Segel kuningan bundar motif stempel dokumen */
+    .brass-seal {
+        background: radial-gradient(circle at 32% 30%, #F0D48A 0%, #D9B45B 55%, #A97E22 100%);
+        box-shadow: inset 0 0 0 2px rgba(42, 31, 8, 0.16), 0 4px 12px -4px rgba(169, 126, 34, 0.55);
+    }
+
+    /* Reveal bertahap & animasi tumbuh bar grafik (dihormati prefers-reduced-motion) */
+    .hakku-reveal {
+        animation: hakkuFadeUp 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .hakku-bar-grow {
+        transform-box: fill-box;
+        transform-origin: center bottom;
+        animation: hakkuBarGrow 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+}
+
+@keyframes hakkuFadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes hakkuBarGrow {
+    from {
+        transform: scaleY(0.08);
+        opacity: 0.35;
+    }
+    to {
+        transform: scaleY(1);
+        opacity: 1;
     }
 }
 
@@ -51,5 +138,12 @@
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
         scroll-behavior: auto !important;
+    }
+
+    .hakku-reveal,
+    .hakku-bar-grow {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
     }
 }

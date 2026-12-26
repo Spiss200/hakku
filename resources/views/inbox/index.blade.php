@@ -51,7 +51,7 @@
                         default => 'bg-brass3/40 text-brassInk border-brass/35',
                     };
                 @endphp
-                <article class="bg-card border border-line rounded-hakku p-5 shadow-soft hover:border-brass/50 transition-colors space-y-3">
+                <article class="surface-l1 p-5 border-l-[3px] {{ ($slaDue && $slaDue->isPast() && $msg->reply_status === 'waiting') ? 'border-l-red' : 'border-l-brass/60' }} hover:border-brass/50 transition-colors duration-150 space-y-3">
                     <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-3">
                         <div class="min-w-0 space-y-1">
                             <div class="flex flex-wrap items-center gap-2">
@@ -71,7 +71,7 @@
                                 Tujuan: <span class="font-medium text-ink">{{ $msg->recipient_name ?: '-' }}</span>
                                 · <span class="font-mono">versi {{ $msg->complaint_version }}</span>
                                 @if ($msg->recovered_amount !== null)
-                                    · Uang kembali: <span class="font-mono font-semibold text-emerald">Rp{{ number_format((int) $msg->recovered_amount, 0, ',', '.') }}</span>
+                                    · Uang kembali: <span class="font-mono font-semibold tabular-nums text-emerald">Rp{{ number_format((int) $msg->recovered_amount, 0, ',', '.') }}</span>
                                 @endif
                             </p>
                         </div>
@@ -83,7 +83,7 @@
                             @php
                                 $isInboxOverdue = $slaDue && $slaDue->isPast() && $msg->reply_status === 'waiting';
                             @endphp
-                            <p class="font-mono text-xs {{ $isInboxOverdue ? 'text-red font-semibold' : 'text-ink3' }}">
+                            <p class="font-mono tabular-nums text-xs {{ $isInboxOverdue ? 'text-red font-semibold' : 'text-ink3' }}">
                                 @if ($slaDue)
                                     Balasan ditunggu sampai {{ $slaDue->translatedFormat('d M Y') }}{{ $isInboxOverdue ? ' (Sudah lewat)' : '' }}
                                 @else

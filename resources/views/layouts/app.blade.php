@@ -15,7 +15,7 @@
         @keydown.escape.window="sidebarOpen = false"
     >
         <div class="min-h-screen flex w-full overflow-x-hidden">
-            {{-- Sidebar Desktop --}}
+            {{-- Sidebar Desktop (256px) --}}
             <aside class="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-deep text-paper z-30 border-r border-deep3">
                 <x-sidebar />
             </aside>
@@ -36,11 +36,11 @@
                         <button
                             type="button"
                             @click="sidebarOpen = false"
-                            class="p-2 rounded-lg text-paper/80 hover:text-brass3 hover:bg-deep2"
+                            class="p-2 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-ctrl text-paper/80 hover:text-brass3 hover:bg-deep2 transition-colors duration-150"
                             aria-label="Tutup menu"
                         >
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M6 18L18 6M6 6l12 12"/>
                             </svg>
                         </button>
                     </div>
@@ -56,19 +56,19 @@
                     @endisset
                 </x-topbar>
 
-                <main class="flex-1 px-4 sm:px-6 lg:px-8 py-6 max-w-7xl w-full mx-auto min-w-0">
+                <main class="flex-1 px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-w-7xl w-full mx-auto min-w-0">
                     <x-toast />
 
                     {{ $slot }}
                 </main>
 
-                <footer class="px-4 sm:px-6 lg:px-8 py-4 border-t border-line2 bg-paper2/60">
+                <footer class="px-4 sm:px-6 lg:px-8 py-4 border-t border-hairline bg-paper2/50">
                     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-ink3">
                         <p>
                             <span class="font-semibold text-ink2">Catatan:</span>
                             HAKKU adalah prototipe lomba dengan data contoh (dummy). Dasar hukum di aplikasi adalah <strong>ringkasan</strong>, bukan kutipan kata per kata undang-undang, dan <strong>bukan nasihat hukum</strong>.
                         </p>
-                        <p class="text-[11px] text-ink3 shrink-0">
+                        <p class="text-[11px] font-mono tabular-nums text-ink3 shrink-0">
                             Waktu Indonesia Barat (WIB)
                         </p>
                     </div>
