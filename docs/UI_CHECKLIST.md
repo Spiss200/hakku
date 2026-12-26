@@ -30,9 +30,17 @@
 - [ ] Modal **Setujui & Kirim**: tombol kirim tetap nonaktif sampai checkbox *"Saya sudah membaca surat ini. AI yang menyusun, saya yang menyetujui dan mengirim."* dicentang.
 - [ ] Panel **"Lihat detail teknis"** tetap dapat dibuka dan menampilkan `Riwayat kerja AI`, versi surat, provider, serta kode pemeriksaan.
 
-## 4. Aksesibilitas, Motion, & Konsistensi
-- [ ] Navigasi sidebar 256px terkelompok (`Utama`, `Arsip & Acuan`) dengan rail kuningan di kiri item aktif.
+## 4. Halaman Auth & Landing (`/`, `/login`, `/register`, `/forgot-password`)
+- [ ] **320px / 360px / 768px / 1280px**: tidak ada overflow horizontal pada landing maupun form auth.
+- [ ] Desktop (`>= 1024px`): layout **dua panel** — kiri ink gelap (brand HAKKU, segel kuningan, kalimat nilai, 3 langkah), kanan kartu kertas untuk form.
+- [ ] Mobile (`320/360/390px`): panel ink menjadi header ringkas di atas, form satu kolom rapi.
+- [ ] Judul memakai font display Fraunces, label small-caps jelas, input tinggi `>= 46px` (`font-size >= 16px` di ponsel), tombol utama berwarna kuningan (`bg-brass2`).
+- [ ] Semua label tetap Bahasa Indonesia (tanpa sisa label Inggris).
+
+## 5. Aksesibilitas, Motion, & Konsistensi
+- [ ] Navigasi sidebar 256px dengan gradien ink halus, pemisah antar kelompok (`Utama`, `Arsip & Acuan`), dan rail kuningan di kiri item aktif.
 - [ ] Kontras teks AA pada semua permukaan (`L0` paper, `L1` kartu, `L2` inset, `L3` ink gelap).
-- [ ] Saat `prefers-reduced-motion: reduce` aktif, animasi reveal & tumbuh bar mati seketika.
+- [ ] Saat `prefers-reduced-motion: reduce` aktif, seluruh batang grafik **tetap terlihat penuh** dan animasi mati seketika.
+- [ ] Sparkline saat data nol/1 minggu menampilkan keadaan jujur (`"Belum ada tren"` / `"Belum ada tren pembanding"`), bukan lonjakan palsu.
 - [ ] Tidak ada permintaan jaringan ke CDN font/CSS/JS eksternal pada tab Network DevTools.
 - [ ] Footer & halaman `/korpus` tetap menampilkan disclaimer ringkasan aturan & bukan nasihat hukum.

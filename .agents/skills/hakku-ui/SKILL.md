@@ -31,10 +31,14 @@ Dilarang: gradien ungu, glassmorphism generik, library chart eksternal, CDN runt
 - **L3 (`.surface-l3`)**: **maksimal satu kartu ink gelap** per layar sebagai fokus utama (mis. Hero `"Uang kembali"` di dashboard).
 - Tanda tangan visual: `.letterpress` (judul terang), `.brass-rule` (pemisah seksi), `<x-brass-seal />` (stempel bundar untuk `"Sudah dicek — aman dikirim"`).
 
-## 3. Ikon, Grafik, & Motion
+## 3. Ikon, Grafik, & Motion (Diperbarui H15)
 - Ikon: inline SVG satu set, `stroke-width="1.6"`, ukuran `w-4 h-4` (16), `w-5 h-5` (20), atau `w-6 h-6` (24).
-- Grafik: inline SVG buatan sendiri tanpa library — wajib baseline tegas, 3 gridline berlabel, sumbu-y, garis rata-rata putus-putus berlabel `"rata-rata"`, label nilai langsung di atas bar, bar `tabindex="0"` + tooltip hover/fokus nilai rupiah.
-- Motion: transisi `150–220ms`, `.hakku-reveal` & `.hakku-bar-grow` wajib dihormati `@media (prefers-reduced-motion: reduce)`.
+- Grafik: inline SVG buatan sendiri tanpa library — wajib baseline tegas, 3 gridline berlabel, sumbu-y, garis rata-rata putus-putus berlabel `"rata-rata"`, label nilai langsung di atas bar, bar `tabindex="0"` + `data-chart-bar="true"` + tooltip hover/fokus nilai rupiah.
+- **Visibilitas grafik (H15.0)**: DILARANG memakai `scaleY(0)` atau `animation-fill-mode: both` pada `<rect>` SVG. Batang harus selalu terlihat 100% di state dasar dengan maupun tanpa animasi (`prefers-reduced-motion`).
+- **Sparkline jujur (H15.2)**: saat `0` atau `1` minggu memiliki data, tampilkan keadaan `"Belum ada tren"` / `"Belum ada tren pembanding"`, bukan lonjakan palsu.
+- **Ritme bento (H15.1)**: gunakan `items-start` (bukan `items-stretch`) agar tinggi kartu mengikuti isi; setiap tile kecil wajib memuat label, angka, kalimat penjelas, dan satu elemen pendukung (`meta` / tautan aksi).
+- **Parity auth & landing (H15.3)**: layout dua panel (kiri `surface-l3` + `<x-brass-seal :compact="true" />`, kanan `surface-l1`), input `min-h-[46px]`, tombol utama kuningan `bg-brass2 text-brassInk`.
+- Motion: transisi `150–220ms`, `.hakku-reveal` & `.hakku-bar-grow` hanya aktif di `@media (prefers-reduced-motion: no-preference)`.
 
 ## 4. Responsif, Aksesibilitas, & Glosarium H12
 - Target sentuh `min-h-[44px]`; input di `<768px` otomatis `font-size: 16px`.

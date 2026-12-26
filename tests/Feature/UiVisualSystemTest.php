@@ -65,18 +65,83 @@ class UiVisualSystemTest extends TestCase
             'summary' => 'Belum dibalas.',
         ]);
 
-        $this->actingAs($user)
+        $response = $this->actingAs($user)
             ->get(route('dashboard'))
             ->assertOk()
             ->assertSee('surface-l3')
             ->assertSee('tabular-nums')
             ->assertSee('Rp450.000')
             ->assertSee('Sparkline area pemulihan dana 8 minggu terakhir')
+            ->assertSee('Belum ada tren pembanding')
             ->assertSee('rata-rata (')
             ->assertSee('tabindex="0"', false)
             ->assertSee('activeBar')
             ->assertSee('Jumlah laporan')
-            ->assertSee('(Sudah lewat)');
+            ->assertSee('(Sudah lewat)')
+            ->assertDontSee('h-22');
+
+        // H15.0: Pastikan >=7 rect batang grafik memiliki height > 0 dan label tiap tahap tampil
+        $html = $response->getContent();
+        preg_match_all('/<rect\s+data-chart-bar="true"[^>]*height="([0-9.]+)"[^>]*\/>/s', $html, $matches);
+        $this->assertGreaterThanOrEqual(7, count($matches[1]), 'Grafik wajib merender minimal 7 batang rect.');
+        foreach ($matches[1] as $idx => $height) {
+            $this->assertGreaterThan(0.0, (float) $height, "Batang grafik ke-{$idx} harus memiliki height > 0.");
+        }
+        foreach (['Bukti', 'Disusun', 'Setuju', 'Terkirim', 'Naik', 'Kembali', 'Tutup'] as $label) {
+            $response->assertSee($label);
+        }
+    }
+
+    public function test_dashboard_sparkline_shows_honest_empty_trend_when_no_recovered_cases(): void
+    {
+        $user = User::factory()->create();
+
+        DisputeCase::query()->create([
+            'user_id' => $user->id,
+            'case_number' => 'HK-2026-9705',
+            'title' => 'Kasus aktif tanpa won',
+            'category' => 'refund_ecommerce',
+            'rule_pack_slug' => 'refund-ecommerce',
+            'status' => 'sent',
+            'merchant_name' => 'Toko Belum Selesai (Fiktif)',
+            'claim_amount' => 300000,
+            'currency' => 'IDR',
+            'current_stage' => 'merchant',
+            'deadline_at' => now('Asia/Jakarta')->addDays(5),
+            'summary' => 'Menunggu balasan.',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Belum ada tren')
+            ->assertSee('Belum ada tren pemulihan dana pada 8 minggu terakhir.');
+    }
+
+    public function test_auth_and_landing_pages_use_h14_design_system_and_login_works(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('surface-l3')
+            ->assertSee('brass-seal')
+            ->assertSee('bg-brass2');
+
+        foreach (['/login', '/register', '/forgot-password'] as $uri) {
+            $this->get($uri)
+                ->assertOk()
+                ->assertSee('surface-l3')
+                ->assertSee('surface-l1')
+                ->assertSee('brass-seal')
+                ->assertSee('bg-brass2')
+                ->assertSee('min-h-[46px]', false);
+        }
+
+        $user = User::factory()->create(['password' => bcrypt('rahasia123')]);
+        $this->post('/login', [
+            'email' => $user->email,
+            'password' => 'rahasia123',
+        ])->assertRedirect(route('dashboard'));
+        $this->assertAuthenticatedAs($user);
     }
 
     public function test_cases_index_renders_mobile_card_layout_sticky_cta_and_tabular_nums(): void

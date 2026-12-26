@@ -4,6 +4,9 @@
     'hint' => null,
     'accent' => 'brass',
     'mono' => false,
+    'meta' => null,
+    'actionLabel' => null,
+    'actionHref' => null,
 ])
 
 @php
@@ -27,7 +30,7 @@
     $iconClass = $iconMap[$accent] ?? $iconMap['brass'];
 @endphp
 
-<div {{ $attributes->merge(['class' => 'surface-l1 border-l-[3px] '.$leftBar.' p-4 sm:p-6 flex flex-col justify-between gap-3 min-w-0 transition-transform duration-150 hover:-translate-y-0.5']) }}>
+<div {{ $attributes->merge(['class' => 'surface-l1 surface-l1-hover border-l-[3px] '.$leftBar.' p-4 sm:p-5 flex flex-col gap-2.5 min-w-0 h-auto']) }}>
     <div class="flex items-start justify-between gap-2">
         <span class="text-label uppercase text-ink3 leading-snug">{{ $label }}</span>
         @if (isset($icon))
@@ -36,10 +39,25 @@
             </span>
         @endif
     </div>
+
     <div class="{{ $mono ? 'font-mono' : 'font-display' }} text-[32px] leading-none font-semibold text-ink tracking-tight tabular-nums break-words">
         {{ $value }}
     </div>
+
     @if ($hint)
         <p class="text-xs text-ink2 leading-relaxed">{{ $hint }}</p>
+    @endif
+
+    @if ($meta || ($actionLabel && $actionHref))
+        <div class="pt-2 border-t border-hairline flex items-center justify-between gap-2 text-[11px]">
+            @if ($meta)
+                <span class="font-mono tabular-nums text-ink3 truncate">{{ $meta }}</span>
+            @endif
+            @if ($actionLabel && $actionHref)
+                <a href="{{ $actionHref }}" class="font-semibold text-brass hover:underline whitespace-nowrap shrink-0">
+                    {{ $actionLabel }} →
+                </a>
+            @endif
+        </div>
     @endif
 </div>

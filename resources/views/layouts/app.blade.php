@@ -16,7 +16,7 @@
     >
         <div class="min-h-screen flex w-full overflow-x-hidden">
             {{-- Sidebar Desktop (256px) --}}
-            <aside class="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-deep text-paper z-30 border-r border-deep3">
+            <aside class="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-gradient-to-b from-deep via-deep to-deep2 text-paper z-30 border-r border-deep3">
                 <x-sidebar />
             </aside>
 

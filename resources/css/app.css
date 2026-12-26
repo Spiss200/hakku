@@ -11,12 +11,13 @@
 
     body {
         @apply font-sans bg-paper text-ink text-body antialiased overflow-x-hidden;
-        /* L0: kertas hangat + tekstur grain sangat halus (data-URI lokal, tanpa CDN) */
+        /* L0: kertas hangat + grain serat tipis (lokal tanpa CDN, tidak berisik) */
         background-image:
-            radial-gradient(rgba(21, 40, 48, 0.028) 1px, transparent 0),
-            radial-gradient(rgba(169, 126, 34, 0.022) 1px, transparent 0);
-        background-size: 24px 24px;
-        background-position: 0 0, 12px 12px;
+            radial-gradient(rgba(21, 40, 48, 0.042) 0.9px, transparent 0.9px),
+            radial-gradient(rgba(169, 126, 34, 0.032) 0.9px, transparent 0.9px),
+            linear-gradient(180deg, rgba(255, 253, 246, 0.45) 0%, rgba(239, 231, 214, 0.25) 100%);
+        background-size: 20px 20px, 28px 28px, 100% 100%;
+        background-position: 0 0, 10px 14px, 0 0;
     }
 
     :focus-visible {
@@ -41,6 +42,13 @@
         border: 1px solid rgba(21, 40, 48, 0.08);
         border-radius: 16px;
         box-shadow: 0 2px 12px -2px rgba(12, 33, 41, 0.06), 0 1px 3px rgba(12, 33, 41, 0.04);
+        transition: box-shadow 180ms ease, transform 180ms ease, border-color 180ms ease;
+    }
+
+    .surface-l1-hover:hover {
+        border-color: rgba(169, 126, 34, 0.28);
+        box-shadow: 0 10px 26px -12px rgba(12, 33, 41, 0.14), 0 2px 6px rgba(12, 33, 41, 0.05);
+        transform: translateY(-1px);
     }
 
     .surface-l2 {
@@ -51,20 +59,20 @@
     }
 
     .surface-l3 {
-        background: linear-gradient(155deg, #0C2129 0%, #123642 68%, #0E2933 100%);
-        border: 1px solid rgba(217, 180, 91, 0.28);
+        background: linear-gradient(158deg, #0C2129 0%, #123642 62%, #0D2731 100%);
+        border: 1px solid rgba(217, 180, 91, 0.30);
         border-radius: 16px;
-        box-shadow: 0 18px 40px -16px rgba(12, 33, 41, 0.45), inset 0 1px 0 rgba(240, 212, 138, 0.18);
+        box-shadow: 0 20px 42px -18px rgba(12, 33, 41, 0.48), inset 0 1px 0 rgba(240, 212, 138, 0.20);
     }
 
     /* Tipografi tanda tangan: letterpress halus & garis kuningan hairline */
     .letterpress {
-        text-shadow: 0 1px 0 rgba(255, 253, 246, 0.85);
+        text-shadow: 0 1px 0 rgba(255, 253, 246, 0.9);
     }
 
     .brass-rule {
         height: 1px;
-        background: linear-gradient(90deg, rgba(169, 126, 34, 0.45) 0%, rgba(216, 205, 182, 0.55) 60%, rgba(216, 205, 182, 0) 100%);
+        background: linear-gradient(90deg, rgba(169, 126, 34, 0.52) 0%, rgba(216, 205, 182, 0.65) 55%, rgba(216, 205, 182, 0) 100%);
     }
 
     /* Segel kuningan bundar motif stempel dokumen */
@@ -73,22 +81,43 @@
         box-shadow: inset 0 0 0 2px rgba(42, 31, 8, 0.16), 0 4px 12px -4px rgba(169, 126, 34, 0.55);
     }
 
-    /* Reveal bertahap & animasi tumbuh bar grafik (dihormati prefers-reduced-motion) */
-    .hakku-reveal {
-        animation: hakkuFadeUp 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    /* Header seksi lengket halus */
+    .section-sticky {
+        position: sticky;
+        top: 4.25rem;
+        z-index: 10;
+        background-color: rgba(246, 241, 230, 0.92);
+        backdrop-filter: blur(4px);
     }
 
+    /* State dasar SELALU terlihat 100%; animasi hanya memperhalus bila motion diizinkan */
     .hakku-bar-grow {
-        transform-box: fill-box;
-        transform-origin: center bottom;
-        animation: hakkuBarGrow 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        opacity: 0.94;
+        transform: none;
+        transition: opacity 160ms ease, filter 160ms ease;
+    }
+
+    .hakku-bar-grow:hover {
+        opacity: 1;
+        filter: brightness(1.06);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .hakku-reveal {
+        animation: hakkuFadeUp 200ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+
+    /* Tidak pernah menurunkan scaleY ke 0 atau memakai fill-mode: both pada SVG <rect> */
+    .hakku-bar-grow {
+        animation: hakkuBarSettle 260ms ease-out none;
     }
 }
 
 @keyframes hakkuFadeUp {
     from {
-        opacity: 0;
-        transform: translateY(6px);
+        opacity: 0.01;
+        transform: translateY(5px);
     }
     to {
         opacity: 1;
@@ -96,14 +125,12 @@
     }
 }
 
-@keyframes hakkuBarGrow {
+@keyframes hakkuBarSettle {
     from {
-        transform: scaleY(0.08);
-        opacity: 0.35;
+        opacity: 0.72;
     }
     to {
-        transform: scaleY(1);
-        opacity: 1;
+        opacity: 0.94;
     }
 }
 

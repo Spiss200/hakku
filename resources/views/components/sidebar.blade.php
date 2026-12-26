@@ -32,10 +32,10 @@
         </a>
     </div>
 
-    {{-- Grouped Navigation with brass left rail --}}
-    <nav class="flex-1 px-3 py-5 space-y-6 overflow-y-auto" aria-label="Menu utama">
+    {{-- Grouped Navigation with brass left rail & subtle dividers --}}
+    <nav class="flex-1 px-3 py-5 space-y-5 overflow-y-auto" aria-label="Menu utama">
         @foreach ($navGroups as $group)
-            <div class="space-y-1.5">
+            <div class="space-y-1.5 {{ !$loop->first ? 'pt-5 border-t border-deep3/80' : '' }}">
                 <p class="px-3.5 text-label uppercase text-paper/45">
                     {{ $group['heading'] }}
                 </p>

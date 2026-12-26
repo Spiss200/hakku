@@ -1,8 +1,11 @@
 <x-guest-layout>
-    <div class="mb-5">
-        <h1 class="font-display text-xl font-semibold text-ink">Masuk</h1>
-        <p class="text-xs text-ink3 mt-1">Masuk untuk melanjutkan laporan hak konsumen kamu.</p>
+    <div class="mb-6">
+        <p class="text-label uppercase text-brass">Akses akun</p>
+        <h1 class="font-display text-h1 font-semibold text-ink letterpress mt-1">Masuk</h1>
+        <p class="text-body text-ink2 mt-1">Masuk untuk melanjutkan laporan hak konsumen kamu.</p>
     </div>
+
+    <div class="brass-rule mb-6" aria-hidden="true"></div>
 
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
@@ -10,18 +13,18 @@
         @csrf
 
         <div>
-            <x-input-label for="email" value="Email" class="text-ink2" />
-            <x-text-input id="email" class="block mt-1 w-full min-h-[44px] border-line bg-card2 text-ink focus:border-brass focus:ring-brass" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
+            <x-input-label for="email" value="Email" class="text-label uppercase text-ink2" />
+            <x-text-input id="email" class="block mt-1.5 w-full min-h-[46px] rounded-ctrl border-line bg-card2 text-base md:text-sm text-ink focus:border-brass focus:ring-brass" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>
 
         <div>
-            <x-input-label for="password" value="Kata sandi" class="text-ink2" />
-            <x-text-input id="password" class="block mt-1 w-full min-h-[44px] border-line bg-card2 text-ink focus:border-brass focus:ring-brass" type="password" name="password" required autocomplete="current-password" />
+            <x-input-label for="password" value="Kata sandi" class="text-label uppercase text-ink2" />
+            <x-text-input id="password" class="block mt-1.5 w-full min-h-[46px] rounded-ctrl border-line bg-card2 text-base md:text-sm text-ink focus:border-brass focus:ring-brass" type="password" name="password" required autocomplete="current-password" />
             <x-input-error :messages="$errors->get('password')" class="mt-2" />
         </div>
 
-        <div class="flex items-center justify-between gap-2 pt-1">
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
             <label for="remember_me" class="inline-flex items-center min-h-[44px] cursor-pointer">
                 <input id="remember_me" type="checkbox" class="w-4 h-4 rounded border-line text-deep shadow-sm focus:ring-brass" name="remember">
                 <span class="ms-2 text-sm text-ink2">Ingat saya</span>
@@ -34,12 +37,12 @@
             @endif
         </div>
 
-        <button type="submit" class="w-full min-h-[44px] px-5 py-2.5 rounded-xl bg-deep text-brass3 text-sm font-semibold hover:bg-deep2 shadow-soft transition-colors">
+        <button type="submit" class="w-full min-h-[46px] px-5 py-3 rounded-ctrl bg-brass2 text-brassInk text-sm font-semibold hover:bg-brass3 shadow-soft transition-colors duration-150">
             Masuk
         </button>
 
         @if (Route::has('register'))
-            <p class="text-center text-sm text-ink2 pt-2 border-t border-line2">
+            <p class="text-center text-sm text-ink2 pt-4 border-t border-hairline">
                 Belum punya akun?
                 <a href="{{ route('register') }}" class="font-semibold text-brass hover:underline">Daftar</a>
             </p>
