@@ -9,11 +9,11 @@ cd "$ROOT_DIR"
 
 echo "=== [HAKKU] RUN_ALL Verifikasi (fail-fast) ==="
 
-# -- HARUS: branch kerja adalah feat/core-hakku dan tag pra-hakku tersedia
+# -- HARUS: branch kerja adalah branch fitur (feat/*) dan tag pra-hakku tersedia
 BRANCH="$(git rev-parse --abbrev-ref HEAD)"
 echo "[1/4] Git branch: $BRANCH"
-if [[ "$BRANCH" != "feat/core-hakku" ]]; then
-  echo "GAGAL: branch harus feat/core-hakku (saat ini: $BRANCH)" >&2
+if [[ "$BRANCH" != feat/* ]]; then
+  echo "GAGAL: branch harus feat/* (bukan main; saat ini: $BRANCH)" >&2
   exit 1
 fi
 git rev-parse --verify --quiet "refs/tags/pra-hakku" >/dev/null || {
@@ -86,6 +86,11 @@ echo "      OK: ${RAN_COUNT} skrip Hx dijalankan"
 if [[ -f "docs/verifikasi/H12_FIX.sh" ]]; then
   echo "      -> menjalankan docs/verifikasi/H12_FIX.sh"
   bash "docs/verifikasi/H12_FIX.sh"
+fi
+
+if [[ -f "docs/verifikasi/D2.sh" ]]; then
+  echo "      -> menjalankan docs/verifikasi/D2.sh"
+  bash "docs/verifikasi/D2.sh"
 fi
 
 echo "=== [HAKKU] RUN_ALL SELESAI (EXIT 0) ==="

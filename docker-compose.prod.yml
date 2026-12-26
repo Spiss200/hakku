@@ -1,5 +1,7 @@
-# Docker Compose Produksi — HAKKU (tanpa Ollama; default LLM_PROVIDER=fallback)
-# Jalankan: docker compose -f docker-compose.prod.yml up -d --build
+# Docker Compose Produksi — HAKKU (berbasis image GHCR, tanpa build di server & tanpa Ollama)
+# Jalankan:
+#   docker compose -f docker-compose.prod.yml pull
+#   docker compose -f docker-compose.prod.yml up -d
 # Wajib sediakan .env produksi (APP_KEY, APP_URL, DB_PASSWORD, dll.) — jangan commit rahasia!
 
 services:
@@ -19,9 +21,7 @@ services:
       retries: 10
 
   app:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    image: ghcr.io/spiss200/hakku:latest
     restart: unless-stopped
     depends_on:
       postgres:
@@ -47,9 +47,7 @@ services:
       retries: 5
 
   queue:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    image: ghcr.io/spiss200/hakku:latest
     restart: unless-stopped
     depends_on:
       postgres:
@@ -70,9 +68,7 @@ services:
     command: ["php", "artisan", "queue:work", "--sleep=3", "--tries=3", "--max-time=3600"]
 
   scheduler:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    image: ghcr.io/spiss200/hakku:latest
     restart: unless-stopped
     depends_on:
       postgres:
