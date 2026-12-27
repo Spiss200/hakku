@@ -33,7 +33,7 @@
     </header>
 
     {{-- Isi Surat (escaped penuh, chip kutipan [R..] & [B..] tanpa HTML injection) --}}
-    <div class="px-5 py-5 text-sm leading-relaxed text-ink space-y-3 font-sans">
+    <div class="px-5 py-5 text-sm leading-relaxed text-ink space-y-3 font-mono tabular-nums" data-letter-body="true">
         @foreach ($lines as $line)
             @if (trim($line) === '')
                 <div class="h-1"></div>

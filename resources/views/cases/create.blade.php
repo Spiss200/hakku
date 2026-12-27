@@ -4,7 +4,7 @@
     <x-slot name="pageSubtitle">Ceritakan masalahnya dengan data contoh (dummy) saja, tanpa data pribadi asli.</x-slot>
 
     <div class="max-w-3xl">
-        <form method="POST" action="{{ route('cases.store') }}" enctype="multipart/form-data" class="bg-card border border-line rounded-hakku p-5 sm:p-7 shadow-soft space-y-6">
+        <form method="POST" action="{{ route('cases.store') }}" enctype="multipart/form-data" class="surface-l1 p-5 sm:p-7 space-y-6">
             @csrf
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">

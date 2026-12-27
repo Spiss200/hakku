@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="HAKKU">
+  <rect x="2" y="2" width="60" height="60" rx="12" fill="#0C2129" stroke="#D9B45B" stroke-width="2" />
+  <rect x="7" y="7" width="50" height="50" rx="8" fill="none" stroke="#D9B45B" stroke-opacity="0.35" stroke-width="1.2" stroke-dasharray="3 2.5" />
+  <path d="M21 16h7.2v12.8h7.6V16H43v32h-7.2V34.6h-7.6V48H21V16z" fill="#F0D48A" />
+  <rect x="21" y="16" width="22" height="32" fill="none" stroke="#2A1F08" stroke-opacity="0.18" stroke-width="0.6" />
+</svg>

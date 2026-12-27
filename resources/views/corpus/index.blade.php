@@ -10,8 +10,8 @@
 
     <div class="space-y-6">
         @foreach ($rulePacks as $pack)
-            <section class="bg-card border border-line rounded-hakku shadow-soft overflow-hidden">
-                <header class="px-5 py-4 bg-card2 border-b border-line flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <section class="surface-l1 overflow-hidden">
+                <header class="px-5 py-4 bg-card2 border-b border-hairline flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
                         <div class="flex flex-wrap items-center gap-2">
                             <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-amber/15 text-amber border border-amber/30">
@@ -55,7 +55,7 @@
                                 @foreach ($pack['escalation_ladder'] ?? [] as $idx => $step)
                                     <li class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-paper2/60 border border-line2 text-xs">
                                         <span class="font-semibold text-ink">{{ \App\Services\CaseStateMachine::stageHeading($step['channel'], $idx + 1) }}</span>
-                                        <span class="font-mono text-ink2 shrink-0">{{ $step['sla_days'] }} hari</span>
+                                        <span class="font-mono tabular-nums text-ink2 shrink-0">{{ $step['sla_days'] }} hari</span>
                                     </li>
                                 @endforeach
                             </ol>

@@ -4,30 +4,34 @@
     <x-slot name="pageSubtitle">Pantau uang yang kembali, batas waktu balasan, dan surat yang siap kamu kirim.</x-slot>
 
     @if ($cases->isEmpty())
-        {{-- Empty state ramah untuk akun baru (H12.4) --}}
-        <section class="bg-card border border-line rounded-hakku p-8 sm:p-10 shadow-soft text-center max-w-2xl mx-auto my-6">
-            <div class="w-14 h-14 rounded-2xl bg-brass3/40 border border-brass/30 text-brassInk mx-auto flex items-center justify-center mb-4">
-                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                </svg>
-            </div>
-            <h2 class="font-display text-2xl font-semibold text-ink">Belum ada masalah yang dilaporkan</h2>
-            <p class="text-sm text-ink2 mt-2 max-w-md mx-auto leading-relaxed">
+        {{-- Empty state ramah dengan ilustrasi berkas SVG untuk akun baru (H12.4 + H14.5) --}}
+        <section class="surface-l1 p-8 sm:p-12 text-center max-w-2xl mx-auto my-6 hakku-reveal">
+            <svg class="w-28 h-auto mx-auto mb-5" viewBox="0 0 120 92" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="20" y="10" width="76" height="62" rx="8" fill="#FBF7EC" stroke="#D8CDB6" />
+                <path d="M12 28a6 6 0 016-6h26l8 9h50a6 6 0 016 6v39a6 6 0 01-6 6H18a6 6 0 01-6-6V28z" fill="#FFFDF6" stroke="#152830" />
+                <line x1="28" y1="48" x2="66" y2="48" stroke="#152830" opacity="0.32" />
+                <line x1="28" y1="58" x2="58" y2="58" stroke="#152830" opacity="0.22" />
+                <circle cx="84" cy="60" r="11" fill="#F0D48A" stroke="#A97E22" />
+                <path d="M79.5 60l3 3 6-6" stroke="#2A1F08" />
+            </svg>
+            <p class="text-label uppercase text-brass">Berkas masih kosong</p>
+            <h2 class="font-display text-2xl sm:text-h1 font-semibold text-ink letterpress mt-1.5">Belum ada masalah yang dilaporkan</h2>
+            <p class="text-body text-ink2 mt-2.5 max-w-md mx-auto leading-relaxed">
                 Mulai laporkan masalah belanja, bank, atau garansi kamu — atau coba dulu dengan 3 contoh fiktif supaya langsung melihat cara kerjanya.
             </p>
-            <div class="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <div class="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3">
                 <form method="POST" action="{{ route('cases.samples') }}" class="w-full sm:w-auto">
                     @csrf
                     <button
                         type="submit"
-                        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[44px] rounded-xl bg-deep text-brass3 text-sm font-semibold hover:bg-deep2 shadow-soft transition-colors"
+                        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 min-h-[44px] rounded-ctrl bg-brass2 text-brassInk text-sm font-semibold hover:bg-brass3 shadow-soft transition-colors duration-150"
                     >
                         Salin 3 kasus contoh
                     </button>
                 </form>
                 <a
                     href="{{ route('cases.create') }}"
-                    class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[44px] rounded-xl border border-line bg-card2 text-ink text-sm font-semibold hover:bg-paper2 transition-colors"
+                    class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 min-h-[44px] rounded-ctrl border border-line bg-card2 text-ink text-sm font-semibold hover:bg-paper2 transition-colors duration-150"
                 >
                     Lapor masalah
                 </a>
@@ -37,232 +41,565 @@
             </p>
         </section>
     @else
-        {{-- 4 Stat Cards --}}
-        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6" aria-label="Statistik utama">
-            <x-stat-card
-                label="Uang kembali"
-                :value="'Rp'.number_format((int) $stats['recovered_amount'], 0, ',', '.')"
-                :hint="($stats['sample_recovered_amount'] ?? 0) > 0 ? 'Tidak termasuk Rp'.number_format((int) $stats['sample_recovered_amount'], 0, ',', '.').' (contoh)' : 'Total dari masalah asli yang sudah selesai'"
-                accent="emerald"
-                :mono="true"
-            >
-                <x-slot name="icon">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8V6m0 12v-2m9-4a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                </x-slot>
-            </x-stat-card>
+        @php
+            $tz = (string) config('app.timezone', 'Asia/Jakarta');
 
-            <x-stat-card
-                label="Sedang berjalan"
-                :value="$stats['active_count']"
-                :hint="'Dari '.$stats['total_count'].' total masalah kamu'"
-                accent="indigo"
-            >
-                <x-slot name="icon">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg>
-                </x-slot>
-            </x-stat-card>
+            // Hitung sparkline pemulihan 8 minggu terakhir (non-contoh saja)
+            $realWonCases = $cases
+                ->where('status', 'won')
+                ->reject(fn ($c): bool => (bool) data_get($c->facts, 'is_sample', false));
 
-            <x-stat-card
-                label="Batas ≤ 3 hari"
-                :value="$stats['urgent_count']"
-                hint="Segera cek atau teruskan ke pihak lebih tinggi"
-                :accent="$stats['urgent_count'] > 0 ? 'red' : 'brass'"
-            >
-                <x-slot name="icon">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                </x-slot>
-            </x-stat-card>
+            $nowWeekStart = now($tz)->startOfWeek();
+            $weekBuckets = [];
+            for ($w = 7; $w >= 0; $w--) {
+                $wStart = $nowWeekStart->copy()->subWeeks($w);
+                $wEnd = $wStart->copy()->endOfWeek();
+                $sum = (int) $realWonCases
+                    ->filter(function ($c) use ($tz, $wStart, $wEnd): bool {
+                        $dt = ($c->resolved_at ?? $c->updated_at)?->copy()->setTimezone($tz);
+                        return $dt !== null && $dt->between($wStart, $wEnd);
+                    })
+                    ->sum('claim_amount');
+                $weekBuckets[] = [
+                    'label' => $wStart->translatedFormat('d M'),
+                    'amount' => $sum,
+                ];
+            }
 
-            <x-stat-card
-                label="Surat siap kirim"
-                :value="$stats['verified_percent'].'%'"
-                hint="Persentase surat yang sudah dicek dan aman"
-                accent="brass"
-                :mono="true"
-            >
-                <x-slot name="icon">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                </x-slot>
-            </x-stat-card>
-        </section>
+            $activeWeeks = collect($weekBuckets)->filter(fn (array $b): bool => $b['amount'] > 0)->count();
+            $sparkMin = (int) collect($weekBuckets)->min('amount');
+            $sparkMaxRaw = (int) collect($weekBuckets)->max('amount');
+            $sparkMax = max(1, $sparkMaxRaw);
+            $sparkW = 240;
+            $sparkH = 48;
+            $sparkPadX = 6;
+            $sparkPadY = 6;
+            $sparkCount = count($weekBuckets);
+            $sparkPoints = [];
+            foreach ($weekBuckets as $idx => $b) {
+                $px = $sparkPadX + ($idx / max(1, $sparkCount - 1)) * ($sparkW - $sparkPadX * 2);
+                $py = $sparkPadY + ($sparkH - $sparkPadY * 2) * (1 - ($b['amount'] / $sparkMax));
+                $sparkPoints[] = round($px, 1).','.round($py, 1);
+            }
+            $sparkPolyline = implode(' ', $sparkPoints);
+            $sparkArea = "{$sparkPadX},".($sparkH - $sparkPadY).' '.$sparkPolyline.' '.($sparkW - $sparkPadX).','.($sparkH - $sparkPadY);
 
-        {{-- Chart SVG Buatan Sendiri + Batas Waktu Terdekat --}}
-        <section class="grid grid-cols-1 lg:grid-cols-5 gap-6 mb-6">
-            <div class="lg:col-span-3 bg-card border border-line rounded-hakku p-5 shadow-soft min-w-0">
-                <div class="flex items-center justify-between gap-2 mb-4">
-                    <div>
-                        <h2 class="font-display text-lg font-semibold text-ink">Posisi semua masalah</h2>
-                        <p class="text-xs text-ink3">Jumlah laporan di setiap tahap saat ini</p>
+            $prevFourSum = (int) collect(array_slice($weekBuckets, 0, 4))->sum('amount');
+            $lastFourSum = (int) collect(array_slice($weekBuckets, 4, 4))->sum('amount');
+            if ($activeWeeks < 2) {
+                $trendDirection = 'insufficient';
+                $trendText = $activeWeeks === 0 ? 'Belum ada tren' : 'Baru 1 minggu';
+            } elseif ($prevFourSum > 0) {
+                $trendPct = (int) round((($lastFourSum - $prevFourSum) / $prevFourSum) * 100);
+                $trendDirection = $trendPct > 0 ? 'up' : ($trendPct < 0 ? 'down' : 'flat');
+                $trendText = match ($trendDirection) {
+                    'up' => "Naik {$trendPct}%",
+                    'down' => 'Turun '.abs($trendPct).'%',
+                    default => 'Stabil 0%',
+                };
+            } else {
+                $trendDirection = 'up';
+                $trendText = 'Mulai naik';
+            }
+
+            // Data grafik batang jumlah & nominal per status
+            $chartMeta = [
+                'need_evidence' => ['label' => 'Bukti', 'full' => 'Bukti belum lengkap', 'color' => '#B26A05'],
+                'drafting' => ['label' => 'Disusun', 'full' => 'Sedang menyusun surat', 'color' => '#2F54C9'],
+                'approval' => ['label' => 'Setuju', 'full' => 'Perlu persetujuanmu', 'color' => '#A97E22'],
+                'sent' => ['label' => 'Terkirim', 'full' => 'Terkirim', 'color' => '#123642'],
+                'escalate_ready' => ['label' => 'Naik', 'full' => 'Siap naik tingkat', 'color' => '#8E4585'],
+                'won' => ['label' => 'Kembali', 'full' => 'Selesai — dana kembali', 'color' => '#177E5B'],
+                'lost' => ['label' => 'Tutup', 'full' => 'Ditutup — tidak berhasil', 'color' => '#C0392B'],
+            ];
+            $chartCounts = [];
+            $chartAmounts = [];
+            foreach (array_keys($chartMeta) as $sk) {
+                $chartCounts[$sk] = (int) ($statusCounts[$sk] ?? 0);
+                $chartAmounts[$sk] = (int) $cases->where('status', $sk)->sum('claim_amount');
+            }
+            $rawMax = max(1, (int) max($chartCounts));
+            $axisMax = max(3, (int) ceil($rawMax / 3) * 3);
+            $avgCount = count($chartCounts) > 0 ? array_sum($chartCounts) / count($chartCounts) : 0;
+            $avgFmt = number_format($avgCount, 1, ',', '.');
+            $allLatestDraftCount = $cases->filter(fn ($c): bool => $c->complaints->isNotEmpty())->count();
+            $verifiedDraftCount = $cases->filter(fn ($c): bool => (bool) ($c->complaints->first()?->is_verified))->count();
+
+            // H17.4 — Perhitungan delta & periode pembanding jujur untuk KPI triad
+            $nowRef = now($tz);
+            $last7Start = $nowRef->copy()->subDays(7);
+            $prev7Start = $nowRef->copy()->subDays(14);
+            $activeLast7 = $cases->whereNotIn('status', ['won', 'lost'])
+                ->filter(fn ($c): bool => $c->created_at !== null && $c->created_at->copy()->setTimezone($tz)->gte($last7Start))
+                ->count();
+            $activePrev7 = $cases->whereNotIn('status', ['won', 'lost'])
+                ->filter(fn ($c): bool => $c->created_at !== null && $c->created_at->copy()->setTimezone($tz)->between($prev7Start, $last7Start))
+                ->count();
+            $activeDelta = $activePrev7 > 0 ? (($activeLast7 - $activePrev7) >= 0 ? '+'.($activeLast7 - $activePrev7) : (string) ($activeLast7 - $activePrev7)).' kasus' : null;
+            $activePeriod = $activePrev7 > 0 ? 'vs 7 hari sebelumnya' : 'belum ada pembanding';
+            $activeDeltaTone = $activePrev7 > 0 ? ($activeLast7 > $activePrev7 ? 'warn' : 'up') : 'neutral';
+
+            $overdueCount = $urgentCases->filter(fn ($c): bool => $c->deadline_at !== null && $c->deadline_at->copy()->setTimezone($tz)->isPast())->count();
+            $urgentDelta = $overdueCount > 0 ? "{$overdueCount} lewat" : ($stats['urgent_count'] > 0 ? '0 lewat' : null);
+            $urgentPeriod = $stats['urgent_count'] > 0 ? 'jendela 3 hari ke depan' : 'belum ada pembanding';
+            $urgentDeltaTone = $overdueCount > 0 ? 'down' : 'neutral';
+
+            $verifiedDelta = $allLatestDraftCount > 0 ? "{$verifiedDraftCount}/{$allLatestDraftCount} lolos" : null;
+            $verifiedPeriod = $allLatestDraftCount > 0 ? 'dari surat versi terbaru' : 'belum ada pembanding';
+            $verifiedDeltaTone = $allLatestDraftCount > 0 && $verifiedDraftCount === $allLatestDraftCount ? 'up' : 'neutral';
+        @endphp
+
+        <div class="space-y-section">
+            {{-- BENTO ASIMETRIS (items-start, tinggi kartu mengikuti isi, tanpa void besar) --}}
+            <section class="grid grid-cols-1 lg:grid-cols-12 gap-bento items-start" aria-label="Ringkasan berkas utama">
+                {{-- KOLOM KIRI (5 col): Hero ink gelap + Batas waktu terdekat --}}
+                <div class="lg:col-span-5 space-y-bento min-w-0">
+                    {{-- L3 HERO: satu kartu ink gelap sebagai fokus layar dengan overlap halus --}}
+                    <div class="surface-l3 lg:-mt-2 p-6 sm:p-7 text-paper flex flex-col gap-5 min-w-0 hakku-reveal" style="animation-delay: 0ms;">
+                        <div class="space-y-2.5">
+                            <div class="flex items-start justify-between gap-3">
+                                <div>
+                                    <p class="text-label uppercase text-brass3/85">Uang kembali</p>
+                                    <p class="text-xs text-paper/70 mt-1">
+                                        @if (($stats['sample_recovered_amount'] ?? 0) > 0)
+                                            Tidak termasuk Rp{{ number_format((int) $stats['sample_recovered_amount'], 0, ',', '.') }} (contoh)
+                                        @else
+                                            Total dari masalah asli yang sudah selesai
+                                        @endif
+                                    </p>
+                                </div>
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-pill text-[11px] font-semibold font-mono tabular-nums whitespace-nowrap shrink-0 {{ $trendDirection === 'up' ? 'bg-emerald/30 text-paper border border-emerald/60' : ($trendDirection === 'down' ? 'bg-red/30 text-paper border border-red/60' : 'bg-deep3 text-brass3 border border-brass2/30') }}">
+                                    @if ($trendDirection === 'up')
+                                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+                                    @elseif ($trendDirection === 'down')
+                                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l10 10M17 9v8H9"/></svg>
+                                    @else
+                                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg>
+                                    @endif
+                                    {{ $trendText }}
+                                </span>
+                            </div>
+
+                            <div class="font-display text-display-sm sm:text-display font-semibold text-brass3 tracking-tight tabular-nums leading-none pt-1 break-words">
+                                Rp{{ number_format((int) $stats['recovered_amount'], 0, ',', '.') }}
+                            </div>
+                        </div>
+
+                        {{-- Sparkline pemulihan 8 minggu (jujur saat datar/satu titik) --}}
+                        <div class="pt-3.5 border-t border-brass2/25 space-y-2">
+                            <div class="flex items-center justify-between text-[11px] text-paper/70">
+                                <span>Pemulihan 8 minggu terakhir</span>
+                                <span class="font-mono tabular-nums text-brass3/90">{{ $weekBuckets[0]['label'] }} – {{ $weekBuckets[7]['label'] }}</span>
+                            </div>
+
+                            @if ($activeWeeks === 0)
+                                <div class="rounded-ctrl border border-dashed border-brass2/30 bg-deep/40 px-3 py-3 text-center">
+                                    <svg viewBox="0 0 {{ $sparkW }} 24" class="w-full h-6" role="img" aria-label="Sparkline area pemulihan dana 8 minggu terakhir — belum ada tren">
+                                        <line x1="{{ $sparkPadX }}" y1="12" x2="{{ $sparkW - $sparkPadX }}" y2="12" stroke="rgba(240,212,138,0.35)" stroke-width="1.5" stroke-dasharray="4 4" />
+                                    </svg>
+                                    <p class="text-[11px] text-paper/70 mt-1">Belum ada tren pemulihan dana pada 8 minggu terakhir.</p>
+                                </div>
+                            @elseif ($activeWeeks === 1)
+                                @php
+                                    $singleIdx = collect($weekBuckets)->search(fn (array $b): bool => $b['amount'] > 0);
+                                    $singleBucket = $weekBuckets[$singleIdx];
+                                    [$sx, $sy] = explode(',', $sparkPoints[$singleIdx]);
+                                @endphp
+                                <div class="space-y-1.5">
+                                    <svg viewBox="0 0 {{ $sparkW }} {{ $sparkH }}" class="w-full h-12 overflow-visible" role="img" aria-label="Sparkline area pemulihan dana 8 minggu terakhir — data 1 minggu">
+                                        <line x1="{{ $sparkPadX }}" y1="{{ $sparkH - $sparkPadY }}" x2="{{ $sparkW - $sparkPadX }}" y2="{{ $sparkH - $sparkPadY }}" stroke="rgba(240,212,138,0.28)" stroke-width="1" stroke-dasharray="3 3" />
+                                        <circle cx="{{ $sx }}" cy="{{ $sy }}" r="4.5" fill="#F0D48A" stroke="#0C2129" stroke-width="1.6" />
+                                    </svg>
+                                    <div class="flex items-center justify-between gap-2 text-[10.5px] font-mono tabular-nums text-paper/70">
+                                        <span>Belum ada tren pembanding (baru 1 minggu: {{ $singleBucket['label'] }})</span>
+                                        <span class="text-brass3 shrink-0">maks Rp{{ number_format($sparkMaxRaw, 0, ',', '.') }}</span>
+                                    </div>
+                                </div>
+                            @else
+                                <svg viewBox="0 0 {{ $sparkW }} {{ $sparkH }}" class="w-full h-12 overflow-visible" role="img" aria-label="Sparkline area pemulihan dana 8 minggu terakhir">
+                                    <defs>
+                                        <linearGradient id="hakkuSparkFill" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stop-color="#D9B45B" stop-opacity="0.38" />
+                                            <stop offset="100%" stop-color="#D9B45B" stop-opacity="0.02" />
+                                        </linearGradient>
+                                    </defs>
+                                    <line x1="{{ $sparkPadX }}" y1="{{ $sparkH - $sparkPadY }}" x2="{{ $sparkW - $sparkPadX }}" y2="{{ $sparkH - $sparkPadY }}" stroke="rgba(240,212,138,0.28)" stroke-width="1" />
+                                    <polygon points="{{ $sparkArea }}" fill="url(#hakkuSparkFill)" />
+                                    <polyline points="{{ $sparkPolyline }}" fill="none" stroke="#F0D48A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                                    @foreach ($sparkPoints as $ptIdx => $pt)
+                                        @php [$cx, $cy] = explode(',', $pt); @endphp
+                                        @if ($weekBuckets[$ptIdx]['amount'] > 0 || $ptIdx === 7)
+                                            <circle cx="{{ $cx }}" cy="{{ $cy }}" r="{{ $ptIdx === 7 ? '3.8' : '2.2' }}" fill="#F0D48A" stroke="#0C2129" stroke-width="1.3" />
+                                        @endif
+                                    @endforeach
+                                </svg>
+                                <div class="flex items-center justify-between text-[10.5px] font-mono tabular-nums text-paper/65">
+                                    <span>min Rp{{ number_format($sparkMin, 0, ',', '.') }}</span>
+                                    <span class="text-brass3">maks Rp{{ number_format($sparkMaxRaw, 0, ',', '.') }}</span>
+                                </div>
+                            @endif
+                        </div>
                     </div>
-                    <a href="{{ route('cases.index') }}" class="text-xs font-semibold text-brass hover:underline whitespace-nowrap min-h-[44px] inline-flex items-center px-2">
-                        Lihat semua →
-                    </a>
+
+                    {{-- Batas waktu terdekat (tinggi mengikuti isi) --}}
+                    <div class="surface-l1 surface-l1-hover p-4 sm:p-6 min-w-0 hakku-reveal" style="animation-delay: 140ms;">
+                        <div class="flex items-start justify-between gap-2 mb-4">
+                            <div>
+                                <p class="text-label uppercase text-ink3">Perlu perhatian</p>
+                                <h2 class="font-display text-h2 font-semibold text-ink letterpress mt-1">Batas waktu terdekat</h2>
+                                <p class="text-xs text-ink2 mt-0.5">Jatuh tempo 3 hari lagi atau sudah lewat</p>
+                            </div>
+                            <span class="font-mono tabular-nums text-xs font-semibold px-2.5 py-1 rounded-pill bg-red/10 text-red border border-red/25 shrink-0">
+                                {{ $urgentCases->count() }}
+                            </span>
+                        </div>
+
+                        @if ($urgentCases->isEmpty())
+                            <x-empty-state
+                                title="Tidak ada tenggat mendesak"
+                                message="Semua laporan yang berjalan masih punya waktu tunggu yang aman."
+                            />
+                        @else
+                            {{-- Mobile (<768px): Kartu ala ResourceList --}}
+                            <div class="md:hidden space-y-sp3">
+                                @foreach ($urgentCases as $uc)
+                                    <x-case-mobile-card :case="$uc" />
+                                @endforeach
+                            </div>
+
+                            {{-- Desktop (>=768px): Daftar tenggat ringkas --}}
+                            <ul class="hidden md:block space-y-2.5">
+                                @foreach ($urgentCases as $uc)
+                                    @php
+                                        $dl = $uc->deadline_at?->copy()->setTimezone($tz);
+                                        $isOverdue = $dl && $dl->isPast();
+                                    @endphp
+                                    <li>
+                                        <a
+                                            href="{{ route('cases.show', $uc->case_number) }}"
+                                            class="block p-3.5 min-h-[44px] surface-l2 border-l-[3px] {{ $isOverdue ? 'border-l-danger-fg' : 'border-l-warning-fg' }} hover:border-brass/60 hover:bg-paper2/70 transition-colors duration-150"
+                                        >
+                                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                                <span class="font-mono text-xs font-semibold text-fg-default tabular-nums">{{ $uc->case_number }}</span>
+                                                <span class="font-mono tabular-nums text-[11px] font-semibold {{ $isOverdue ? 'text-danger-fg' : 'text-warning-fg' }}">
+                                                    @if ($dl)
+                                                        Balasan ditunggu sampai {{ $dl->translatedFormat('d M Y') }}{{ $isOverdue ? ' (Sudah lewat)' : '' }}
+                                                    @else
+                                                        -
+                                                    @endif
+                                                </span>
+                                            </div>
+                                            <p class="text-sm font-medium text-fg-default mt-1 truncate">{{ $uc->title }}</p>
+                                            <div class="mt-2.5 flex items-center justify-between gap-2">
+                                                <x-badge-status :status="$uc->status" />
+                                                <span class="font-mono text-xs font-semibold text-fg-muted tabular-nums">Rp{{ number_format((int) $uc->claim_amount, 0, ',', '.') }}</span>
+                                            </div>
+                                        </a>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @endif
+                    </div>
                 </div>
 
-                @php
-                    $chartMeta = [
-                        'need_evidence' => ['label' => 'Bukti', 'color' => '#B26A05'],
-                        'drafting' => ['label' => 'Disusun', 'color' => '#2F54C9'],
-                        'approval' => ['label' => 'Setuju', 'color' => '#A97E22'],
-                        'sent' => ['label' => 'Terkirim', 'color' => '#123642'],
-                        'escalate_ready' => ['label' => 'Naik', 'color' => '#8E4585'],
-                        'won' => ['label' => 'Kembali', 'color' => '#177E5B'],
-                        'lost' => ['label' => 'Tutup', 'color' => '#C0392B'],
-                    ];
-                    $maxCount = max(1, (int) collect($statusCounts)->max());
-                    $barWidth = 44;
-                    $gap = 28;
-                    $chartHeight = 140;
-                    $svgWidth = count($chartMeta) * ($barWidth + $gap) + 24;
-                @endphp
+                {{-- KOLOM KANAN (7 col): 3 tile ringkas + panel grafik proporsional --}}
+                <div class="lg:col-span-7 space-y-bento min-w-0">
+                    {{-- 3 tile kecil, masing-masing 1 baris mengikuti isi (KPI triad) --}}
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-bento items-start">
+                        <x-stat-card
+                            label="Sedang berjalan"
+                            :value="$stats['active_count']"
+                            :delta="$activeDelta"
+                            :deltaTone="$activeDeltaTone"
+                            :period="$activePeriod"
+                            :hint="'Dari '.$stats['total_count'].' total masalah kamu'"
+                            :meta="($statusCounts['approval'] ?? 0).' perlu setuju'"
+                            actionLabel="Lihat"
+                            :actionHref="route('cases.index')"
+                            accent="indigo"
+                            class="hakku-reveal"
+                            style="animation-delay: 40ms;"
+                        >
+                            <x-slot name="icon">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg>
+                            </x-slot>
+                        </x-stat-card>
 
-                <div class="overflow-x-auto">
-                    <svg
-                        viewBox="0 0 {{ $svgWidth }} 190"
-                        class="w-full h-48 min-w-[340px]"
-                        role="img"
-                        aria-label="Grafik batang jumlah masalah berdasarkan status"
+                        <x-stat-card
+                            label="Batas ≤ 3 hari"
+                            :value="$stats['urgent_count']"
+                            :delta="$urgentDelta"
+                            :deltaTone="$urgentDeltaTone"
+                            :period="$urgentPeriod"
+                            hint="Segera cek atau teruskan ke pihak lebih tinggi"
+                            :meta="($statusCounts['escalate_ready'] ?? 0).' siap naik'"
+                            actionLabel="Cek"
+                            :actionHref="route('cases.index', ['sort' => 'deadline'])"
+                            :accent="$stats['urgent_count'] > 0 ? 'red' : 'amber'"
+                            class="hakku-reveal"
+                            style="animation-delay: 80ms;"
+                        >
+                            <x-slot name="icon">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                            </x-slot>
+                        </x-stat-card>
+
+                        <x-stat-card
+                            label="Surat siap kirim"
+                            :value="$stats['verified_percent'].'%'"
+                            :delta="$verifiedDelta"
+                            :deltaTone="$verifiedDeltaTone"
+                            :period="$verifiedPeriod"
+                            hint="Persentase surat yang sudah dicek dan aman"
+                            :meta="$verifiedDraftCount.'/'.$allLatestDraftCount.' surat lolos'"
+                            actionLabel="Inbox"
+                            :actionHref="route('inbox.index')"
+                            accent="emerald"
+                            :mono="true"
+                            class="hakku-reveal"
+                            style="animation-delay: 120ms;"
+                        >
+                            <x-slot name="icon">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                            </x-slot>
+                        </x-stat-card>
+                    </div>
+
+                    {{-- Panel Grafik SVG proporsional (tinggi mengikuti isi, bebas void) --}}
+                    <div
+                        class="surface-l1 surface-l1-hover p-4 sm:p-6 min-w-0 hakku-reveal"
+                        style="animation-delay: 120ms;"
+                        x-data="{ activeBar: null }"
                     >
-                        @for ($g = 0; $g <= 3; $g++)
-                            @php $yGrid = 16 + ($chartHeight / 3) * $g; @endphp
-                            <line x1="8" y1="{{ $yGrid }}" x2="{{ $svgWidth - 8 }}" y2="{{ $yGrid }}" stroke="#E7DECB" stroke-dasharray="3 3" />
-                        @endfor
+                        <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
+                            <div>
+                                <p class="text-label uppercase text-ink3">Sebaran berkas</p>
+                                <h2 class="font-display text-h2 font-semibold text-ink letterpress mt-1">Posisi semua masalah</h2>
+                                <p class="text-xs text-ink2 mt-0.5">Arahkan atau tekan Tab pada batang untuk melihat total rupiah.</p>
+                            </div>
+                            <a href="{{ route('cases.index') }}" class="text-xs font-semibold text-brass hover:underline whitespace-nowrap min-h-[44px] inline-flex items-center px-2">
+                                Lihat semua →
+                            </a>
+                        </div>
 
-                        @php $i = 0; @endphp
-                        @foreach ($chartMeta as $statusKey => $meta)
-                            @php
-                                $val = (int) ($statusCounts[$statusKey] ?? 0);
-                                $h = $val > 0 ? max(8, ($val / $maxCount) * $chartHeight) : 3;
-                                $x = 20 + $i * ($barWidth + $gap);
-                                $y = 16 + $chartHeight - $h;
-                                $i++;
-                            @endphp
-                            <g>
-                                <rect
-                                    x="{{ $x }}"
-                                    y="{{ $y }}"
-                                    width="{{ $barWidth }}"
-                                    height="{{ $h }}"
-                                    rx="8"
-                                    fill="{{ $meta['color'] }}"
-                                    opacity="{{ $val > 0 ? '0.92' : '0.2' }}"
+                        @php
+                            $svgW = 620;
+                            $svgH = 212;
+                            $padL = 52;
+                            $padR = 18;
+                            $padT = 24;
+                            $padB = 42;
+                            $plotW = $svgW - $padL - $padR;
+                            $plotH = $svgH - $padT - $padB;
+                            $slotW = $plotW / max(1, count($chartMeta));
+                            $barW = 46;
+                            $avgY = $padT + $plotH * (1 - ($avgCount / $axisMax));
+                        @endphp
+
+                        {{-- Tooltip keyboard & hover --}}
+                        <div class="min-h-[34px] mb-2.5 flex items-center justify-between gap-2 px-3 py-1.5 rounded-ctrl surface-l2 text-xs">
+                            <template x-if="activeBar === null">
+                                <span class="text-ink3">Rata-rata <strong class="font-mono tabular-nums text-ink">{{ $avgFmt }}</strong> laporan per tahap · Total <strong class="font-mono tabular-nums text-ink">{{ $cases->count() }}</strong> berkas.</span>
+                            </template>
+                            <template x-if="activeBar !== null">
+                                <span class="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-ink">
+                                    <strong x-text="activeBar.full"></strong>
+                                    <span class="font-mono tabular-nums text-ink2"><span x-text="activeBar.count"></span> berkas</span>
+                                    <span class="font-mono tabular-nums font-semibold text-deep2" x-text="activeBar.amountFmt"></span>
+                                </span>
+                            </template>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <svg
+                                viewBox="0 0 {{ $svgW }} {{ $svgH }}"
+                                class="w-full h-52 min-w-[360px] block"
+                                role="img"
+                                aria-label="Grafik batang jumlah masalah per status dengan garis rata-rata dan tooltip nilai rupiah"
+                            >
+                                {{-- Judul sumbu Y --}}
+                                <text
+                                    x="14"
+                                    y="{{ $padT + ($plotH / 2) }}"
+                                    transform="rotate(-90 14 {{ $padT + ($plotH / 2) }})"
+                                    text-anchor="middle"
+                                    font-size="10.5"
+                                    font-family="Public Sans, IBM Plex Sans, system-ui, sans-serif"
+                                    font-weight="700"
+                                    fill="#6B7F88"
+                                >Jumlah laporan</text>
+
+                                {{-- 3 gridline halus berlabel nilai + baseline tegas --}}
+                                @for ($g = 0; $g <= 3; $g++)
+                                    @php
+                                        $tickVal = (int) round(($axisMax / 3) * (3 - $g));
+                                        $yGrid = $padT + ($plotH / 3) * $g;
+                                        $isBaseline = $g === 3;
+                                    @endphp
+                                    <line
+                                        x1="{{ $padL }}"
+                                        y1="{{ $yGrid }}"
+                                        x2="{{ $svgW - $padR }}"
+                                        y2="{{ $yGrid }}"
+                                        stroke="{{ $isBaseline ? '#152830' : '#D8CDB6' }}"
+                                        stroke-width="{{ $isBaseline ? '1.5' : '1' }}"
+                                        stroke-dasharray="{{ $isBaseline ? 'none' : '3 3' }}"
+                                    />
+                                    <text
+                                        x="{{ $padL - 8 }}"
+                                        y="{{ $yGrid + 4 }}"
+                                        text-anchor="end"
+                                        font-size="11"
+                                        font-family="Courier Prime, IBM Plex Mono, Courier New, monospace"
+                                        fill="#6B7F88"
+                                        class="tabular-nums"
+                                    >{{ $tickVal }}</text>
+                                @endfor
+
+                                {{-- Garis referensi rata-rata putus-putus --}}
+                                <line
+                                    x1="{{ $padL }}"
+                                    y1="{{ round($avgY, 1) }}"
+                                    x2="{{ $svgW - $padR }}"
+                                    y2="{{ round($avgY, 1) }}"
+                                    stroke="#A97E22"
+                                    stroke-width="1.4"
+                                    stroke-dasharray="6 4"
                                 />
                                 <text
-                                    x="{{ $x + $barWidth / 2 }}"
-                                    y="{{ $y - 5 }}"
-                                    text-anchor="middle"
-                                    font-size="11"
-                                    font-family="JetBrains Mono, monospace"
-                                    font-weight="600"
-                                    fill="#152830"
-                                >{{ $val }}</text>
-                                <text
-                                    x="{{ $x + $barWidth / 2 }}"
-                                    y="176"
-                                    text-anchor="middle"
-                                    font-size="11"
-                                    font-family="Plus Jakarta Sans, sans-serif"
-                                    fill="#3D5560"
-                                >{{ $meta['label'] }}</text>
-                            </g>
-                        @endforeach
-                    </svg>
-                </div>
-            </div>
+                                    x="{{ $svgW - $padR }}"
+                                    y="{{ max(13, round($avgY - 5, 1)) }}"
+                                    text-anchor="end"
+                                    font-size="10"
+                                    font-family="Courier Prime, IBM Plex Mono, Courier New, monospace"
+                                    font-weight="700"
+                                    fill="#A97E22"
+                                >rata-rata ({{ $avgFmt }})</text>
 
-            <div class="lg:col-span-2 bg-card border border-line rounded-hakku p-5 shadow-soft min-w-0">
-                <div class="flex items-center justify-between gap-2 mb-4">
+                                {{-- Batang fokus keyboard: selalu tampil penuh dengan atau tanpa animasi --}}
+                                @php $i = 0; @endphp
+                                @foreach ($chartMeta as $statusKey => $meta)
+                                    @php
+                                        $val = $chartCounts[$statusKey];
+                                        $amt = $chartAmounts[$statusKey];
+                                        $amtFmt = 'Rp'.number_format($amt, 0, ',', '.');
+                                        $h = $val > 0 ? max(12, ($val / $axisMax) * $plotH) : 4;
+                                        $cx = $padL + $i * $slotW + ($slotW / 2);
+                                        $x = $cx - ($barW / 2);
+                                        $y = $padT + $plotH - $h;
+                                        $payload = [
+                                            'key' => $statusKey,
+                                            'full' => $meta['full'],
+                                            'count' => $val,
+                                            'amountFmt' => $amtFmt,
+                                        ];
+                                        $i++;
+                                    @endphp
+                                    <g
+                                        tabindex="0"
+                                        role="button"
+                                        aria-label="{{ $meta['full'] }}: {{ $val }} laporan, total {{ $amtFmt }}"
+                                        class="cursor-pointer focus:outline-none"
+                                        @mouseenter="activeBar = @js($payload)"
+                                        @mouseleave="activeBar = null"
+                                        @focus="activeBar = @js($payload)"
+                                        @blur="activeBar = null"
+                                        @keydown.enter.prevent="activeBar = @js($payload)"
+                                        @keydown.space.prevent="activeBar = @js($payload)"
+                                    >
+                                        <rect
+                                            x="{{ $x - 4 }}"
+                                            y="{{ $padT }}"
+                                            width="{{ $barW + 8 }}"
+                                            height="{{ $plotH }}"
+                                            fill="transparent"
+                                        />
+                                        <rect
+                                            data-chart-bar="true"
+                                            x="{{ round($x, 1) }}"
+                                            y="{{ round($y, 1) }}"
+                                            width="{{ $barW }}"
+                                            height="{{ round($h, 1) }}"
+                                            rx="8"
+                                            fill="{{ $meta['color'] }}"
+                                            fill-opacity="{{ $val > 0 ? '0.94' : '0.28' }}"
+                                            class="hakku-bar-grow"
+                                            :stroke="activeBar && activeBar.key === '{{ $statusKey }}' ? '#A97E22' : 'none'"
+                                            stroke-width="2"
+                                        />
+                                        <text
+                                            x="{{ round($cx, 1) }}"
+                                            y="{{ round($y - 6, 1) }}"
+                                            text-anchor="middle"
+                                            font-size="11.5"
+                                            font-family="Courier Prime, IBM Plex Mono, Courier New, monospace"
+                                            font-weight="700"
+                                            fill="#152830"
+                                            class="tabular-nums"
+                                        >{{ $val }}</text>
+                                        <text
+                                            x="{{ round($cx, 1) }}"
+                                            y="{{ $svgH - 18 }}"
+                                            text-anchor="middle"
+                                            font-size="11"
+                                            font-family="Public Sans, IBM Plex Sans, system-ui, sans-serif"
+                                            font-weight="600"
+                                            fill="#3D5560"
+                                        >{{ $meta['label'] }}</text>
+                                    </g>
+                                @endforeach
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="brass-rule" aria-hidden="true"></div>
+
+            {{-- Riwayat kerja AI (lipat agar dashboard tetap ringan) --}}
+            <details class="surface-l1 group hakku-reveal" style="animation-delay: 180ms;">
+                <summary class="px-4 sm:px-6 py-4 cursor-pointer list-none flex items-center justify-between gap-2 min-h-[44px]">
                     <div>
-                        <h2 class="font-display text-lg font-semibold text-ink">Batas waktu terdekat</h2>
-                        <p class="text-xs text-ink3">Jatuh tempo 3 hari lagi atau sudah lewat</p>
+                        <p class="text-label uppercase text-ink3">Lapisan teknis</p>
+                        <h2 class="font-display text-lg font-semibold text-ink letterpress mt-0.5">Riwayat kerja AI terbaru</h2>
+                        <p class="text-xs text-ink3">Langkah terakhir yang dikerjakan asisten pada laporanmu</p>
                     </div>
-                    <span class="font-mono text-xs px-2.5 py-0.5 rounded-full bg-red/10 text-red border border-red/25">
-                        {{ $urgentCases->count() }}
-                    </span>
-                </div>
+                    <span class="text-xs font-semibold text-ink3 shrink-0 group-open:hidden">Buka detail</span>
+                    <span class="text-xs font-semibold text-ink3 shrink-0 hidden group-open:inline">Tutup</span>
+                </summary>
 
-                @if ($urgentCases->isEmpty())
-                    <x-empty-state
-                        title="Tidak ada tenggat mendesak"
-                        message="Semua laporan yang berjalan masih punya waktu tunggu yang aman."
-                    />
-                @else
-                    <ul class="space-y-2.5">
-                        @foreach ($urgentCases as $uc)
-                            @php
-                                $dl = $uc->deadline_at?->copy()->setTimezone(config('app.timezone', 'Asia/Jakarta'));
-                                $isOverdue = $dl && $dl->isPast();
-                            @endphp
-                            <li>
+                <div class="px-4 sm:px-6 pb-5 border-t border-hairline pt-3">
+                    @if (empty($recentActivities))
+                        <x-empty-state
+                            title="Belum ada aktivitas asisten"
+                            message="Buka salah satu laporan lalu tekan Susun surat bantuan untuk memulai."
+                            actionLabel="Buka Masalah saya"
+                            :actionHref="route('cases.index')"
+                        />
+                    @else
+                        <div class="divide-y divide-hairline">
+                            @foreach ($recentActivities as $act)
                                 <a
-                                    href="{{ route('cases.show', $uc->case_number) }}"
-                                    class="block p-3.5 min-h-[44px] rounded-xl border border-line2 bg-card2 hover:border-brass/50 hover:bg-paper2/60 transition-colors"
+                                    href="{{ route('cases.show', $act['case_number']) }}"
+                                    class="py-3 min-h-[44px] flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-card2 -mx-2 px-2 rounded-ctrl transition-colors duration-150"
                                 >
-                                    <div class="flex items-center justify-between gap-2">
-                                        <span class="font-mono text-xs font-semibold text-ink">{{ $uc->case_number }}</span>
-                                        <span class="font-mono text-[11px] font-semibold {{ $isOverdue ? 'text-red' : 'text-amber' }}">
-                                            @if ($dl)
-                                                Balasan ditunggu sampai {{ $dl->translatedFormat('d M Y') }}{{ $isOverdue ? ' (Sudah lewat)' : '' }}
-                                            @else
-                                                -
-                                            @endif
-                                        </span>
+                                    <div class="min-w-0">
+                                        <div class="flex items-center gap-2 flex-wrap">
+                                            <span class="font-mono text-xs font-semibold text-ink tabular-nums">{{ $act['case_number'] }}</span>
+                                            <span class="font-mono text-[11px] px-2 py-0.5 rounded-ctrl bg-paper2 border border-line text-ink2">{{ $act['tool'] }}</span>
+                                            <span class="text-xs font-semibold {{ $act['ok'] ? 'text-emerald' : 'text-red' }}">
+                                                {{ $act['ok'] ? 'OK' : 'Tertahan' }}
+                                            </span>
+                                        </div>
+                                        <p class="text-sm text-ink2 mt-1 truncate">{{ $act['hasil_ringkas'] }}</p>
                                     </div>
-                                    <p class="text-sm font-medium text-ink mt-1 truncate">{{ $uc->title }}</p>
-                                    <div class="mt-2 flex items-center justify-between gap-2">
-                                        <x-badge-status :status="$uc->status" />
-                                        <span class="font-mono text-xs text-ink2">Rp{{ number_format((int) $uc->claim_amount, 0, ',', '.') }}</span>
-                                    </div>
+                                    <span class="font-mono text-xs text-ink3 tabular-nums shrink-0">{{ $act['ms'] }} ms</span>
                                 </a>
-                            </li>
-                        @endforeach
-                    </ul>
-                @endif
-            </div>
-        </section>
-
-        {{-- Riwayat kerja AI (lipat agar dashboard tetap ringan) --}}
-        <details class="bg-card border border-line rounded-hakku shadow-soft group">
-            <summary class="px-5 py-4 cursor-pointer list-none flex items-center justify-between gap-2 min-h-[44px]">
-                <div>
-                    <h2 class="font-display text-base font-semibold text-ink">Riwayat kerja AI terbaru</h2>
-                    <p class="text-xs text-ink3">Langkah terakhir yang dikerjakan asisten pada laporanmu</p>
+                            @endforeach
+                        </div>
+                    @endif
                 </div>
-                <span class="text-xs font-medium text-ink3 group-open:hidden">Buka detail</span>
-                <span class="text-xs font-medium text-ink3 hidden group-open:inline">Tutup</span>
-            </summary>
-
-            <div class="px-5 pb-5 border-t border-line2 pt-3">
-                @if (empty($recentActivities))
-                    <x-empty-state
-                        title="Belum ada aktivitas asisten"
-                        message="Buka salah satu laporan lalu tekan Susun surat bantuan untuk memulai."
-                        actionLabel="Buka Masalah saya"
-                        :actionHref="route('cases.index')"
-                    />
-                @else
-                    <div class="divide-y divide-line2">
-                        @foreach ($recentActivities as $act)
-                            <a
-                                href="{{ route('cases.show', $act['case_number']) }}"
-                                class="py-3 min-h-[44px] flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-card2 -mx-2 px-2 rounded-xl transition-colors"
-                            >
-                                <div class="min-w-0">
-                                    <div class="flex items-center gap-2 flex-wrap">
-                                        <span class="font-mono text-xs font-semibold text-ink">{{ $act['case_number'] }}</span>
-                                        <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-paper2 border border-line text-ink2">{{ $act['tool'] }}</span>
-                                        <span class="text-xs font-medium {{ $act['ok'] ? 'text-emerald' : 'text-red' }}">
-                                            {{ $act['ok'] ? 'OK' : 'Tertahan' }}
-                                        </span>
-                                    </div>
-                                    <p class="text-sm text-ink2 mt-1 truncate">{{ $act['hasil_ringkas'] }}</p>
-                                </div>
-                                <span class="font-mono text-xs text-ink3 shrink-0">{{ $act['ms'] }} ms</span>
-                            </a>
-                        @endforeach
-                    </div>
-                @endif
-            </div>
-        </details>
+            </details>
+        </div>
     @endif
 </x-app-layout>

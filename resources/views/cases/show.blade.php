@@ -36,33 +36,85 @@
         $needsLadderOpen = in_array($case->status, ['sent', 'escalate_ready'], true);
     @endphp
 
-    <div class="space-y-5">
+    <div class="space-y-6 pb-20 md:pb-0">
+        {{-- Rail progres horizontal 7 tahap (H14.4) --}}
+        @php
+            $progressStages = [
+                ['key' => 'need_evidence', 'label' => 'Bukti'],
+                ['key' => 'drafting', 'label' => 'Susun'],
+                ['key' => 'approval', 'label' => 'Setuju'],
+                ['key' => 'sent', 'label' => 'Kirim'],
+                ['key' => 'escalate_ready', 'label' => 'Naik'],
+                ['key' => 'won', 'label' => 'Kembali'],
+                ['key' => 'lost', 'label' => 'Tutup'],
+            ];
+            $stageOrder = [
+                'need_evidence' => 0,
+                'drafting' => 1,
+                'approval' => 2,
+                'sent' => 3,
+                'escalate_ready' => 4,
+                'won' => 5,
+                'lost' => 6,
+            ];
+            $activeStagePos = $stageOrder[$case->status] ?? 0;
+            $isDeadlineOverdue = $deadlineWib && $deadlineWib->isPast() && !in_array($case->status, ['won', 'lost'], true);
+        @endphp
+
+        <nav aria-label="Progres berkas 7 tahap" class="surface-l1 px-4 py-3.5 overflow-x-auto">
+            <ol class="flex items-center justify-between gap-2 min-w-[520px]">
+                @foreach ($progressStages as $idx => $ps)
+                    @php
+                        $isCurrent = $ps['key'] === $case->status;
+                        $isDone = $idx < $activeStagePos && !($case->status === 'lost' && $ps['key'] === 'won');
+                    @endphp
+                    <li class="flex-1 flex items-center gap-2 min-w-0" @if($isCurrent) aria-current="step" @endif>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span class="w-6 h-6 rounded-pill text-[11px] font-mono font-bold tabular-nums flex items-center justify-center border transition-colors {{ $isCurrent ? 'bg-deep text-brass3 border-brass2' : ($isDone ? 'bg-emerald text-white border-emerald' : 'bg-card2 text-ink3 border-line') }}">
+                                @if ($isDone)
+                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
+                                @else
+                                    {{ $idx + 1 }}
+                                @endif
+                            </span>
+                            <span class="text-xs whitespace-nowrap {{ $isCurrent ? 'font-bold text-ink' : ($isDone ? 'font-medium text-emerald' : 'text-ink3') }}">
+                                {{ $ps['label'] }}
+                            </span>
+                        </div>
+                        @if (!$loop->last)
+                            <span class="flex-1 h-[2px] rounded-pill {{ $isDone ? 'bg-emerald/60' : 'bg-line2' }}" aria-hidden="true"></span>
+                        @endif
+                    </li>
+                @endforeach
+            </ol>
+        </nav>
+
         {{-- Ringkasan atas: maks. 2 badge + 1 kalimat status + 1 tombol aksi utama --}}
-        <section class="bg-card border border-line rounded-hakku p-5 sm:p-6 shadow-soft space-y-4">
+        <section class="surface-l1 p-5 sm:p-6 border-l-[3px] {{ $isDeadlineOverdue ? 'border-l-red' : 'border-l-brass' }} space-y-4">
             <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
-                <div class="space-y-2 min-w-0">
+                <div class="space-y-2.5 min-w-0">
                     {{-- Maksimal 2 badge terlihat di header (status + tahap) --}}
                     <div class="flex flex-wrap items-center gap-2">
-                        <x-badge-status :status="$case->status" />
-                        <span class="inline-flex items-center px-2.5 py-1 rounded-full border border-line bg-paper2 text-xs font-medium text-ink2 whitespace-nowrap">
+                        <x-badge-status :status="$case->status" size="md" />
+                        <span class="inline-flex items-center px-3 py-1.5 rounded-pill border border-line bg-paper2 text-xs font-medium text-ink2 whitespace-nowrap">
                             {{ $stageHeading }}
                         </span>
                     </div>
 
-                    <h2 class="font-display text-xl sm:text-2xl font-semibold text-ink break-words">
+                    <h2 class="font-display text-2xl sm:text-h1 font-semibold text-ink letterpress break-words">
                         {{ $case->title }}
                     </h2>
 
-                    <p class="text-sm text-ink2 leading-relaxed">
+                    <p class="text-body text-ink2 leading-relaxed">
                         {{ $statusSentence }}
                     </p>
 
-                    <p class="text-xs text-ink3 flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <p class="text-xs text-ink3 flex flex-wrap items-center gap-x-4 gap-y-1">
                         <span>Pihak dituju: <strong class="text-ink">{{ $case->merchant_name ?: '-' }}</strong></span>
-                        <span>Jumlah uang yang diminta: <strong class="font-mono text-ink">Rp{{ number_format((int) $case->claim_amount, 0, ',', '.') }}</strong></span>
+                        <span>Jumlah uang yang diminta: <strong class="font-mono tabular-nums text-ink">Rp{{ number_format((int) $case->claim_amount, 0, ',', '.') }}</strong></span>
                         @if ($deadlineWib && !in_array($case->status, ['won', 'lost'], true))
-                            <span class="{{ $deadlineWib->isPast() ? 'text-red font-semibold' : 'text-ink2' }}">
-                                Balasan ditunggu sampai {{ $deadlineWib->translatedFormat('d M Y') }}
+                            <span class="font-mono tabular-nums {{ $isDeadlineOverdue ? 'text-red font-semibold' : 'text-ink2' }}">
+                                Balasan ditunggu sampai {{ $deadlineWib->translatedFormat('d M Y') }}{{ $isDeadlineOverdue ? ' (Sudah lewat)' : '' }}
                             </span>
                         @endif
                     </p>
@@ -73,7 +125,7 @@
                     @if ($canSendOnly)
                         <form method="POST" action="{{ route('cases.send', $case->case_number) }}">
                             @csrf
-                            <button type="submit" class="min-h-[44px] px-5 py-2.5 rounded-xl bg-emerald text-white text-sm font-semibold hover:opacity-90 shadow-soft transition-colors">
+                            <button type="submit" class="min-h-[44px] px-5 py-2.5 rounded-ctrl bg-emerald text-white text-sm font-semibold hover:opacity-90 shadow-soft transition-colors duration-150">
                                 Kirim surat
                             </button>
                         </form>
@@ -81,7 +133,7 @@
                         <button
                             type="button"
                             @click="$dispatch('open-modal', 'approve-modal')"
-                            class="min-h-[44px] px-5 py-2.5 rounded-xl bg-deep text-brass3 text-sm font-semibold hover:bg-deep2 shadow-soft transition-colors"
+                            class="min-h-[44px] px-5 py-2.5 rounded-ctrl bg-deep text-brass3 text-sm font-semibold hover:bg-deep2 shadow-soft transition-colors duration-150"
                         >
                             Setujui &amp; Kirim
                         </button>
@@ -89,21 +141,21 @@
                         <a
                             href="#panel-bukti"
                             @click="document.getElementById('panel-bukti').open = true"
-                            class="inline-flex items-center min-h-[44px] px-5 py-2.5 rounded-xl bg-deep text-brass3 text-sm font-semibold hover:bg-deep2 shadow-soft transition-colors"
+                            class="inline-flex items-center min-h-[44px] px-5 py-2.5 rounded-ctrl bg-deep text-brass3 text-sm font-semibold hover:bg-deep2 shadow-soft transition-colors duration-150"
                         >
                             Lengkapi bukti
                         </a>
                     @elseif ($canEscalate)
                         <form method="POST" action="{{ route('cases.escalate', $case->case_number) }}">
                             @csrf
-                            <button type="submit" class="min-h-[44px] px-5 py-2.5 rounded-xl bg-plum text-white text-sm font-semibold hover:opacity-90 shadow-soft transition-colors">
+                            <button type="submit" class="min-h-[44px] px-5 py-2.5 rounded-ctrl bg-plum text-white text-sm font-semibold hover:opacity-90 shadow-soft transition-colors duration-150">
                                 Teruskan ke pihak lebih tinggi
                             </button>
                         </form>
                     @elseif (in_array($case->status, ['drafting', 'escalate_ready'], true) || ($case->status === 'approval' && !$hasUnsentDraft))
                         <form method="POST" action="{{ route('cases.run', $case->case_number) }}">
                             @csrf
-                            <button type="submit" class="min-h-[44px] px-5 py-2.5 rounded-xl bg-deep text-brass3 text-sm font-semibold hover:bg-deep2 shadow-soft transition-colors">
+                            <button type="submit" class="min-h-[44px] px-5 py-2.5 rounded-ctrl bg-deep text-brass3 text-sm font-semibold hover:bg-deep2 shadow-soft transition-colors duration-150">
                                 Susun surat bantuan
                             </button>
                         </form>
@@ -188,24 +240,29 @@
                 </summary>
 
                 <div class="px-5 pb-5 pt-2 border-t border-line2 space-y-5">
-                    {{-- Status Pemeriksaan Jujur --}}
-                    <div class="rounded-xl border p-4 {{ $hasPassingVerdict ? 'bg-emerald/10 border-emerald/35' : 'bg-red/10 border-red/35' }}">
+                    {{-- Status Pemeriksaan Jujur + Segel Kuningan --}}
+                    <div class="rounded-ctrl border p-4 {{ $hasPassingVerdict ? 'bg-emerald/10 border-emerald/35' : 'bg-red/10 border-red/35' }}">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <div>
-                                <p class="text-sm font-semibold {{ $hasPassingVerdict ? 'text-emerald' : 'text-red' }}">
-                                    {{ $hasPassingVerdict ? 'Sudah dicek — aman dikirim' : 'Belum bisa dikirim — ada yang perlu diperbaiki' }}
-                                </p>
-                                <p class="text-xs text-ink2 mt-0.5">
-                                    @if ($hasPassingVerdict)
-                                        Semua dasar hukum, bukti kamu, dan keamanan data pada surat ini sudah diperiksa.
-                                    @else
-                                        Perbaiki bagian yang bermasalah lalu tekan Cek ulang sebelum mengirim surat.
-                                    @endif
-                                </p>
+                            <div class="flex items-start sm:items-center gap-3.5">
+                                @if ($hasPassingVerdict)
+                                    <x-brass-seal :compact="true" label="Sudah dicek — aman dikirim" />
+                                @endif
+                                <div>
+                                    <p class="text-sm font-semibold {{ $hasPassingVerdict ? 'text-emerald' : 'text-red' }}">
+                                        {{ $hasPassingVerdict ? 'Sudah dicek — aman dikirim' : 'Belum bisa dikirim — ada yang perlu diperbaiki' }}
+                                    </p>
+                                    <p class="text-xs text-ink2 mt-0.5">
+                                        @if ($hasPassingVerdict)
+                                            Semua dasar hukum, bukti kamu, dan keamanan data pada surat ini sudah diperiksa.
+                                        @else
+                                            Perbaiki bagian yang bermasalah lalu tekan Cek ulang sebelum mengirim surat.
+                                        @endif
+                                    </p>
+                                </div>
                             </div>
                             <form method="POST" action="{{ route('cases.verify', $case->case_number) }}" class="shrink-0">
                                 @csrf
-                                <button type="submit" class="min-h-[44px] px-4 py-2 rounded-xl border border-ink/20 bg-card text-xs font-semibold text-ink hover:bg-paper2 transition-colors">
+                                <button type="submit" class="min-h-[44px] px-4 py-2 rounded-ctrl border border-ink/20 bg-card text-xs font-semibold text-ink hover:bg-paper2 transition-colors duration-150">
                                     Cek ulang
                                 </button>
                             </form>
@@ -515,13 +572,42 @@
                     </p>
                     <form method="POST" action="{{ route('cases.run', $case->case_number) }}">
                         @csrf
-                        <button type="submit" class="min-h-[44px] px-4 py-2 rounded-xl border border-line bg-card2 text-xs font-semibold text-ink hover:bg-paper2 transition-colors">
+                        <button type="submit" class="min-h-[44px] px-4 py-2 rounded-ctrl border border-line bg-card2 text-xs font-semibold text-ink hover:bg-paper2 transition-colors duration-150">
                             Susun surat bantuan ulang
                         </button>
                     </form>
                 </div>
             </div>
         </details>
+
+        {{-- Sticky Bottom Primary Action on Mobile (< 768px) --}}
+        @if ($canSendOnly || $canApprove || $needsEvidenceOpen || $canEscalate)
+            <div class="md:hidden fixed bottom-0 inset-x-0 z-20 bg-paper/95 border-t border-line px-4 py-3">
+                @if ($canSendOnly)
+                    <form method="POST" action="{{ route('cases.send', $case->case_number) }}">
+                        @csrf
+                        <button type="submit" class="w-full min-h-[44px] rounded-ctrl bg-emerald text-white text-sm font-semibold shadow-soft">
+                            Kirim surat
+                        </button>
+                    </form>
+                @elseif ($canApprove)
+                    <button type="button" @click="$dispatch('open-modal', 'approve-modal')" class="w-full min-h-[44px] rounded-ctrl bg-deep text-brass3 text-sm font-semibold shadow-soft">
+                        Setujui &amp; Kirim
+                    </button>
+                @elseif ($needsEvidenceOpen)
+                    <a href="#panel-bukti" @click="document.getElementById('panel-bukti').open = true" class="w-full min-h-[44px] inline-flex items-center justify-center rounded-ctrl bg-deep text-brass3 text-sm font-semibold shadow-soft">
+                        Lengkapi bukti
+                    </a>
+                @elseif ($canEscalate)
+                    <form method="POST" action="{{ route('cases.escalate', $case->case_number) }}">
+                        @csrf
+                        <button type="submit" class="w-full min-h-[44px] rounded-ctrl bg-plum text-white text-sm font-semibold shadow-soft">
+                            Teruskan ke pihak lebih tinggi
+                        </button>
+                    </form>
+                @endif
+            </div>
+        @endif
     </div>
 
     {{-- Modal Konfirmasi Persetujuan (Checkbox WAJIB) --}}
