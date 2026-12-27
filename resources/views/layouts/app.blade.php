@@ -4,8 +4,14 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
+        <meta name="theme-color" content="#0C2129">
 
-        <title>{{ $title ?? config('app.name', 'HAKKU') }} — HAKKU</title>
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+        <link rel="manifest" href="/manifest.webmanifest">
+
+        <title>{{ isset($title) && trim((string) $title) !== '' ? trim((string) $title).' — HAKKU' : 'Ringkasan — HAKKU' }}</title>
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>

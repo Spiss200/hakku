@@ -279,4 +279,95 @@ class UiVisualSystemTest extends TestCase
         $this->assertStringContainsString('data-letter-body="true"', (string) $letterView);
         $this->assertStringContainsString('font-mono tabular-nums', (string) $letterView);
     }
+
+    public function test_h17_favicon_manifest_and_titles_are_present_and_linked(): void
+    {
+        foreach ([
+            'public/favicon.svg',
+            'public/favicon-32.png',
+            'public/apple-touch-icon.png',
+            'public/icon-192.png',
+            'public/icon-512.png',
+            'public/manifest.webmanifest',
+        ] as $asset) {
+            $this->assertFileExists(base_path($asset));
+        }
+
+        $manifest = json_decode((string) file_get_contents(base_path('public/manifest.webmanifest')), true);
+        $this->assertSame('#0C2129', $manifest['theme_color'] ?? null);
+        $this->assertNotEmpty($manifest['icons'] ?? []);
+
+        // Guest layout (login) & landing page
+        $this->get('/login')
+            ->assertOk()
+            ->assertSee('<title>Masuk — HAKKU</title>', false)
+            ->assertSee('rel="icon" type="image/svg+xml" href="/favicon.svg"', false)
+            ->assertSee('href="/favicon-32.png"', false)
+            ->assertSee('href="/apple-touch-icon.png"', false)
+            ->assertSee('href="/manifest.webmanifest"', false)
+            ->assertSee('name="theme-color" content="#0C2129"', false);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('<title>Beranda — HAKKU</title>', false)
+            ->assertSee('href="/favicon.svg"', false);
+
+        // App layout (dashboard)
+        $user = User::factory()->create();
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('<title>Ringkasan — HAKKU</title>', false)
+            ->assertSee('href="/favicon.svg"', false)
+            ->assertSee('href="/manifest.webmanifest"', false)
+            ->assertSee('name="theme-color" content="#0C2129"', false);
+    }
+
+    public function test_h17_mobile_resource_list_card_and_kpi_triad_render_honestly(): void
+    {
+        $user = User::factory()->create();
+
+        DisputeCase::query()->create([
+            'user_id' => $user->id,
+            'case_number' => 'HK-2026-9601',
+            'title' => 'Pengembalian dana headphone bluetooth yang sangat panjang untuk uji clamp dua baris',
+            'category' => 'refund_ecommerce',
+            'rule_pack_slug' => 'refund-ecommerce',
+            'status' => 'approval',
+            'merchant_name' => 'Toko Audio Nusantara (Fiktif)',
+            'claim_amount' => 1250000,
+            'currency' => 'IDR',
+            'current_stage' => 'merchant',
+            'deadline_at' => now('Asia/Jakarta')->subDays(3),
+            'summary' => 'Barang rusak saat dibuka.',
+        ]);
+
+        // Daftar kasus: kartu mobile memuat judul line-clamp-2, rail mini 7 tahap, chip tenggat, dan tombol aksi "Setujui"
+        $casesRes = $this->actingAs($user)
+            ->get(route('cases.index'))
+            ->assertOk()
+            ->assertSee('data-mobile-case-card="true"', false)
+            ->assertSee('line-clamp-2')
+            ->assertSee('role="progressbar"', false)
+            ->assertSee('Tahap 3 dari 7')
+            ->assertSee('Lewat 3 hari')
+            ->assertSee('(Sudah lewat)')
+            ->assertSee('Setujui')
+            ->assertSee('Rp1.250.000')
+            ->assertSee('density-compact');
+
+        // Pastikan judul di dalam kartu mobile memakai line-clamp-2 (bukan 1 baris truncate)
+        $this->assertMatchesRegularExpression(
+            '/<h3[^>]*line-clamp-2[^>]*>.*?Pengembalian dana headphone bluetooth/s',
+            $casesRes->getContent()
+        );
+
+        // Dashboard: KPI triad menampilkan periode pembanding jujur ("belum ada pembanding")
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('data-kpi-triad="true"', false)
+            ->assertSee('belum ada pembanding')
+            ->assertSee('data-mobile-case-card="true"', false);
+    }
 }

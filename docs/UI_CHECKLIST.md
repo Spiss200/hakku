@@ -18,8 +18,14 @@
 - [ ] Item tenggat lewat menampilkan bar kiri merah **dan** teks `"(Sudah lewat)"` (tidak mengandalkan warna saja).
 
 ## 2. Daftar Masalah (`/kasus`)
-- [ ] Di desktop (`>= 768px`), tabel rapi dengan angka nominal & tanggal sejajar (`tabular-nums`).
-- [ ] Di ponsel (`320/360/390px`), tabel berganti menjadi tumpukan kartu yang mudah dibaca + tombol lengket bawah **"Lapor masalah baru"**.
+- [ ] Di desktop (`>= 1024px`), tabel memakai kepadatan rapat (`density-compact`, kontrol 32px) dengan header `thead` lengket (sticky) dan angka nominal/tanggal sejajar (`tabular-nums`).
+- [ ] Di ponsel (**320 / 360 / 390px**), setiap item tampil sebagai **kartu ResourceList** 5 baris:
+  - [ ] Baris 1: ikon jenis berkas (20px) + judul masalah 15px semibold **maks. 2 baris** (`line-clamp-2`, bukan terpotong 1 baris).
+  - [ ] Baris 2: nomor kasus (`Courier Prime` 11px) · nama pihak.
+  - [ ] Baris 3: rail progres mini 7 tahap + label `"Tahap {n} dari 7"`.
+  - [ ] Baris 4: chip tenggat berikon jam (`"Lewat {n} hari"` / `"Sisa {n} hari"` + tanggal) dan teks `"(Sudah lewat)"` bila lewat.
+  - [ ] Baris 5: nominal (`tabular-nums`, kiri) + **tombol aksi eksplisit** terlihat (`"Tinjau"`, `"Setujui"`, `"Lengkapi bukti"`, `"Buka"`) di kanan.
+- [ ] Jarak antar kartu `12px`, seluruh target sentuh mobile `>= 44px`, nol overflow horizontal di 320/360/390px.
 - [ ] Input pencarian & select memiliki `font-size >= 16px` di ponsel (tidak memicu auto-zoom iOS) dan tinggi sentuh `>= 44px`.
 
 ## 3. Detail Masalah (`/kasus/{caseNumber}`)
@@ -36,8 +42,14 @@
 - [ ] Mobile (`320/360/390px`): panel ink menjadi header ringkas di atas, form satu kolom rapi.
 - [ ] Judul memakai font display Bitter, label small-caps jelas, input tinggi `>= 46px` (`font-size >= 16px` di ponsel), tombol utama berwarna kuningan (`bg-brass2`).
 - [ ] Semua label tetap Bahasa Indonesia (tanpa sisa label Inggris).
+- [ ] Favicon SVG/PNG, `apple-touch-icon`, `manifest.webmanifest`, dan judul tab `{Halaman} — HAKKU` tampil benar di browser.
 
-## 5. Aksesibilitas, Motion, & Konsistensi
+## 5. Jalur Keyboard, Aksesibilitas, Motion, & Konsistensi (H17.6)
+- [ ] **Daftar kasus (`/kasus`)**: `Tab` menjangkau chip filter → pencarian → checkbox pilih → tautan judul kasus → tombol `Buka`/`Hapus`; `Space` memilih checkbox.
+- [ ] **Kartu mobile**: `Tab` berpindah berurutan dari judul kartu (`<a>`) → checkbox (bila ada) → tombol aksi eksplisit (`Tinjau`/`Setujui`/`Lengkapi bukti`/`Buka`) → tombol `Hapus`.
+- [ ] **Modal persetujuan**: fokus ring kuningan terlihat pada tombol `Setujui & Kirim`, checkbox izin wajib (`Space` mencentang), tombol `Batal`/`Kirim`, dan **`Esc`** menutup modal.
+- [ ] **Panel detail teknis**: `<summary>` dapat dibuka/tutup dengan `Enter` atau `Space`.
+- [ ] **Tooltip grafik (`/dashboard`)**: `Tab` memfokus setiap batang `<g tabindex="0">`, menampilkan tooltip jumlah & rupiah persis; `Enter`/`Space` mengunci pilihan.
 - [ ] Navigasi sidebar 256px dengan gradien ink halus, pemisah antar kelompok (`Utama`, `Arsip & Acuan`), dan rail kuningan di kiri item aktif.
 - [ ] Kontras teks AA pada semua permukaan (`L0` paper, `L1` kartu, `L2` inset, `L3` ink gelap).
 - [ ] Saat `prefers-reduced-motion: reduce` aktif, seluruh batang grafik **tetap terlihat penuh** dan animasi mati seketika.

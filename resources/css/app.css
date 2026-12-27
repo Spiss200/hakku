@@ -94,6 +94,28 @@
         backdrop-filter: blur(4px);
     }
 
+    /* H17.5 — Kepadatan tabel (adopsi shadcn): rapat di desktop >=1024px, sentuh >=44px di mobile */
+    @media (min-width: 1024px) {
+        .density-compact .density-cell {
+            padding-top: 0.625rem;
+            padding-bottom: 0.625rem;
+        }
+        .density-compact .density-control {
+            min-height: 32px;
+            padding-top: 0.375rem;
+            padding-bottom: 0.375rem;
+        }
+    }
+
+    .density-comfortable .density-cell {
+        padding-top: 0.875rem;
+        padding-bottom: 0.875rem;
+    }
+
+    .density-comfortable .density-control {
+        min-height: 44px;
+    }
+
     /* State dasar SELALU terlihat 100%; animasi hanya memperhalus bila motion diizinkan */
     .hakku-bar-grow {
         opacity: 0.94;

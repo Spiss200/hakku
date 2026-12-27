@@ -124,6 +124,29 @@
             $avgFmt = number_format($avgCount, 1, ',', '.');
             $allLatestDraftCount = $cases->filter(fn ($c): bool => $c->complaints->isNotEmpty())->count();
             $verifiedDraftCount = $cases->filter(fn ($c): bool => (bool) ($c->complaints->first()?->is_verified))->count();
+
+            // H17.4 — Perhitungan delta & periode pembanding jujur untuk KPI triad
+            $nowRef = now($tz);
+            $last7Start = $nowRef->copy()->subDays(7);
+            $prev7Start = $nowRef->copy()->subDays(14);
+            $activeLast7 = $cases->whereNotIn('status', ['won', 'lost'])
+                ->filter(fn ($c): bool => $c->created_at !== null && $c->created_at->copy()->setTimezone($tz)->gte($last7Start))
+                ->count();
+            $activePrev7 = $cases->whereNotIn('status', ['won', 'lost'])
+                ->filter(fn ($c): bool => $c->created_at !== null && $c->created_at->copy()->setTimezone($tz)->between($prev7Start, $last7Start))
+                ->count();
+            $activeDelta = $activePrev7 > 0 ? (($activeLast7 - $activePrev7) >= 0 ? '+'.($activeLast7 - $activePrev7) : (string) ($activeLast7 - $activePrev7)).' kasus' : null;
+            $activePeriod = $activePrev7 > 0 ? 'vs 7 hari sebelumnya' : 'belum ada pembanding';
+            $activeDeltaTone = $activePrev7 > 0 ? ($activeLast7 > $activePrev7 ? 'warn' : 'up') : 'neutral';
+
+            $overdueCount = $urgentCases->filter(fn ($c): bool => $c->deadline_at !== null && $c->deadline_at->copy()->setTimezone($tz)->isPast())->count();
+            $urgentDelta = $overdueCount > 0 ? "{$overdueCount} lewat" : ($stats['urgent_count'] > 0 ? '0 lewat' : null);
+            $urgentPeriod = $stats['urgent_count'] > 0 ? 'jendela 3 hari ke depan' : 'belum ada pembanding';
+            $urgentDeltaTone = $overdueCount > 0 ? 'down' : 'neutral';
+
+            $verifiedDelta = $allLatestDraftCount > 0 ? "{$verifiedDraftCount}/{$allLatestDraftCount} lolos" : null;
+            $verifiedPeriod = $allLatestDraftCount > 0 ? 'dari surat versi terbaru' : 'belum ada pembanding';
+            $verifiedDeltaTone = $allLatestDraftCount > 0 && $verifiedDraftCount === $allLatestDraftCount ? 'up' : 'neutral';
         @endphp
 
         <div class="space-y-section">
@@ -237,7 +260,15 @@
                                 message="Semua laporan yang berjalan masih punya waktu tunggu yang aman."
                             />
                         @else
-                            <ul class="space-y-2.5">
+                            {{-- Mobile (<768px): Kartu ala ResourceList --}}
+                            <div class="md:hidden space-y-sp3">
+                                @foreach ($urgentCases as $uc)
+                                    <x-case-mobile-card :case="$uc" />
+                                @endforeach
+                            </div>
+
+                            {{-- Desktop (>=768px): Daftar tenggat ringkas --}}
+                            <ul class="hidden md:block space-y-2.5">
                                 @foreach ($urgentCases as $uc)
                                     @php
                                         $dl = $uc->deadline_at?->copy()->setTimezone($tz);
@@ -246,11 +277,11 @@
                                     <li>
                                         <a
                                             href="{{ route('cases.show', $uc->case_number) }}"
-                                            class="block p-3.5 min-h-[44px] surface-l2 border-l-[3px] {{ $isOverdue ? 'border-l-red' : 'border-l-amber' }} hover:border-brass/60 hover:bg-paper2/70 transition-colors duration-150"
+                                            class="block p-3.5 min-h-[44px] surface-l2 border-l-[3px] {{ $isOverdue ? 'border-l-danger-fg' : 'border-l-warning-fg' }} hover:border-brass/60 hover:bg-paper2/70 transition-colors duration-150"
                                         >
                                             <div class="flex flex-wrap items-center justify-between gap-2">
-                                                <span class="font-mono text-xs font-semibold text-ink tabular-nums">{{ $uc->case_number }}</span>
-                                                <span class="font-mono tabular-nums text-[11px] font-semibold {{ $isOverdue ? 'text-red' : 'text-amber' }}">
+                                                <span class="font-mono text-xs font-semibold text-fg-default tabular-nums">{{ $uc->case_number }}</span>
+                                                <span class="font-mono tabular-nums text-[11px] font-semibold {{ $isOverdue ? 'text-danger-fg' : 'text-warning-fg' }}">
                                                     @if ($dl)
                                                         Balasan ditunggu sampai {{ $dl->translatedFormat('d M Y') }}{{ $isOverdue ? ' (Sudah lewat)' : '' }}
                                                     @else
@@ -258,10 +289,10 @@
                                                     @endif
                                                 </span>
                                             </div>
-                                            <p class="text-sm font-medium text-ink mt-1 truncate">{{ $uc->title }}</p>
+                                            <p class="text-sm font-medium text-fg-default mt-1 truncate">{{ $uc->title }}</p>
                                             <div class="mt-2.5 flex items-center justify-between gap-2">
                                                 <x-badge-status :status="$uc->status" />
-                                                <span class="font-mono text-xs font-semibold text-ink2 tabular-nums">Rp{{ number_format((int) $uc->claim_amount, 0, ',', '.') }}</span>
+                                                <span class="font-mono text-xs font-semibold text-fg-muted tabular-nums">Rp{{ number_format((int) $uc->claim_amount, 0, ',', '.') }}</span>
                                             </div>
                                         </a>
                                     </li>
@@ -273,11 +304,14 @@
 
                 {{-- KOLOM KANAN (7 col): 3 tile ringkas + panel grafik proporsional --}}
                 <div class="lg:col-span-7 space-y-bento min-w-0">
-                    {{-- 3 tile kecil, masing-masing 1 baris mengikuti isi --}}
+                    {{-- 3 tile kecil, masing-masing 1 baris mengikuti isi (KPI triad) --}}
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-bento items-start">
                         <x-stat-card
                             label="Sedang berjalan"
                             :value="$stats['active_count']"
+                            :delta="$activeDelta"
+                            :deltaTone="$activeDeltaTone"
+                            :period="$activePeriod"
                             :hint="'Dari '.$stats['total_count'].' total masalah kamu'"
                             :meta="($statusCounts['approval'] ?? 0).' perlu setuju'"
                             actionLabel="Lihat"
@@ -294,6 +328,9 @@
                         <x-stat-card
                             label="Batas ≤ 3 hari"
                             :value="$stats['urgent_count']"
+                            :delta="$urgentDelta"
+                            :deltaTone="$urgentDeltaTone"
+                            :period="$urgentPeriod"
                             hint="Segera cek atau teruskan ke pihak lebih tinggi"
                             :meta="($statusCounts['escalate_ready'] ?? 0).' siap naik'"
                             actionLabel="Cek"
@@ -310,6 +347,9 @@
                         <x-stat-card
                             label="Surat siap kirim"
                             :value="$stats['verified_percent'].'%'"
+                            :delta="$verifiedDelta"
+                            :deltaTone="$verifiedDeltaTone"
+                            :period="$verifiedPeriod"
                             hint="Persentase surat yang sudah dicek dan aman"
                             :meta="$verifiedDraftCount.'/'.$allLatestDraftCount.' surat lolos'"
                             actionLabel="Inbox"

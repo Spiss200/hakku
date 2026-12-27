@@ -1,4 +1,5 @@
 <x-guest-layout>
+    <x-slot name="title">Lupa kata sandi</x-slot>
     <div class="mb-6">
         <p class="text-label uppercase text-brass">Pemulihan akun</p>
         <h1 class="font-display text-h1 font-semibold text-ink letterpress mt-1">Lupa kata sandi?</h1>

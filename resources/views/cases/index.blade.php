@@ -123,83 +123,42 @@
                 :actionHref="route('cases.create')"
             />
         @else
-            {{-- Mobile Card Stack (< 768px) --}}
-            <div class="md:hidden space-y-3">
+            {{-- Mobile Card Stack ala ResourceList (< 768px, jarak 12px) --}}
+            <div class="md:hidden space-y-sp3">
                 @foreach ($cases as $case)
                     @php
                         $searchBlob = implode(' ', [$case->case_number, $case->title, $case->merchant_name, $case->category]);
-                        $dl = $case->deadline_at?->copy()->setTimezone(config('app.timezone', 'Asia/Jakarta'));
-                        $isOverdue = $dl && $dl->isPast() && !in_array($case->status, ['won', 'lost'], true);
                     @endphp
-                    <article
+                    <x-case-mobile-card
+                        :case="$case"
+                        :selectable="true"
+                        :deletable="true"
                         x-show="matches(@js($searchBlob))"
-                        class="surface-l1 p-4 border-l-[3px] {{ $isOverdue ? 'border-l-red' : 'border-l-brass/60' }} space-y-3"
-                    >
-                        <div class="flex items-start justify-between gap-2">
-                            <div class="min-w-0">
-                                <span class="font-mono text-xs font-semibold text-brass tabular-nums">{{ $case->case_number }}</span>
-                                <h2 class="font-display text-base font-semibold text-ink leading-snug mt-0.5">{{ $case->title }}</h2>
-                            </div>
-                            <input
-                                type="checkbox"
-                                value="{{ $case->case_number }}"
-                                x-model="selected"
-                                aria-label="Pilih masalah {{ $case->case_number }}"
-                                class="w-5 h-5 rounded border-line text-deep focus:ring-brass shrink-0 mt-0.5"
-                            >
-                        </div>
-
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <x-badge-status :status="$case->status" />
-                            <span class="font-mono text-sm font-semibold text-ink tabular-nums">
-                                Rp{{ number_format((int) $case->claim_amount, 0, ',', '.') }}
-                            </span>
-                        </div>
-
-                        <div class="text-xs text-ink2 space-y-0.5 pt-2 border-t border-hairline">
-                            <p class="truncate">Pihak: <span class="font-medium text-ink">{{ $case->merchant_name ?: '-' }}</span></p>
-                            <p class="font-mono tabular-nums {{ $isOverdue ? 'text-red font-semibold' : 'text-ink3' }}">
-                                Batas: {{ $dl ? $dl->translatedFormat('d M Y') : '-' }}{{ $isOverdue ? ' (Sudah lewat)' : '' }}
-                            </p>
-                        </div>
-
-                        <div class="flex items-center gap-2 pt-1">
-                            <a href="{{ route('cases.show', $case->case_number) }}" class="flex-1 min-h-[44px] inline-flex items-center justify-center rounded-ctrl bg-deep text-brass3 text-xs font-semibold hover:bg-deep2 transition-colors duration-150">
-                                Buka berkas
-                            </a>
-                            <form method="POST" action="{{ route('cases.destroy', $case->case_number) }}">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="min-h-[44px] px-3.5 rounded-ctrl border border-line text-xs font-medium text-red hover:bg-red/10 transition-colors duration-150" aria-label="Arsipkan {{ $case->case_number }}">
-                                    Hapus
-                                </button>
-                            </form>
-                        </div>
-                    </article>
+                    />
                 @endforeach
             </div>
 
-            {{-- Desktop Cases Table (>= 768px) --}}
-            <div class="hidden md:block surface-l1 overflow-hidden">
-                <div class="overflow-x-auto">
+            {{-- Desktop Cases Table (>= 768px, sticky header & compact density >= 1024px) --}}
+            <div class="hidden md:block surface-l1 overflow-hidden density-compact">
+                <div class="overflow-x-auto max-h-[70vh]">
                     <table class="min-w-full text-sm text-left">
-                        <thead class="bg-card2 border-b border-line text-label uppercase text-ink3 font-sans">
+                        <thead class="sticky top-0 z-10 bg-bg-inset border-b border-border-default text-label uppercase text-fg-subtle font-sans">
                             <tr>
-                                <th class="px-4 py-3.5 w-10">
+                                <th class="px-4 py-3 density-cell w-10">
                                     <input
                                         type="checkbox"
                                         @change="toggleAll($event.target.checked)"
                                         :checked="selected.length === allNumbers.length && allNumbers.length > 0"
                                         aria-label="Pilih semua masalah"
-                                        class="w-4 h-4 rounded border-line text-deep focus:ring-brass"
+                                        class="w-4 h-4 rounded border-border-default text-deep focus:ring-brass"
                                     >
                                 </th>
-                                <th class="px-4 py-3.5">Masalah</th>
-                                <th class="px-4 py-3.5">Status</th>
-                                <th class="px-4 py-3.5">Penjual / Pihak</th>
-                                <th class="px-4 py-3.5 text-right">Jumlah diminta</th>
-                                <th class="px-4 py-3.5">Batas waktu</th>
-                                <th class="px-4 py-3.5 text-right">Aksi</th>
+                                <th class="px-4 py-3 density-cell">Masalah</th>
+                                <th class="px-4 py-3 density-cell">Status</th>
+                                <th class="px-4 py-3 density-cell">Penjual / Pihak</th>
+                                <th class="px-4 py-3 density-cell text-right">Jumlah diminta</th>
+                                <th class="px-4 py-3 density-cell">Batas waktu</th>
+                                <th class="px-4 py-3 density-cell text-right">Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -213,41 +172,41 @@
                                     x-show="matches(@js($searchBlob))"
                                     x-bind:class="selected.includes(@js($case->case_number)) ? 'bg-brass3/20' : 'hover:bg-card2'"
                                 >
-                                    <td class="px-4 py-3.5 align-top border-l-[3px] {{ $isOverdue ? 'border-l-red' : 'border-l-transparent' }}">
+                                    <td class="px-4 py-3.5 density-cell align-top border-l-[3px] {{ $isOverdue ? 'border-l-danger-fg' : 'border-l-transparent' }}">
                                         <input
                                             type="checkbox"
                                             value="{{ $case->case_number }}"
                                             x-model="selected"
                                             aria-label="Pilih masalah {{ $case->case_number }}"
-                                            class="w-4 h-4 rounded border-line text-deep focus:ring-brass mt-1"
+                                            class="w-4 h-4 rounded border-border-default text-deep focus:ring-brass mt-1"
                                         >
                                     </td>
-                                    <td class="px-4 py-3.5 align-top min-w-[240px]">
+                                    <td class="px-4 py-3.5 density-cell align-top min-w-[240px]">
                                         <a href="{{ route('cases.show', $case->case_number) }}" class="group block">
                                             <span class="font-mono text-xs font-semibold text-brass tabular-nums group-hover:underline">{{ $case->case_number }}</span>
-                                            <span class="block font-medium text-ink mt-0.5 group-hover:text-deep2">{{ $case->title }}</span>
-                                            <span class="block text-xs text-ink3 mt-0.5 font-mono tabular-nums">
+                                            <span class="block font-medium text-fg-default mt-0.5 group-hover:text-deep2">{{ $case->title }}</span>
+                                            <span class="block text-xs text-fg-subtle mt-0.5 font-mono tabular-nums">
                                                 {{ $case->evidence->count() }} bukti · {{ $case->complaints->count() }} surat
                                             </span>
                                         </a>
                                     </td>
-                                    <td class="px-4 py-3.5 align-top">
+                                    <td class="px-4 py-3.5 density-cell align-top">
                                         <x-badge-status :status="$case->status" />
                                     </td>
-                                    <td class="px-4 py-3.5 align-top text-ink2 max-w-[200px] truncate">
+                                    <td class="px-4 py-3.5 density-cell align-top text-fg-muted max-w-[200px] truncate">
                                         {{ $case->merchant_name ?: '-' }}
                                     </td>
-                                    <td class="px-4 py-3.5 align-top text-right font-mono font-medium text-ink tabular-nums whitespace-nowrap">
+                                    <td class="px-4 py-3.5 density-cell align-top text-right font-mono font-medium text-fg-default tabular-nums whitespace-nowrap">
                                         Rp{{ number_format((int) $case->claim_amount, 0, ',', '.') }}
                                     </td>
-                                    <td class="px-4 py-3.5 align-top font-mono text-xs tabular-nums whitespace-nowrap {{ $isOverdue ? 'text-red font-semibold' : 'text-ink2' }}">
+                                    <td class="px-4 py-3.5 density-cell align-top font-mono text-xs tabular-nums whitespace-nowrap {{ $isOverdue ? 'text-danger-fg font-semibold' : 'text-fg-muted' }}">
                                         {{ $dl ? $dl->translatedFormat('d M Y') : '-' }}{{ $isOverdue ? ' (Sudah lewat)' : '' }}
                                     </td>
-                                    <td class="px-4 py-3.5 align-top text-right whitespace-nowrap">
+                                    <td class="px-4 py-3.5 density-cell align-top text-right whitespace-nowrap">
                                         <div class="inline-flex items-center gap-1.5">
                                             <a
                                                 href="{{ route('cases.show', $case->case_number) }}"
-                                                class="inline-flex items-center justify-center min-h-[44px] px-3.5 py-2 rounded-ctrl bg-deep text-brass3 text-xs font-semibold hover:bg-deep2 transition-colors duration-150"
+                                                class="density-control inline-flex items-center justify-center min-h-[44px] px-3.5 py-2 rounded-ctrl bg-deep text-brass3 text-xs font-semibold hover:bg-deep2 transition-colors duration-150"
                                             >
                                                 Buka
                                             </a>
@@ -256,7 +215,7 @@
                                                 @method('DELETE')
                                                 <button
                                                     type="submit"
-                                                    class="min-h-[44px] px-3 py-2 rounded-ctrl border border-line text-xs text-red hover:bg-red/10 transition-colors duration-150"
+                                                    class="density-control min-h-[44px] px-3 py-2 rounded-ctrl border border-border-default text-xs text-danger-fg hover:bg-danger-muted transition-colors duration-150"
                                                     aria-label="Arsipkan {{ $case->case_number }}"
                                                 >
                                                     Hapus

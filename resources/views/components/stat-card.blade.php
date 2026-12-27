@@ -4,6 +4,9 @@
     'hint' => null,
     'accent' => 'brass',
     'mono' => false,
+    'delta' => null,
+    'deltaTone' => 'neutral',
+    'period' => null,
     'meta' => null,
     'actionLabel' => null,
     'actionHref' => null,
@@ -11,28 +14,36 @@
 
 @php
     $barMap = [
-        'brass' => 'border-l-brass',
-        'emerald' => 'border-l-emerald',
-        'amber' => 'border-l-amber',
+        'brass' => 'border-l-accent-bg',
+        'emerald' => 'border-l-success-fg',
+        'amber' => 'border-l-warning-fg',
         'indigo' => 'border-l-indigo',
-        'red' => 'border-l-red',
+        'red' => 'border-l-danger-fg',
         'plum' => 'border-l-plum',
     ];
     $iconMap = [
-        'brass' => 'bg-brass3/30 text-brassInk',
-        'emerald' => 'bg-emerald/10 text-emerald',
-        'amber' => 'bg-amber/10 text-amber',
+        'brass' => 'bg-brass3/30 text-accent-fg',
+        'emerald' => 'bg-success-muted text-success-fg',
+        'amber' => 'bg-warning-muted text-warning-fg',
         'indigo' => 'bg-indigo/10 text-indigo',
-        'red' => 'bg-red/10 text-red',
+        'red' => 'bg-danger-muted text-danger-fg',
         'plum' => 'bg-plum/10 text-plum',
     ];
+    $deltaClass = match ($deltaTone) {
+        'up' => 'bg-success-muted text-success-fg border-success-fg/25',
+        'down' => 'bg-danger-muted text-danger-fg border-danger-fg/25',
+        'warn' => 'bg-warning-muted text-warning-fg border-warning-fg/25',
+        default => 'bg-bg-inset text-fg-muted border-border-default',
+    };
     $leftBar = $barMap[$accent] ?? $barMap['brass'];
     $iconClass = $iconMap[$accent] ?? $iconMap['brass'];
+    $hasDelta = $delta !== null && trim((string) $delta) !== '';
+    $periodText = $period !== null && trim((string) $period) !== '' ? trim((string) $period) : 'belum ada pembanding';
 @endphp
 
-<div {{ $attributes->merge(['class' => 'surface-l1 surface-l1-hover border-l-[3px] '.$leftBar.' p-4 sm:p-5 flex flex-col gap-2.5 min-w-0 h-auto']) }}>
-    <div class="flex items-start justify-between gap-2">
-        <span class="text-label uppercase text-ink3 leading-snug">{{ $label }}</span>
+<div {{ $attributes->merge(['class' => 'surface-l1 surface-l1-hover border-l-[3px] '.$leftBar.' p-sp4 sm:p-5 flex flex-col gap-2.5 min-w-0 h-auto']) }}>
+    <div class="flex items-start justify-between gap-sp2">
+        <span class="text-label uppercase text-fg-subtle leading-snug">{{ $label }}</span>
         @if (isset($icon))
             <span class="w-8 h-8 rounded-ctrl flex items-center justify-center shrink-0 {{ $iconClass }}">
                 {{ $icon }}
@@ -40,18 +51,28 @@
         @endif
     </div>
 
-    <div class="{{ $mono ? 'font-mono' : 'font-display' }} text-[32px] leading-none font-semibold text-ink tracking-tight tabular-nums break-words">
+    <div class="{{ $mono ? 'font-mono' : 'font-display' }} text-[32px] leading-none font-semibold text-fg-default tracking-tight tabular-nums break-words">
         {{ $value }}
     </div>
 
+    {{-- H17.4 — KPI triad: delta + periode pembanding yang jujur --}}
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px]" data-kpi-triad="true">
+        @if ($hasDelta)
+            <span class="inline-flex items-center px-2 py-0.5 rounded-pill border font-mono tabular-nums font-semibold {{ $deltaClass }}">
+                {{ $delta }}
+            </span>
+        @endif
+        <span class="text-fg-subtle font-sans">{{ $periodText }}</span>
+    </div>
+
     @if ($hint)
-        <p class="text-xs text-ink2 leading-relaxed">{{ $hint }}</p>
+        <p class="text-xs text-fg-muted leading-relaxed">{{ $hint }}</p>
     @endif
 
     @if ($meta || ($actionLabel && $actionHref))
-        <div class="pt-2 border-t border-hairline flex items-center justify-between gap-2 text-[11px]">
+        <div class="pt-sp2 border-t border-hairline flex items-center justify-between gap-sp2 text-[11px]">
             @if ($meta)
-                <span class="font-mono tabular-nums text-ink3 truncate">{{ $meta }}</span>
+                <span class="font-mono tabular-nums text-fg-subtle truncate">{{ $meta }}</span>
             @endif
             @if ($actionLabel && $actionHref)
                 <a href="{{ $actionHref }}" class="font-semibold text-brass hover:underline whitespace-nowrap shrink-0">

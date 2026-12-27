@@ -1,4 +1,5 @@
 <x-guest-layout>
+    <x-slot name="title">Masuk</x-slot>
     <div class="mb-6">
         <p class="text-label uppercase text-brass">Akses akun</p>
         <h1 class="font-display text-h1 font-semibold text-ink letterpress mt-1">Masuk</h1>

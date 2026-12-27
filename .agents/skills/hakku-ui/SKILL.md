@@ -47,3 +47,11 @@ Dilarang: gradien ungu, glassmorphism generik, library chart eksternal, CDN runt
 - Tabel berubah menjadi kartu di `<768px` dengan aksi utama lengket bawah.
 - Jangan ubah glosarium bahasa manusia H12, logika verifier, gerbang consent, atau menghapus informasi teknis di panel lipat `"Lihat detail teknis"`.
 - Jangan gunakan warna saja untuk urgensi: sertakan bar kiri **dan** teks `"(Sudah lewat)"`.
+
+## 5. Standar H17 (Favicon, Token Fungsional, Kartu Mobile, KPI Triad, Keyboard)
+- **Identitas & Favicon**: `public/favicon.svg` + `npm run icons` (`scripts/generate-icons.mjs` via `sharp`) → `favicon-32.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, dan `manifest.webmanifest`. Title wajib `"{Halaman} — HAKKU"`.
+- **Token Fungsional (adopsi Primer)**: `fg.{default,muted,subtle}`, `border.{default,muted}`, `bg.{canvas,subtle,inset}`, `accent.{fg,bg}`, `danger.*`, `success.*`, `warning.*`, serta skala spasi `sp1..sp10` (`4/8/12/16/24/32/40px`). Gunakan pada komponen baru/ubah.
+- **Kartu Mobile (`<x-case-mobile-card />`)**: 5 baris wajib (ikon 20px + judul `line-clamp-2` 15px; nomor kasus + pihak; rail mini 7 tahap + `"Tahap {n} dari 7"`; chip tenggat berikon jam + `"(Sudah lewat)"`; nominal kiri + tombol aksi eksplisit kanan). Jarak `12px` (`space-y-sp3`), target sentuh `>= 44px`.
+- **KPI Triad (adopsi Tremor)**: setiap `<x-stat-card />` memuat nilai utama, delta (bila ada), periode pembanding tertulis (jujur `"belum ada pembanding"` bila tidak ada baseline), dan 1 kalimat konteks.
+- **Kepadatan (adopsi shadcn)**: tabel desktop `>= 1024px` memakai `.density-compact` (kontrol 32px, `thead` sticky); mobile `< 768px` tetap `>= 44px`.
+- **Jalur Keyboard**: `Tab` menjangkau filter, checkbox, tautan judul, tombol aksi eksplisit, `<summary>` panel detail teknis (`Enter`/`Space`), batang grafik (`tabindex="0"` + `Enter`/`Space`), serta modal persetujuan (`Space` centang izin, `Esc` tutup).

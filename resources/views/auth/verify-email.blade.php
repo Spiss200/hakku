@@ -1,4 +1,5 @@
 <x-guest-layout>
+    <x-slot name="title">Konfirmasi email</x-slot>
     <div class="mb-6">
         <p class="text-label uppercase text-brass">Konfirmasi email</p>
         <h1 class="font-display text-h1 font-semibold text-ink letterpress mt-1">Cek email kamu</h1>

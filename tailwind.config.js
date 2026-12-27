@@ -34,6 +34,40 @@ export default {
                 indigo: '#2F54C9',
                 amber: '#B26A05',
                 plum: '#8E4585',
+                // H17.2 — Token fungsional (adopsi Primer; memetakan palet yang sudah ada)
+                fg: {
+                    default: '#152830',
+                    muted: '#3D5560',
+                    subtle: '#6B7F88',
+                },
+                border: {
+                    default: '#D8CDB6',
+                    muted: '#E7DECB',
+                },
+                bg: {
+                    canvas: '#F6F1E6',
+                    subtle: '#FFFDF6',
+                    inset: '#FBF7EC',
+                },
+                accent: {
+                    fg: '#2A1F08',
+                    bg: '#D9B45B',
+                },
+                danger: {
+                    fg: '#C0392B',
+                    muted: 'rgba(192, 57, 43, 0.12)',
+                    emphasis: '#C0392B',
+                },
+                success: {
+                    fg: '#177E5B',
+                    muted: 'rgba(23, 126, 91, 0.12)',
+                    emphasis: '#177E5B',
+                },
+                warning: {
+                    fg: '#B26A05',
+                    muted: 'rgba(178, 106, 5, 0.12)',
+                    emphasis: '#B26A05',
+                },
             },
             fontFamily: {
                 display: ['Bitter', 'Zilla Slab', 'Roboto Slab', 'Georgia', 'serif'],
@@ -51,6 +85,13 @@ export default {
             spacing: {
                 bento: '20px',
                 section: '32px',
+                sp1: '4px',
+                sp2: '8px',
+                sp3: '12px',
+                sp4: '16px',
+                sp6: '24px',
+                sp8: '32px',
+                sp10: '40px',
             },
             borderRadius: {
                 hakku: '16px',
