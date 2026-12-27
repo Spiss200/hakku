@@ -240,4 +240,43 @@ class UiVisualSystemTest extends TestCase
             ])
             ->assertSessionHasErrors('consent');
     }
+
+    public function test_h16_typography_replaces_old_fonts_and_letter_body_uses_mono(): void
+    {
+        $tailwind = file_get_contents(base_path('tailwind.config.js'));
+        $appJs = file_get_contents(base_path('resources/js/app.js'));
+        $packageJson = file_get_contents(base_path('package.json'));
+
+        // Tidak boleh ada referensi font lama di tailwind.config.js, resources/js/app.js, dan package.json
+        foreach ([$tailwind, $appJs, $packageJson] as $content) {
+            $this->assertDoesNotMatchRegularExpression('/fraunces|plus[- ]jakarta|jetbrains|caveat/i', (string) $content);
+        }
+
+        // Tidak boleh ada referensi font lama di seluruh resources/
+        $rii = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(base_path('resources')));
+        foreach ($rii as $file) {
+            if (! $file->isFile()) {
+                continue;
+            }
+            $content = (string) file_get_contents($file->getPathname());
+            $this->assertDoesNotMatchRegularExpression(
+                '/fraunces|plus[- ]jakarta|jetbrains/i',
+                $content,
+                "Font lama ditemukan di {$file->getPathname()}"
+            );
+        }
+
+        // fontFamily baru + fallback wajib terdaftar
+        $this->assertStringContainsString("'Bitter'", (string) $tailwind);
+        $this->assertStringContainsString("'Zilla Slab'", (string) $tailwind);
+        $this->assertStringContainsString("'Public Sans'", (string) $tailwind);
+        $this->assertStringContainsString("'IBM Plex Sans'", (string) $tailwind);
+        $this->assertStringContainsString("'Courier Prime'", (string) $tailwind);
+        $this->assertStringContainsString("'IBM Plex Mono'", (string) $tailwind);
+
+        // Badan surat pengaduan wajib memakai kelas mono + tabular-nums
+        $letterView = file_get_contents(base_path('resources/views/components/letter.blade.php'));
+        $this->assertStringContainsString('data-letter-body="true"', (string) $letterView);
+        $this->assertStringContainsString('font-mono tabular-nums', (string) $letterView);
+    }
 }

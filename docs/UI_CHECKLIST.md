@@ -24,7 +24,7 @@
 
 ## 3. Detail Masalah (`/kasus/{caseNumber}`)
 - [ ] Rail progres horizontal **7 tahap** tampil di atas; tahap aktif ditonjolkan dengan warna ink gelap & angka kuningan, tahap selesai bertanda centang hijau.
-- [ ] Header menampilkan maksimal **2 badge** (status + tahap), judul Fraunces dengan letterpress halus, dan 1 tombol aksi utama.
+- [ ] Header menampilkan maksimal **2 badge** (status + tahap), judul Bitter dengan letterpress halus, dan 1 tombol aksi utama.
 - [ ] Pada surat yang lulus pemeriksaan, **segel kuningan** bundar tampil bersama `"Sudah dicek — aman dikirim"`.
 - [ ] Di ponsel (`< 768px`), aksi utama menempel di bawah layar tanpa menutupi isi terakhir.
 - [ ] Modal **Setujui & Kirim**: tombol kirim tetap nonaktif sampai checkbox *"Saya sudah membaca surat ini. AI yang menyusun, saya yang menyetujui dan mengirim."* dicentang.
@@ -34,7 +34,7 @@
 - [ ] **320px / 360px / 768px / 1280px**: tidak ada overflow horizontal pada landing maupun form auth.
 - [ ] Desktop (`>= 1024px`): layout **dua panel** — kiri ink gelap (brand HAKKU, segel kuningan, kalimat nilai, 3 langkah), kanan kartu kertas untuk form.
 - [ ] Mobile (`320/360/390px`): panel ink menjadi header ringkas di atas, form satu kolom rapi.
-- [ ] Judul memakai font display Fraunces, label small-caps jelas, input tinggi `>= 46px` (`font-size >= 16px` di ponsel), tombol utama berwarna kuningan (`bg-brass2`).
+- [ ] Judul memakai font display Bitter, label small-caps jelas, input tinggi `>= 46px` (`font-size >= 16px` di ponsel), tombol utama berwarna kuningan (`bg-brass2`).
 - [ ] Semua label tetap Bahasa Indonesia (tanpa sisa label Inggris).
 
 ## 5. Aksesibilitas, Motion, & Konsistensi

@@ -15,9 +15,9 @@
         </svg>
     </span>
     @if (!$compact)
-        <span class="min-w-0">
+        <span class="min-w-0 font-mono tabular-nums">
             <span class="block text-label uppercase text-brassInk/80">Segel Pemeriksaan</span>
-            <span class="block text-xs font-semibold text-emerald leading-tight mt-0.5">{{ $label }}</span>
+            <span class="block text-xs font-bold text-emerald leading-tight mt-0.5">{{ $label }}</span>
         </span>
     @endif
 </div>

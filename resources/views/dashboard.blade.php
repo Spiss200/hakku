@@ -384,7 +384,7 @@
                                     transform="rotate(-90 14 {{ $padT + ($plotH / 2) }})"
                                     text-anchor="middle"
                                     font-size="10.5"
-                                    font-family="Plus Jakarta Sans, sans-serif"
+                                    font-family="Public Sans, IBM Plex Sans, system-ui, sans-serif"
                                     font-weight="700"
                                     fill="#6B7F88"
                                 >Jumlah laporan</text>
@@ -410,7 +410,7 @@
                                         y="{{ $yGrid + 4 }}"
                                         text-anchor="end"
                                         font-size="11"
-                                        font-family="JetBrains Mono, monospace"
+                                        font-family="Courier Prime, IBM Plex Mono, Courier New, monospace"
                                         fill="#6B7F88"
                                         class="tabular-nums"
                                     >{{ $tickVal }}</text>
@@ -431,7 +431,7 @@
                                     y="{{ max(13, round($avgY - 5, 1)) }}"
                                     text-anchor="end"
                                     font-size="10"
-                                    font-family="JetBrains Mono, monospace"
+                                    font-family="Courier Prime, IBM Plex Mono, Courier New, monospace"
                                     font-weight="700"
                                     fill="#A97E22"
                                 >rata-rata ({{ $avgFmt }})</text>
@@ -492,8 +492,8 @@
                                             y="{{ round($y - 6, 1) }}"
                                             text-anchor="middle"
                                             font-size="11.5"
-                                            font-family="JetBrains Mono, monospace"
-                                            font-weight="600"
+                                            font-family="Courier Prime, IBM Plex Mono, Courier New, monospace"
+                                            font-weight="700"
                                             fill="#152830"
                                             class="tabular-nums"
                                         >{{ $val }}</text>
@@ -502,7 +502,7 @@
                                             y="{{ $svgH - 18 }}"
                                             text-anchor="middle"
                                             font-size="11"
-                                            font-family="Plus Jakarta Sans, sans-serif"
+                                            font-family="Public Sans, IBM Plex Sans, system-ui, sans-serif"
                                             font-weight="600"
                                             fill="#3D5560"
                                         >{{ $meta['label'] }}</text>

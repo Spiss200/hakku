@@ -20,6 +20,10 @@
         background-position: 0 0, 10px 14px, 0 0;
     }
 
+    .font-mono {
+        font-variant-numeric: tabular-nums;
+    }
+
     :focus-visible {
         outline: 2px solid #A97E22;
         outline-offset: 2px;

@@ -36,9 +36,9 @@ export default {
                 plum: '#8E4585',
             },
             fontFamily: {
-                display: ['Fraunces', ...defaultTheme.fontFamily.serif],
-                sans: ['Plus Jakarta Sans', ...defaultTheme.fontFamily.sans],
-                mono: ['JetBrains Mono', ...defaultTheme.fontFamily.mono],
+                display: ['Bitter', 'Zilla Slab', 'Roboto Slab', 'Georgia', 'serif'],
+                sans: ['Public Sans', 'IBM Plex Sans', 'system-ui', 'sans-serif'],
+                mono: ['Courier Prime', 'IBM Plex Mono', 'Courier New', 'monospace'],
             },
             fontSize: {
                 display: ['3.5rem', { lineHeight: '1.05', letterSpacing: '-0.02em', fontWeight: '600' }],

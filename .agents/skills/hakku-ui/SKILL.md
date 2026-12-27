@@ -18,11 +18,12 @@ Dilarang: gradien ungu, glassmorphism generik, library chart eksternal, CDN runt
   - *Catatan Tailwind v3:* warna di atas berupa hex datar (bukan shade map `100..900`), gunakan opacity modifier seperti `bg-emerald/30` bukan `text-emerald-100`.
 - **Radius**: `card` / `hakku` = `16px`, `ctrl` = `11px`, `pill` = `999px`.
 - **Spasi**: `bento` = `20px`, `section` = `32px`. Padding kartu `p-4 sm:p-6` (`16px` mobile, `24px` desktop).
-- **Tipografi**:
-  - `font-display` (`Fraunces`): `text-display` (`56px/1.05`), `text-display-sm` (`48px/1.05`), `text-h1` (`34px/1.1`), `text-h2` (`22px/1.25`)
-  - `font-sans` (`Plus Jakarta Sans`): `text-body` (`14.5px/1.6`), `text-label` (`10.5px/1.2`, uppercase, `tracking-[0.14em]`, `font-extrabold`)
-  - `font-mono` (`JetBrains Mono`): nomor kasus, tanggal, dan **semua nominal rupiah**
-  - **Wajib**: tambahkan `tabular-nums` pada seluruh angka dan kolom uang.
+- **Tipografi (H16.0 — otentik berkas & surat resmi)**:
+  - `font-display` (`Bitter`, fallback `'Zilla Slab', 'Roboto Slab', Georgia, serif`): judul halaman, judul seksi, angka display besar (`text-display` `56px/1.05`, `text-display-sm` `48px/1.05`, `text-h1` `34px/1.1`, `text-h2` `22px/1.25`).
+  - `font-sans` (`Public Sans`, fallback `'IBM Plex Sans', system-ui, sans-serif`): seluruh body, label, tombol, form, navigasi (`text-body` `14.5px/1.6`, `text-label` `10.5px/1.2`, uppercase, `tracking-[0.14em]`, `font-extrabold`).
+  - `font-mono` (`Courier Prime`, fallback `'IBM Plex Mono', 'Courier New', monospace`): nomor kasus, tanggal, **semua nominal rupiah**, **badan surat pengaduan**, dan **teks stempel/segel**.
+  - Catatan margin (bila ditambahkan di H16.6) memakai `Courier Prime` italic + rotasi halus + panah SVG (bukan font tulisan tangan / Caveat).
+  - **Wajib**: `font-variant-numeric: tabular-nums` pada seluruh angka, kolom uang, tanggal, dan `.font-mono`.
 
 ## 2. Lapisan Permukaan (`resources/css/app.css`)
 - **L0**: `bg-paper` + grain radial sangat halus lokal (tanpa CDN).
