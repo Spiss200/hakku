@@ -23,7 +23,7 @@
         default => 'border-l-accent-bg',
     };
 
-    // Urutan 7 tahap untuk rail progres mini
+    // Sumbu 1: Status berkas (7 tahap)
     $stageOrder = [
         'need_evidence' => 1,
         'drafting' => 2,
@@ -36,7 +36,17 @@
     $totalStages = 7;
     $stepNum = $stageOrder[$case->status] ?? 1;
 
-    // Chip tenggat dengan ikon jam
+    // Sumbu 2: Jalur eskalasi (dari data kasus / fakta)
+    $escStageKey = (string) ($case->current_stage ?: 'merchant');
+    $escStageLabel = \App\Services\CaseStateMachine::stageLabel($escStageKey);
+    $escStepNum = is_numeric($case->facts['step'] ?? null) ? max(1, (int) $case->facts['step']) : 1;
+    $escSummary = match ($case->status) {
+        'won' => "Selesai pada jalur: {$escStageLabel}",
+        'lost' => "Ditutup pada jalur: {$escStageLabel}",
+        default => "Jalur eskalasi: Tahap {$escStepNum} · {$escStageLabel}",
+    };
+
+    // Chip tenggat dengan ikon jam (pendek 1 baris + tanggal di sebelahnya)
     $deadlineChipClass = match (true) {
         $isOverdue => 'bg-danger-muted text-danger-fg border-danger-fg/30',
         $isSoon => 'bg-warning-muted text-warning-fg border-warning-fg/30',
@@ -60,7 +70,7 @@
         $deadlineLabel = 'Ditutup';
     }
 
-    // Label tombol aksi eksplisit sesuai status
+    // Label tombol aksi eksplisit sesuai status (tanpa tombol Hapus di grup ini)
     $actionLabel = match ($case->status) {
         'need_evidence' => 'Lengkapi bukti',
         'approval' => 'Setujui',
@@ -76,12 +86,13 @@
 @endphp
 
 <article
+    @if ($deletable) x-data="{ menuOpen: false, confirmDelete: false }" @keydown.escape.window="menuOpen = false; confirmDelete = false" @endif
     {{ $attributes->merge([
-        'class' => 'relative surface-l1 surface-l1-hover border-l-[3px] '.$railClass.' p-sp4 flex flex-col gap-sp3 min-w-0',
+        'class' => 'relative surface-l1 surface-l1-hover active:scale-[0.98] border-l-[3px] '.$railClass.' p-sp4 flex flex-col gap-sp3 min-w-0',
         'data-mobile-case-card' => 'true',
     ]) }}
 >
-    {{-- Baris 1: Ikon jenis berkas (20px) + JUDUL MASALAH (clamp 2 baris, 15px semibold) --}}
+    {{-- Baris 1: Ikon jenis berkas (20px) + JUDUL MASALAH (clamp 2 baris, 15px semibold) + menu ⋯ --}}
     <div class="flex items-start gap-sp3 min-w-0">
         <span class="w-9 h-9 rounded-ctrl bg-bg-inset border border-border-muted text-fg-muted flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">
             @switch($case->category)
@@ -107,15 +118,48 @@
             </a>
         </div>
 
-        @if ($selectable)
-            <input
-                type="checkbox"
-                value="{{ $case->case_number }}"
-                x-model="selected"
-                aria-label="Pilih masalah {{ $case->case_number }}"
-                class="relative z-10 w-5 h-5 rounded border-border-default text-deep focus:ring-brass shrink-0 mt-1"
-            >
-        @endif
+        <div class="relative z-20 flex items-center gap-1 shrink-0">
+            @if ($selectable)
+                <input
+                    type="checkbox"
+                    value="{{ $case->case_number }}"
+                    x-model="selected"
+                    aria-label="Pilih masalah {{ $case->case_number }}"
+                    class="w-5 h-5 rounded border-border-default text-deep focus:ring-brass shrink-0"
+                >
+            @endif
+
+            @if ($deletable)
+                <div class="relative" @click.outside="menuOpen = false">
+                    <button
+                        type="button"
+                        @click="menuOpen = !menuOpen"
+                        :aria-expanded="menuOpen.toString()"
+                        aria-label="Menu lainnya {{ $case->case_number }}"
+                        class="min-w-[44px] min-h-[44px] -mr-2 -my-2 inline-flex items-center justify-center rounded-ctrl text-fg-subtle hover:text-fg-default hover:bg-bg-inset transition-colors duration-120"
+                    >
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                            <circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>
+                        </svg>
+                    </button>
+                    <div
+                        x-show="menuOpen"
+                        x-cloak
+                        x-transition.opacity.duration.120ms
+                        class="absolute right-0 mt-1 w-44 surface-l1 p-1.5 z-30 shadow-lift"
+                    >
+                        <button
+                            type="button"
+                            @click="menuOpen = false; confirmDelete = true"
+                            class="w-full min-h-[44px] px-3 py-2 rounded-ctrl flex items-center gap-2 text-xs font-semibold text-danger-fg hover:bg-danger-muted transition-colors duration-120"
+                        >
+                            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m-9 0l1 14h8l1-14"/></svg>
+                            <span>Hapus berkas</span>
+                        </button>
+                    </div>
+                </div>
+            @endif
+        </div>
     </div>
 
     {{-- Baris 2: Nomor kasus (mono 11px) · nama pihak --}}
@@ -125,61 +169,75 @@
         <span class="truncate">{{ $case->merchant_name ?: 'Pihak belum diisi' }}</span>
     </p>
 
-    {{-- Baris 3: Rail progres mini 7 tahap + label "Tahap {n} dari {total}" --}}
-    <div class="space-y-1">
-        <div class="flex items-center gap-1" role="progressbar" aria-valuenow="{{ $stepNum }}" aria-valuemin="1" aria-valuemax="{{ $totalStages }}" aria-label="Tahap {{ $stepNum }} dari {{ $totalStages }}">
+    {{-- Baris 3: Mini segmented progress 7 strip BERLABEL "Status berkas" + sumbu "Jalur eskalasi" --}}
+    <div class="space-y-1.5">
+        <div class="flex items-center gap-1" role="progressbar" aria-valuenow="{{ $stepNum }}" aria-valuemin="1" aria-valuemax="{{ $totalStages }}" aria-label="Status berkas: {{ $stepNum }} dari {{ $totalStages }}">
             @for ($seg = 1; $seg <= $totalStages; $seg++)
                 <span class="h-1.5 flex-1 rounded-pill {{ $seg < $stepNum ? 'bg-success-fg' : ($seg === $stepNum ? ($case->status === 'lost' ? 'bg-danger-fg' : 'bg-deep') : 'bg-border-muted') }}"></span>
             @endfor
         </div>
-        <div class="flex items-center justify-between gap-2 text-[11px] text-fg-subtle">
-            <span class="font-mono tabular-nums">Tahap {{ $stepNum }} dari {{ $totalStages }}</span>
-            <span>{{ \App\Services\CaseStateMachine::label($case->status) }}</span>
+        <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[11px]">
+            <span class="font-mono tabular-nums text-fg-muted">
+                <span class="font-sans font-semibold text-fg-default">Status berkas</span> {{ $stepNum }}/{{ $totalStages }} · {{ \App\Services\CaseStateMachine::label($case->status) }}
+            </span>
+            <span class="text-fg-subtle font-sans">{{ $escSummary }}</span>
         </div>
     </div>
 
-    {{-- Baris 4: Chip tenggat berikon jam ("Lewat {n} hari" / "Sisa {n} hari") + tanggal --}}
+    {{-- Baris 4: Chip tenggat pendek 1 baris + tanggal di sebelahnya --}}
     @if ($deadlineLabel !== null)
-        <div class="flex flex-wrap items-center gap-sp2">
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-pill border text-[11px] font-semibold font-mono tabular-nums {{ $deadlineChipClass }}">
+        <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-pill border text-[11px] font-semibold font-mono tabular-nums whitespace-nowrap {{ $deadlineChipClass }}">
                 <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
                 <span>{{ $deadlineLabel }}</span>
-                @if ($dl)
-                    <span class="opacity-80">· {{ $dl->translatedFormat('d M Y') }}</span>
-                @endif
-                @if ($isOverdue)
-                    <span>(Sudah lewat)</span>
-                @endif
             </span>
+            @if ($dl)
+                <span class="font-mono tabular-nums text-[11px] text-fg-subtle whitespace-nowrap">{{ $dl->translatedFormat('d M Y') }}</span>
+            @endif
+            @if ($isOverdue)
+                <span class="sr-only">(Sudah lewat)</span>
+            @endif
         </div>
     @endif
 
-    {{-- Baris 5: Nominal (mono tabular, kiri) + tombol aksi eksplisit (kanan) --}}
+    {{-- Baris 5: Nominal (mono tabular, kiri) + SATU tombol aksi eksplisit (kanan; tanpa Hapus) --}}
     <div class="pt-sp2 border-t border-hairline flex items-center justify-between gap-sp2">
         <span class="font-mono text-sm font-bold text-fg-default tabular-nums shrink-0">
             Rp{{ number_format((int) $case->claim_amount, 0, ',', '.') }}
         </span>
 
-        <div class="relative z-10 flex items-center gap-sp2 shrink-0">
+        <div class="relative z-10 flex items-center shrink-0" data-primary-cta-group="true">
             <a
                 href="{{ route('cases.show', $case->case_number) }}"
-                class="min-h-[44px] px-4 py-2 inline-flex items-center justify-center rounded-ctrl text-xs font-semibold shadow-soft transition-colors duration-150 whitespace-nowrap {{ $actionBtnClass }}"
+                class="hakku-btn-primary active:scale-[0.98] min-h-[44px] px-4 py-2 inline-flex items-center justify-center rounded-ctrl text-xs font-semibold shadow-soft whitespace-nowrap {{ $actionBtnClass }}"
             >
                 {{ $actionLabel }}
             </a>
-            @if ($deletable)
+        </div>
+    </div>
+
+    {{-- Konfirmasi hapus di dalam kartu (bukan di grup CTA utama) --}}
+    @if ($deletable)
+        <div
+            x-show="confirmDelete"
+            x-cloak
+            class="relative z-20 p-3 rounded-ctrl bg-danger-muted border border-danger-fg/30 flex flex-wrap items-center justify-between gap-2 text-xs"
+            role="alertdialog"
+            aria-label="Konfirmasi arsipkan {{ $case->case_number }}"
+        >
+            <span class="font-medium text-fg-default">Arsipkan {{ $case->case_number }}?</span>
+            <div class="flex items-center gap-2">
+                <button type="button" @click="confirmDelete = false" class="min-h-[44px] px-3 rounded-ctrl border border-border-default bg-bg-subtle text-fg-muted font-medium">
+                    Batal
+                </button>
                 <form method="POST" action="{{ route('cases.destroy', $case->case_number) }}">
                     @csrf
                     @method('DELETE')
-                    <button
-                        type="submit"
-                        class="min-h-[44px] min-w-[44px] px-3 inline-flex items-center justify-center rounded-ctrl border border-border-default bg-bg-subtle text-xs font-medium text-danger-fg hover:bg-danger-muted transition-colors duration-150"
-                        aria-label="Arsipkan {{ $case->case_number }}"
-                    >
-                        Hapus
+                    <button type="submit" class="min-h-[44px] px-3 rounded-ctrl bg-danger-emphasis text-white font-semibold hover:opacity-90">
+                        Ya, hapus
                     </button>
                 </form>
-            @endif
+            </div>
         </div>
-    </div>
+    @endif
 </article>

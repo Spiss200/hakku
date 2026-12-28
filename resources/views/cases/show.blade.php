@@ -27,6 +27,11 @@
             : (is_numeric($case->facts['step'] ?? null) ? (int) $case->facts['step'] : 1);
         $stageHeading = \App\Services\CaseStateMachine::stageHeading($currentStageKey, $activeStepNum);
         $stageLabel = \App\Services\CaseStateMachine::stageLabel($currentStageKey);
+        $escalationBadgeText = match ($case->status) {
+            'won' => "Selesai pada jalur: {$stageLabel}",
+            'lost' => "Ditutup pada jalur: {$stageLabel}",
+            default => "Jalur eskalasi · {$stageHeading}",
+        };
         $statusSentence = \App\Services\CaseStateMachine::sentence((string) $case->status);
         $hasNextStage = isset($ladderSteps[$currentStageIdx + 1]);
         $canEscalate = $case->status === 'sent' && $hasNextStage;
@@ -61,43 +66,83 @@
             $isDeadlineOverdue = $deadlineWib && $deadlineWib->isPast() && !in_array($case->status, ['won', 'lost'], true);
         @endphp
 
-        <nav aria-label="Progres berkas 7 tahap" class="surface-l1 px-4 py-3.5 overflow-x-auto">
-            <ol class="flex items-center justify-between gap-2 min-w-[520px]">
-                @foreach ($progressStages as $idx => $ps)
-                    @php
-                        $isCurrent = $ps['key'] === $case->status;
-                        $isDone = $idx < $activeStagePos && !($case->status === 'lost' && $ps['key'] === 'won');
-                    @endphp
-                    <li class="flex-1 flex items-center gap-2 min-w-0" @if($isCurrent) aria-current="step" @endif>
-                        <div class="flex items-center gap-2 shrink-0">
-                            <span class="w-6 h-6 rounded-pill text-[11px] font-mono font-bold tabular-nums flex items-center justify-center border transition-colors duration-180 ease-hakku-standard {{ $isCurrent ? 'hakku-rail-active bg-deep text-brass3 border-brass2' : ($isDone ? 'hakku-rail-step bg-emerald text-white border-emerald' : 'bg-card2 text-ink3 border-line') }}" @if($isDone) style="animation-delay: {{ $idx * 70 }}ms;" @endif>
-                                @if ($isDone)
-                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
-                                @else
-                                    {{ $idx + 1 }}
-                                @endif
-                            </span>
-                            <span class="text-xs whitespace-nowrap {{ $isCurrent ? 'font-bold text-ink' : ($isDone ? 'font-medium text-emerald' : 'text-ink3') }}">
-                                {{ $ps['label'] }}
-                            </span>
-                        </div>
-                        @if (!$loop->last)
-                            <span class="flex-1 h-[2px] rounded-pill origin-left {{ $isDone ? 'hakku-rail-step bg-emerald/60' : 'bg-line2' }}" @if($isDone) style="animation-delay: {{ ($idx * 70) + 35 }}ms;" @endif aria-hidden="true"></span>
-                        @endif
-                    </li>
-                @endforeach
-            </ol>
+        <nav aria-label="Progres berkas 7 tahap" class="surface-l1 px-4 py-3.5" x-data="{ showAllSteps: false }">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-pill bg-deep text-brass3 font-mono text-[11px] font-bold tabular-nums">
+                    Status berkas {{ $activeStagePos + 1 }}/7 · {{ \App\Services\CaseStateMachine::label($case->status) }}
+                </span>
+                <button
+                    type="button"
+                    @click="showAllSteps = !showAllSteps"
+                    class="sm:hidden min-h-[36px] px-2.5 text-xs font-semibold text-brass hover:underline"
+                    x-text="showAllSteps ? 'Tutup daftar' : 'Lihat 7 tahap'"
+                >Lihat 7 tahap</button>
+            </div>
+
+            {{-- Desktop (>=640px) & expanded mobile: daftar 7 tahap lengkap dengan label jelas (tidak terpotong "N...") --}}
+            <div class="hidden sm:block hakku-scroll-fade overflow-x-auto">
+                <ol class="flex items-center justify-between gap-2 min-w-[540px] px-1">
+                    @foreach ($progressStages as $idx => $ps)
+                        @php
+                            $isCurrent = $ps['key'] === $case->status;
+                            $isDone = $idx < $activeStagePos && !($case->status === 'lost' && $ps['key'] === 'won');
+                        @endphp
+                        <li class="flex-1 flex items-center gap-2 min-w-0" @if($isCurrent) aria-current="step" @endif>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span class="w-6 h-6 rounded-pill text-[11px] font-mono font-bold tabular-nums flex items-center justify-center border transition-colors duration-180 ease-hakku-standard {{ $isCurrent ? 'hakku-rail-active bg-deep text-brass3 border-brass2' : ($isDone ? 'hakku-rail-step bg-emerald text-white border-emerald' : 'bg-card2 text-ink3 border-line') }}" @if($isDone) style="animation-delay: {{ $idx * 70 }}ms;" @endif>
+                                    @if ($isDone)
+                                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
+                                    @else
+                                        {{ $idx + 1 }}
+                                    @endif
+                                </span>
+                                <span class="text-xs whitespace-nowrap {{ $isCurrent ? 'font-bold text-ink' : ($isDone ? 'font-medium text-emerald' : 'text-ink3') }}">
+                                    {{ $ps['label'] }}
+                                </span>
+                            </div>
+                            @if (!$loop->last)
+                                <span class="flex-1 h-[2px] rounded-pill origin-left {{ $isDone ? 'hakku-rail-step bg-emerald/60' : 'bg-line2' }}" @if($isDone) style="animation-delay: {{ ($idx * 70) + 35 }}ms;" @endif aria-hidden="true"></span>
+                            @endif
+                        </li>
+                    @endforeach
+                </ol>
+            </div>
+
+            {{-- Mobile ringkas: 7 strip progress + daftar vertikal bila dibuka --}}
+            <div class="sm:hidden space-y-2">
+                <div class="flex items-center gap-1" role="progressbar" aria-valuenow="{{ $activeStagePos + 1 }}" aria-valuemin="1" aria-valuemax="7" aria-label="Status berkas {{ $activeStagePos + 1 }} dari 7">
+                    @foreach ($progressStages as $idx => $ps)
+                        @php
+                            $isCurrent = $ps['key'] === $case->status;
+                            $isDone = $idx < $activeStagePos && !($case->status === 'lost' && $ps['key'] === 'won');
+                        @endphp
+                        <span class="h-2 flex-1 rounded-pill {{ $isDone ? 'bg-emerald' : ($isCurrent ? ($case->status === 'lost' ? 'bg-red' : 'bg-deep') : 'bg-line2') }}"></span>
+                    @endforeach
+                </div>
+                <ol x-show="showAllSteps" x-cloak class="space-y-1.5 pt-2 border-t border-hairline text-xs">
+                    @foreach ($progressStages as $idx => $ps)
+                        @php
+                            $isCurrent = $ps['key'] === $case->status;
+                            $isDone = $idx < $activeStagePos && !($case->status === 'lost' && $ps['key'] === 'won');
+                        @endphp
+                        <li class="flex items-center gap-2 {{ $isCurrent ? 'font-bold text-ink' : ($isDone ? 'text-emerald' : 'text-ink3') }}">
+                            <span class="font-mono tabular-nums w-4">{{ $idx + 1 }}.</span>
+                            <span>{{ $ps['label'] }}</span>
+                        </li>
+                    @endforeach
+                </ol>
+            </div>
         </nav>
 
         {{-- Ringkasan atas: maks. 2 badge + 1 kalimat status + 1 tombol aksi utama --}}
         <section class="surface-l1 p-5 sm:p-6 border-l-[3px] {{ $isDeadlineOverdue ? 'border-l-red' : 'border-l-brass' }} space-y-4">
             <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
                 <div class="space-y-2.5 min-w-0">
-                    {{-- Maksimal 2 badge terlihat di header (status + tahap) --}}
+                    {{-- Maksimal 2 badge terlihat di header (Status berkas + Jalur eskalasi) --}}
                     <div class="flex flex-wrap items-center gap-2">
                         <x-badge-status :status="$case->status" size="md" />
                         <span class="inline-flex items-center px-3 py-1.5 rounded-pill border border-line bg-paper2 text-xs font-medium text-ink2 whitespace-nowrap">
-                            {{ $stageHeading }}
+                            {{ $escalationBadgeText }}
                         </span>
                     </div>
 
@@ -226,21 +271,32 @@
             </section>
         @endif
 
-        {{-- Panel utama Surat Pengaduan & Persetujuan --}}
+        {{-- H18.6 — Lima kartu menu detail kasus (grid 2 kolom desktop, 1 kolom mobile) --}}
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start" data-case-menu-grid="true">
+        {{-- Panel utama 1: Surat Pengaduan & Persetujuan --}}
         @if ($latestComplaint)
-            <details class="bg-card border border-line rounded-hakku shadow-soft group" @if($needsDraftOpen) open @endif>
+            <details class="lg:col-span-2 surface-l1 group" @if($needsDraftOpen) open @endif>
                 <summary class="px-5 py-4 cursor-pointer list-none flex items-center justify-between gap-3 min-h-[44px]">
-                    <div class="min-w-0">
-                        <h3 class="font-display text-lg font-semibold text-ink">
-                            Surat pengaduan
-                            <span class="font-mono text-xs font-normal text-ink3 ml-1">versi {{ $latestComplaint->version }}</span>
-                        </h3>
-                        <p class="text-xs mt-0.5 {{ $hasPassingVerdict ? 'text-emerald font-medium' : 'text-red font-medium' }}">
-                            {{ $hasPassingVerdict ? 'Sudah dicek — aman dikirim' : 'Belum bisa dikirim — ada yang perlu diperbaiki' }}
-                        </p>
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="w-9 h-9 rounded-ctrl bg-bg-inset border border-border-muted text-brass flex items-center justify-center shrink-0" aria-hidden="true">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+                        </span>
+                        <div class="min-w-0">
+                            <h3 class="font-display text-lg font-semibold text-ink">
+                                Surat pengaduan
+                            </h3>
+                            <p class="text-xs mt-0.5 {{ $hasPassingVerdict ? 'text-emerald font-medium' : 'text-red font-medium' }}">
+                                {{ $hasPassingVerdict ? 'Sudah dicek — aman dikirim' : 'Belum bisa dikirim — ada yang perlu diperbaiki' }}
+                            </p>
+                        </div>
                     </div>
-                    <span class="text-xs font-medium text-ink3 shrink-0 group-open:hidden">Buka</span>
-                    <span class="text-xs font-medium text-ink3 shrink-0 hidden group-open:inline">Tutup</span>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span class="px-2.5 py-0.5 rounded-pill font-mono text-[11px] font-semibold tabular-nums border {{ $hasPassingVerdict ? 'bg-success-muted text-success-fg border-success-fg/25' : 'bg-danger-muted text-danger-fg border-danger-fg/25' }}">
+                            v{{ $latestComplaint->version }} · {{ $hasPassingVerdict ? 'Aman' : 'Perlu cek' }}
+                        </span>
+                        <span class="text-xs font-medium text-ink3 group-open:hidden">Buka</span>
+                        <span class="text-xs font-medium text-ink3 hidden group-open:inline">Tutup</span>
+                    </div>
                 </summary>
 
                 <div class="px-5 pb-5 pt-2 border-t border-line2 space-y-5">
@@ -355,16 +411,21 @@
                 </div>
             </details>
         @else
-            <section class="bg-card border border-line rounded-hakku p-6 shadow-soft flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                    <h3 class="font-display text-base font-semibold text-ink">Belum ada surat pengaduan</h3>
-                    <p class="text-sm text-ink2 mt-0.5">
-                        Lengkapi bukti yang diperlukan lalu tekan <strong>Susun surat bantuan</strong>.
-                    </p>
+            <section class="lg:col-span-2 surface-l1 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-start gap-3">
+                    <span class="w-9 h-9 rounded-ctrl bg-bg-inset border border-border-muted text-brass flex items-center justify-center shrink-0" aria-hidden="true">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+                    </span>
+                    <div>
+                        <h3 class="font-display text-base font-semibold text-ink">Surat pengaduan</h3>
+                        <p class="text-sm text-ink2 mt-0.5">
+                            Belum ada surat. Lengkapi bukti lalu tekan <strong>Susun surat bantuan</strong>.
+                        </p>
+                    </div>
                 </div>
                 <form method="POST" action="{{ route('cases.run', $case->case_number) }}" @submit="start()" class="shrink-0">
                     @csrf
-                    <button type="submit" :disabled="isDrafting" class="hakku-btn-primary min-h-[44px] px-4 py-2 rounded-ctrl border border-line bg-card2 text-sm font-semibold text-ink hover:bg-paper2 disabled:opacity-70">
+                    <button type="submit" :disabled="isDrafting" class="hakku-btn-primary active:scale-[0.98] min-h-[44px] px-4 py-2 rounded-ctrl border border-line bg-card2 text-sm font-semibold text-ink hover:bg-paper2 disabled:opacity-70">
                         <span x-show="!isDrafting">Susun surat bantuan</span>
                         <span x-show="isDrafting" x-cloak x-text="currentLabel">Menyusun surat…</span>
                     </button>
@@ -372,15 +433,25 @@
             </section>
         @endif
 
-        {{-- Panel lipat 1: Jalur pengaduan & batas waktu --}}
-        <details class="bg-card border border-line rounded-hakku shadow-soft group" @if($needsLadderOpen) open @endif>
-            <summary class="px-5 py-4 cursor-pointer list-none flex items-center justify-between gap-2 min-h-[44px]">
-                <div>
-                    <h3 class="font-display text-base font-semibold text-ink">Jalur pengaduan &amp; batas waktu</h3>
-                    <p class="text-xs text-ink3">Urutan pihak yang dihubungi bila masalah belum selesai</p>
+        {{-- Panel lipat 2: Jalur pengaduan & batas waktu --}}
+        <details class="surface-l1 group" @if($needsLadderOpen) open @endif>
+            <summary class="px-5 py-4 cursor-pointer list-none flex items-center justify-between gap-3 min-h-[44px]">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span class="w-9 h-9 rounded-ctrl bg-bg-inset border border-border-muted text-plum flex items-center justify-center shrink-0" aria-hidden="true">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16M7 15l4-4 3 3 5-6"/></svg>
+                    </span>
+                    <div class="min-w-0">
+                        <h3 class="font-display text-base font-semibold text-ink">Jalur pengaduan &amp; batas waktu</h3>
+                        <p class="text-xs text-ink3 truncate">Urutan pihak pada jalur eskalasi</p>
+                    </div>
                 </div>
-                <span class="text-xs font-medium text-ink3 group-open:hidden">Buka</span>
-                <span class="text-xs font-medium text-ink3 hidden group-open:inline">Tutup</span>
+                <div class="flex items-center gap-2 shrink-0">
+                    <span class="px-2.5 py-0.5 rounded-pill bg-bg-inset border border-border-default font-mono text-[11px] font-semibold tabular-nums text-fg-muted">
+                        {{ count($ladderSteps) }} jalur
+                    </span>
+                    <span class="text-xs font-medium text-ink3 group-open:hidden">Buka</span>
+                    <span class="text-xs font-medium text-ink3 hidden group-open:inline">Tutup</span>
+                </div>
             </summary>
             <div class="px-5 pb-5 border-t border-line2 pt-4">
                 <x-escalation-ladder
@@ -392,15 +463,25 @@
             </div>
         </details>
 
-        {{-- Panel lipat 2: Kronologi & Bukti --}}
-        <details id="panel-bukti" class="bg-card border border-line rounded-hakku shadow-soft group" @if($needsEvidenceOpen) open @endif>
-            <summary class="px-5 py-4 cursor-pointer list-none flex items-center justify-between gap-2 min-h-[44px]">
-                <div>
-                    <h3 class="font-display text-base font-semibold text-ink">Kronologi &amp; bukti ({{ $case->evidence->count() }})</h3>
-                    <p class="text-xs text-ink3">Cerita kejadian dan dokumen pendukung yang kamu lampirkan</p>
+        {{-- Panel lipat 3: Kronologi & Bukti --}}
+        <details id="panel-bukti" class="surface-l1 group" @if($needsEvidenceOpen) open @endif>
+            <summary class="px-5 py-4 cursor-pointer list-none flex items-center justify-between gap-3 min-h-[44px]">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span class="w-9 h-9 rounded-ctrl bg-bg-inset border border-border-muted text-indigo flex items-center justify-center shrink-0" aria-hidden="true">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
+                    </span>
+                    <div class="min-w-0">
+                        <h3 class="font-display text-base font-semibold text-ink">Kronologi &amp; bukti</h3>
+                        <p class="text-xs text-ink3 truncate">Cerita kejadian dan dokumen pendukung</p>
+                    </div>
                 </div>
-                <span class="text-xs font-medium text-ink3 group-open:hidden">Buka</span>
-                <span class="text-xs font-medium text-ink3 hidden group-open:inline">Tutup</span>
+                <div class="flex items-center gap-2 shrink-0">
+                    <span class="px-2.5 py-0.5 rounded-pill bg-bg-inset border border-border-default font-mono text-[11px] font-semibold tabular-nums text-fg-muted">
+                        {{ $case->evidence->count() }} berkas
+                    </span>
+                    <span class="text-xs font-medium text-ink3 group-open:hidden">Buka</span>
+                    <span class="text-xs font-medium text-ink3 hidden group-open:inline">Tutup</span>
+                </div>
             </summary>
 
             <div class="px-5 pb-5 border-t border-line2 pt-4 space-y-6">
@@ -460,72 +541,93 @@
             </div>
         </details>
 
-        {{-- Panel lipat 3: Riwayat persetujuan & versi surat --}}
-        @if ($case->approvals->isNotEmpty() || $case->complaints->count() > 1)
-            <details class="bg-card border border-line rounded-hakku shadow-soft group">
-                <summary class="px-5 py-4 cursor-pointer list-none flex items-center justify-between gap-2 min-h-[44px]">
-                    <div>
+        {{-- Panel lipat 4: Riwayat persetujuan & versi surat --}}
+        <details class="surface-l1 group">
+            <summary class="px-5 py-4 cursor-pointer list-none flex items-center justify-between gap-3 min-h-[44px]">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span class="w-9 h-9 rounded-ctrl bg-bg-inset border border-border-muted text-emerald flex items-center justify-center shrink-0" aria-hidden="true">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                    </span>
+                    <div class="min-w-0">
                         <h3 class="font-display text-base font-semibold text-ink">Riwayat persetujuan &amp; versi surat</h3>
-                        <p class="text-xs text-ink3">{{ $case->approvals->count() }} catatan keputusan · {{ $case->complaints->count() }} versi surat</p>
+                        <p class="text-xs text-ink3 truncate">Catatan keputusan manusia &amp; perubahan versi</p>
                     </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <span class="px-2.5 py-0.5 rounded-pill bg-bg-inset border border-border-default font-mono text-[11px] font-semibold tabular-nums text-fg-muted">
+                        {{ $case->approvals->count() }} catatan
+                    </span>
                     <span class="text-xs font-medium text-ink3 group-open:hidden">Buka</span>
                     <span class="text-xs font-medium text-ink3 hidden group-open:inline">Tutup</span>
-                </summary>
-                <div class="px-5 pb-5 border-t border-line2 pt-4 space-y-4">
-                    @if ($case->approvals->isNotEmpty())
-                        <ul class="space-y-2.5">
-                            @foreach ($case->approvals->sortByDesc('created_at') as $approval)
-                                <li class="p-3 rounded-xl border border-line2 bg-card2 text-xs space-y-1">
-                                    <div class="flex items-center justify-between gap-2">
-                                        <span class="font-semibold uppercase {{ $approval->decision === 'approved' ? 'text-emerald' : 'text-red' }}">
-                                            {{ $approval->decision === 'approved' ? 'Disetujui' : 'Ditolak' }}
-                                        </span>
-                                        <span class="font-mono text-ink3">
-                                            {{ $approval->decided_at?->copy()->setTimezone($tz)->translatedFormat('d M Y H:i') }} WIB
-                                        </span>
-                                    </div>
-                                    @if ($approval->consent_text)
-                                        <p class="text-ink2 italic">"{{ $approval->consent_text }}"</p>
-                                    @endif
-                                    @if ($approval->notes)
-                                        <p class="text-ink2">Catatan: {{ $approval->notes }}</p>
-                                    @endif
+                </div>
+            </summary>
+            <div class="px-5 pb-5 border-t border-line2 pt-4 space-y-4">
+                @if ($case->approvals->isEmpty() && $case->complaints->count() <= 1)
+                    <p class="text-xs text-ink3">Belum ada catatan persetujuan atau perubahan versi surat.</p>
+                @endif
+                @if ($case->approvals->isNotEmpty())
+                    <ul class="space-y-2.5">
+                        @foreach ($case->approvals->sortByDesc('created_at') as $approval)
+                            <li class="p-3 rounded-xl border border-line2 bg-card2 text-xs space-y-1">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="font-semibold uppercase {{ $approval->decision === 'approved' ? 'text-emerald' : 'text-red' }}">
+                                        {{ $approval->decision === 'approved' ? 'Disetujui' : 'Ditolak' }}
+                                    </span>
+                                    <span class="font-mono text-ink3">
+                                        {{ $approval->decided_at?->copy()->setTimezone($tz)->translatedFormat('d M Y H:i') }} WIB
+                                    </span>
+                                </div>
+                                @if ($approval->consent_text)
+                                    <p class="text-ink2 italic">"{{ $approval->consent_text }}"</p>
+                                @endif
+                                @if ($approval->notes)
+                                    <p class="text-ink2">Catatan: {{ $approval->notes }}</p>
+                                @endif
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+
+                @if ($case->complaints->count() > 1)
+                    <div class="pt-3 border-t border-line2">
+                        <h4 class="text-xs font-semibold uppercase tracking-wider text-ink3 mb-2">Semua versi surat</h4>
+                        <ul class="space-y-1.5 text-xs">
+                            @foreach ($case->complaints->sortByDesc('version') as $cmp)
+                                <li class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg bg-paper2/60 border border-line2">
+                                    <span class="font-mono font-semibold text-ink">versi {{ $cmp->version }} · {{ \App\Services\CaseStateMachine::stageLabel((string) $cmp->recipient_stage) }}</span>
+                                    <span class="{{ $cmp->is_verified ? 'text-emerald' : 'text-ink3' }}">
+                                        {{ $cmp->is_verified ? 'Sudah dicek' : 'Belum dicek ulang' }}
+                                        @if ($cmp->sent_at)
+                                            · dikirim {{ $cmp->sent_at->copy()->setTimezone($tz)->translatedFormat('d M Y') }}
+                                        @endif
+                                    </span>
                                 </li>
                             @endforeach
                         </ul>
-                    @endif
+                    </div>
+                @endif
+            </div>
+        </details>
 
-                    @if ($case->complaints->count() > 1)
-                        <div class="pt-3 border-t border-line2">
-                            <h4 class="text-xs font-semibold uppercase tracking-wider text-ink3 mb-2">Semua versi surat</h4>
-                            <ul class="space-y-1.5 text-xs">
-                                @foreach ($case->complaints->sortByDesc('version') as $cmp)
-                                    <li class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg bg-paper2/60 border border-line2">
-                                        <span class="font-mono font-semibold text-ink">versi {{ $cmp->version }} · {{ \App\Services\CaseStateMachine::stageLabel((string) $cmp->recipient_stage) }}</span>
-                                        <span class="{{ $cmp->is_verified ? 'text-emerald' : 'text-ink3' }}">
-                                            {{ $cmp->is_verified ? 'Sudah dicek' : 'Belum dicek ulang' }}
-                                            @if ($cmp->sent_at)
-                                                · dikirim {{ $cmp->sent_at->copy()->setTimezone($tz)->translatedFormat('d M Y') }}
-                                            @endif
-                                        </span>
-                                    </li>
-                                @endforeach
-                            </ul>
-                        </div>
-                    @endif
+        {{-- Panel lipat 5: Lihat detail teknis (kalem/sekunder, TETAP ada & bisa dibuka) --}}
+        <details class="rounded-card border border-line2 bg-card2/75 group">
+            <summary class="px-5 py-4 cursor-pointer list-none flex items-center justify-between gap-3 min-h-[44px] text-ink2 hover:text-ink transition-colors duration-150">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span class="w-9 h-9 rounded-ctrl bg-paper2 border border-line2 text-ink3 flex items-center justify-center shrink-0" aria-hidden="true">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>
+                    </span>
+                    <div class="min-w-0">
+                        <h3 class="font-display text-base font-medium text-ink2">Lihat detail teknis</h3>
+                        <p class="text-xs text-ink3 truncate">Riwayat kerja AI, provider, versi, kode pemeriksaan</p>
+                    </div>
                 </div>
-            </details>
-        @endif
-
-        {{-- Panel lipat 4: Lihat detail teknis (lapisan kedua untuk juri — informasi TIDAK dihapus) --}}
-        <details class="bg-card border border-line rounded-hakku shadow-soft group">
-            <summary class="px-5 py-4 cursor-pointer list-none flex items-center justify-between gap-2 min-h-[44px]">
-                <div>
-                    <h3 class="font-display text-base font-semibold text-ink">Lihat detail teknis</h3>
-                    <p class="text-xs text-ink3">Riwayat kerja AI, sumber penyusun, versi surat, dan kode pemeriksaan</p>
+                <div class="flex items-center gap-2 shrink-0">
+                    <span class="px-2.5 py-0.5 rounded-pill bg-paper2 border border-line2 font-mono text-[11px] font-medium tabular-nums text-ink3">
+                        {{ count(is_array($case->tool_log) ? $case->tool_log : []) }} langkah
+                    </span>
+                    <span class="text-xs font-medium text-ink3 group-open:hidden">Buka</span>
+                    <span class="text-xs font-medium text-ink3 hidden group-open:inline">Tutup</span>
                 </div>
-                <span class="text-xs font-medium text-ink3 group-open:hidden">Buka</span>
-                <span class="text-xs font-medium text-ink3 hidden group-open:inline">Tutup</span>
             </summary>
 
             <div class="px-5 pb-5 border-t border-line2 pt-4 space-y-5">
@@ -575,7 +677,7 @@
                     <p class="text-[11px] text-ink3">
                         Dasar hukum aktif: <span class="font-mono">{{ $rulePack['slug'] ?? '-' }}</span> (ringkasan internal, bukan kutipan verbatim).
                     </p>
-                    <form method="POST" action="{{ route('cases.run', $case->case_number) }}">
+                    <form method="POST" action="{{ route('cases.run', $case->case_number) }}" @submit="start()">
                         @csrf
                         <button type="submit" class="min-h-[44px] px-4 py-2 rounded-ctrl border border-line bg-card2 text-xs font-semibold text-ink hover:bg-paper2 transition-colors duration-150">
                             Susun surat bantuan ulang
@@ -584,6 +686,7 @@
                 </div>
             </div>
         </details>
+        </div>{{-- /case-menu-grid --}}
 
         {{-- Sticky Bottom Primary Action on Mobile (< 768px) --}}
         @if ($canSendOnly || $canApprove || $needsEvidenceOpen || $canEscalate)

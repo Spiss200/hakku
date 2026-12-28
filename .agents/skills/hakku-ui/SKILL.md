@@ -64,3 +64,11 @@ Dilarang: gradien ungu, glassmorphism generik, library chart eksternal, CDN runt
 - **Segel & Rail**: `.brass-seal-stamp` settle di `-6deg` (hover `-4deg`); `.hakku-rail-step` stagger `70ms`; `.hakku-rail-active::after` berdenyut tepat **2 siklus**.
 - **Kedalaman**: shadow dua lapis (ambient + key light) + inner top hairline `1px` pada L1/L3; vignette + noise tipis pada `.surface-l3`; `.surface-l3-ambient` berjalan 1 siklus lambat `20s`.
 - **Modal & Toast**: backdrop `180ms`, panel `scale .96→1` `240ms`, exit `120ms`; toast slide-in bawah `240ms` + progress hairline `scaleX` (tidak auto-dismiss bila ada aksi `Urungkan` atau error).
+
+## 7. Standar H18 (Error Bertema, Sumbu Status vs Eskalasi, Filter Popover, Progress Ring, Toggle Sandi)
+- **Pengaman `/logout` & Error Bertema**: `GET /logout` (di `routes/web.php`) hanya me-redirect ke `/login` tanpa melakukan logout; aksi logout tetap `POST` + CSRF. Seluruh `403/404/405/419/422/429/500/503` memakai `<x-guest-layout>` tanpa stack trace.
+- **Pemisahan Sumbu**: selalu bedakan **`Status berkas`** (7 status alur) dari **`Jalur eskalasi`** (kanal aktif / `"Selesai pada jalur: {kanal}"`).
+- **Grafik Responsif**: `<640px` batang horizontal dengan label lengkap (`hakku-h-bar`), `>=640px` batang vertikal; keduanya memakai `data-chart-bar="true"`.
+- **Filter & Destructive Action (`/kasus`)**: chips status 1 baris scroll horizontal (`.hakku-scroll-fade`); filter sekunder di popover desktop / bottom sheet mobile; tombol `Hapus` hanya di menu `⋯` dengan konfirmasi, dilarang sejajar dengan grup CTA utama (`data-primary-cta-group="true"`).
+- **Progress Ring & Toggle Sandi**: `<x-stat-card progressRing="..." />` untuk KPI persentase (`easeOutExpo` count-up `600ms`); `<x-password-toggle-input />` dipakai di `login`, `register`, `reset-password`, dan `confirm-password`.
+- **Footer Disclaimer**: 1 baris ringkas + ikon `ⓘ` Alpine (`aria-expanded`) yang membuka teks lengkap.

@@ -17,16 +17,16 @@
     </head>
     <body class="font-sans bg-paper text-ink antialiased overflow-x-hidden">
         <div class="min-h-screen flex flex-col justify-between">
-            <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 flex items-center">
+            <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-10 flex items-center">
                 <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-bento lg:gap-8 items-center">
-                    {{-- Panel kiri: ink gelap dengan gradien ambient halus (header ringkas di mobile, panel penuh di desktop) --}}
-                    <section class="lg:col-span-5 surface-l3 surface-l3-ambient p-6 sm:p-8 text-paper flex flex-col justify-between gap-6 hakku-reveal">
-                        <div class="space-y-5">
+                    {{-- Panel kiri: ink gelap (header ringkas di mobile & viewport pendek <700px) --}}
+                    <section class="lg:col-span-5 surface-l3 surface-l3-ambient auth-hero-compact p-5 sm:p-8 text-paper flex flex-col justify-between gap-5 hakku-reveal">
+                        <div class="space-y-4">
                             <a href="/" class="inline-flex items-center gap-3 group min-h-[44px]">
                                 <x-brass-seal :compact="true" label="Segel HAKKU" />
                                 <span>
                                     <span class="block font-display text-2xl font-semibold tracking-tight text-paper leading-none">HAKKU</span>
-                                    <span class="block text-label uppercase text-brass3/85 mt-1">Berkas Hak Konsumen</span>
+                                    <span class="block text-label uppercase text-brass3 mt-1">Berkas Hak Konsumen</span>
                                 </span>
                             </a>
 
@@ -34,29 +34,31 @@
                                 <h2 class="font-display text-h2 sm:text-[26px] font-semibold leading-snug text-paper">
                                     Urus pengaduan hak konsumen dengan lebih tenang dan rapi.
                                 </h2>
-                                <p class="text-sm text-paper/75 leading-relaxed hidden sm:block">
+                                <p class="auth-hero-sub text-sm text-paper/85 leading-relaxed hidden sm:block">
                                     Kumpulkan bukti, susun surat dengan rujukan dasar hukum, dan pastikan surat hanya dikirim setelah kamu sendiri yang menyetujuinya.
                                 </p>
                             </div>
                         </div>
 
-                        {{-- 3 langkah cara kerja (reveal berurutan di desktop) --}}
-                        <ol class="hidden lg:block space-y-3.5 pt-5 border-t border-brass2/25 text-sm text-paper/85">
-                            <li class="flex items-start gap-3 hakku-reveal" style="animation-delay: 80ms;">
-                                <span class="w-6 h-6 rounded-pill bg-brass2 text-brassInk font-mono text-xs font-bold tabular-nums flex items-center justify-center shrink-0 mt-0.5">1</span>
+                        {{-- 3 langkah cara kerja dengan garis penghubung vertikal --}}
+                        <ol class="auth-hero-steps hidden lg:block relative space-y-3.5 pt-5 border-t border-brass2/25 text-sm text-paper/90">
+                            <li class="relative flex items-start gap-3 hakku-reveal" style="animation-delay: 80ms;">
+                                <span class="relative z-10 w-6 h-6 rounded-pill bg-brass2 text-brassInk font-mono text-xs font-bold tabular-nums flex items-center justify-center shrink-0 mt-0.5">1</span>
+                                <span class="absolute left-[11px] top-7 bottom-[-14px] w-px bg-brass2/40" aria-hidden="true"></span>
                                 <span>Ceritakan masalah dan lampirkan bukti pendukungmu.</span>
                             </li>
-                            <li class="flex items-start gap-3 hakku-reveal" style="animation-delay: 160ms;">
-                                <span class="w-6 h-6 rounded-pill bg-brass2 text-brassInk font-mono text-xs font-bold tabular-nums flex items-center justify-center shrink-0 mt-0.5">2</span>
+                            <li class="relative flex items-start gap-3 hakku-reveal" style="animation-delay: 160ms;">
+                                <span class="relative z-10 w-6 h-6 rounded-pill bg-brass2 text-brassInk font-mono text-xs font-bold tabular-nums flex items-center justify-center shrink-0 mt-0.5">2</span>
+                                <span class="absolute left-[11px] top-7 bottom-[-14px] w-px bg-brass2/40" aria-hidden="true"></span>
                                 <span>AI menyusun surat, sistem mengecek kecocokan bukti &amp; dasar hukum.</span>
                             </li>
-                            <li class="flex items-start gap-3 hakku-reveal" style="animation-delay: 240ms;">
-                                <span class="w-6 h-6 rounded-pill bg-brass2 text-brassInk font-mono text-xs font-bold tabular-nums flex items-center justify-center shrink-0 mt-0.5">3</span>
+                            <li class="relative flex items-start gap-3 hakku-reveal" style="animation-delay: 240ms;">
+                                <span class="relative z-10 w-6 h-6 rounded-pill bg-brass2 text-brassInk font-mono text-xs font-bold tabular-nums flex items-center justify-center shrink-0 mt-0.5">3</span>
                                 <span>Kamu membaca surat, mencentang persetujuan, lalu mengirim bertahap.</span>
                             </li>
                         </ol>
 
-                        <p class="hidden lg:block text-[11px] text-paper/55 leading-relaxed">
+                        <p class="auth-hero-sub hidden lg:block text-[11px] text-paper/75 leading-relaxed">
                             Prototipe lomba · data dummy · bukan nasihat hukum.
                         </p>
                     </section>
@@ -70,8 +72,24 @@
                 </div>
             </main>
 
-            <footer class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-6 pt-2 text-xs text-ink3 text-center lg:text-left">
-                Prototipe lomba dengan data contoh (dummy). Dasar hukum di dalam aplikasi adalah ringkasan internal, bukan nasihat hukum.
+            <footer class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-5 pt-2 text-xs text-ink3" x-data="{ disclaimerOpen: false }">
+                <div class="flex items-center justify-center lg:justify-start gap-1.5">
+                    <span>Prototipe lomba (data contoh) · <strong>bukan nasihat hukum</strong>.</span>
+                    <button
+                        type="button"
+                        @click="disclaimerOpen = !disclaimerOpen"
+                        :aria-expanded="disclaimerOpen.toString()"
+                        aria-label="Buka penjelasan lengkap catatan hukum"
+                        class="min-w-[44px] min-h-[44px] -my-2 inline-flex items-center justify-center rounded-pill text-ink2 hover:text-brass shrink-0"
+                    >
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>
+                        </svg>
+                    </button>
+                </div>
+                <p x-show="disclaimerOpen" x-cloak class="mt-1.5 text-center lg:text-left text-xs text-ink2 leading-relaxed">
+                    Prototipe lomba dengan data contoh (dummy). Dasar hukum di dalam aplikasi adalah ringkasan internal, bukan kutipan verbatim undang-undang, dan bukan nasihat hukum.
+                </p>
             </footer>
         </div>
     </body>
