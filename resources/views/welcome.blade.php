@@ -57,7 +57,7 @@
                             HAKKU membantu kamu mengumpulkan bukti, menyusun surat pengaduan dengan rujukan dasar hukum, mengecek keamanannya, dan memastikan surat hanya dikirim setelah kamu menyetujuinya.
                         </p>
                         <div class="flex flex-wrap items-center gap-3 pt-2">
-                            <a href="{{ route('login') }}" class="inline-flex items-center justify-center min-h-[46px] px-6 py-3 rounded-ctrl bg-brass2 text-brassInk text-sm font-semibold hover:bg-brass3 shadow-soft transition-colors duration-150">
+                            <a href="{{ route('login') }}" class="hakku-btn-primary inline-flex items-center justify-center min-h-[46px] px-6 py-3 rounded-ctrl bg-brass2 text-brassInk text-sm font-semibold hover:bg-brass3 shadow-soft">
                                 Masuk ke akun demo
                             </a>
                             @if (Route::has('register'))
@@ -68,8 +68,8 @@
                         </div>
                     </div>
 
-                    {{-- Panel ink gelap: 3 langkah cara kerja --}}
-                    <div class="lg:col-span-5 surface-l3 p-6 sm:p-8 text-paper space-y-5 hakku-reveal" style="animation-delay: 80ms;">
+                    {{-- Panel ink gelap: 3 langkah cara kerja dengan ambient halus --}}
+                    <div class="lg:col-span-5 surface-l3 surface-l3-ambient p-6 sm:p-8 text-paper space-y-5 hakku-reveal" style="animation-delay: 80ms;">
                         <div class="flex items-center justify-between gap-3">
                             <div>
                                 <p class="text-label uppercase text-brass3/85">Alur berkas</p>
@@ -78,15 +78,15 @@
                             <span class="font-mono text-xs tabular-nums px-2.5 py-1 rounded-pill border border-brass2/30 bg-deep3 text-brass3">3 langkah</span>
                         </div>
                         <ol class="space-y-4 text-sm text-paper/85">
-                            <li class="flex items-start gap-3">
+                            <li class="flex items-start gap-3 hakku-reveal" style="animation-delay: 120ms;">
                                 <span class="w-7 h-7 rounded-pill bg-brass2 text-brassInk font-mono text-xs font-bold tabular-nums flex items-center justify-center shrink-0 mt-0.5">1</span>
                                 <span>Ceritakan masalah dan lampirkan bukti pendukungmu.</span>
                             </li>
-                            <li class="flex items-start gap-3">
+                            <li class="flex items-start gap-3 hakku-reveal" style="animation-delay: 200ms;">
                                 <span class="w-7 h-7 rounded-pill bg-brass2 text-brassInk font-mono text-xs font-bold tabular-nums flex items-center justify-center shrink-0 mt-0.5">2</span>
                                 <span>AI membantu menyusun surat dan sistem mengecek kecocokan bukti serta dasar hukum.</span>
                             </li>
-                            <li class="flex items-start gap-3">
+                            <li class="flex items-start gap-3 hakku-reveal" style="animation-delay: 280ms;">
                                 <span class="w-7 h-7 rounded-pill bg-brass2 text-brassInk font-mono text-xs font-bold tabular-nums flex items-center justify-center shrink-0 mt-0.5">3</span>
                                 <span>Kamu membaca surat, mencentang persetujuan, lalu mengirim lewat jalur bertahap.</span>
                             </li>

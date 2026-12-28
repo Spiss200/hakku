@@ -100,9 +100,23 @@ export default {
                 pill: '999px',
             },
             boxShadow: {
-                soft: '0 2px 12px -2px rgba(12, 33, 41, 0.06), 0 1px 3px rgba(12, 40, 48, 0.04)',
-                lift: '0 14px 32px -10px rgba(12, 33, 41, 0.16), 0 2px 6px rgba(12, 33, 41, 0.06)',
-                hero: '0 18px 40px -16px rgba(12, 33, 41, 0.45), inset 0 1px 0 rgba(240, 212, 138, 0.18)',
+                soft: '0 6px 20px -8px rgba(12, 33, 41, 0.12), 0 1px 2px rgba(12, 33, 41, 0.06)',
+                lift: '0 18px 38px -14px rgba(12, 33, 41, 0.22), 0 3px 8px rgba(12, 33, 41, 0.08)',
+                hero: '0 22px 46px -18px rgba(12, 33, 41, 0.52), 0 4px 12px -4px rgba(12, 33, 41, 0.28), inset 0 1px 0 rgba(240, 212, 138, 0.24)',
+                'brass-glow': '0 10px 24px -10px rgba(169, 126, 34, 0.45), 0 2px 6px rgba(42, 31, 8, 0.12)',
+            },
+            // HOTFIX-2.UI (U1) — Token gerak resmi
+            transitionDuration: {
+                120: '120ms',
+                180: '180ms',
+                240: '240ms',
+                420: '420ms',
+                700: '700ms',
+            },
+            transitionTimingFunction: {
+                'hakku-standard': 'cubic-bezier(0.22, 1, 0.36, 1)',
+                'hakku-entrance': 'cubic-bezier(0.16, 1, 0.3, 1)',
+                'hakku-exit': 'cubic-bezier(0.4, 0, 1, 1)',
             },
         },
     },

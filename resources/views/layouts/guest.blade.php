@@ -19,8 +19,8 @@
         <div class="min-h-screen flex flex-col justify-between">
             <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 flex items-center">
                 <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-bento lg:gap-8 items-center">
-                    {{-- Panel kiri: ink gelap (header ringkas di mobile, panel penuh di desktop) --}}
-                    <section class="lg:col-span-5 surface-l3 p-6 sm:p-8 text-paper flex flex-col justify-between gap-6 hakku-reveal">
+                    {{-- Panel kiri: ink gelap dengan gradien ambient halus (header ringkas di mobile, panel penuh di desktop) --}}
+                    <section class="lg:col-span-5 surface-l3 surface-l3-ambient p-6 sm:p-8 text-paper flex flex-col justify-between gap-6 hakku-reveal">
                         <div class="space-y-5">
                             <a href="/" class="inline-flex items-center gap-3 group min-h-[44px]">
                                 <x-brass-seal :compact="true" label="Segel HAKKU" />
@@ -40,17 +40,17 @@
                             </div>
                         </div>
 
-                        {{-- 3 langkah cara kerja (ringkas di desktop) --}}
+                        {{-- 3 langkah cara kerja (reveal berurutan di desktop) --}}
                         <ol class="hidden lg:block space-y-3.5 pt-5 border-t border-brass2/25 text-sm text-paper/85">
-                            <li class="flex items-start gap-3">
+                            <li class="flex items-start gap-3 hakku-reveal" style="animation-delay: 80ms;">
                                 <span class="w-6 h-6 rounded-pill bg-brass2 text-brassInk font-mono text-xs font-bold tabular-nums flex items-center justify-center shrink-0 mt-0.5">1</span>
                                 <span>Ceritakan masalah dan lampirkan bukti pendukungmu.</span>
                             </li>
-                            <li class="flex items-start gap-3">
+                            <li class="flex items-start gap-3 hakku-reveal" style="animation-delay: 160ms;">
                                 <span class="w-6 h-6 rounded-pill bg-brass2 text-brassInk font-mono text-xs font-bold tabular-nums flex items-center justify-center shrink-0 mt-0.5">2</span>
                                 <span>AI menyusun surat, sistem mengecek kecocokan bukti &amp; dasar hukum.</span>
                             </li>
-                            <li class="flex items-start gap-3">
+                            <li class="flex items-start gap-3 hakku-reveal" style="animation-delay: 240ms;">
                                 <span class="w-6 h-6 rounded-pill bg-brass2 text-brassInk font-mono text-xs font-bold tabular-nums flex items-center justify-center shrink-0 mt-0.5">3</span>
                                 <span>Kamu membaca surat, mencentang persetujuan, lalu mengirim bertahap.</span>
                             </li>

@@ -55,3 +55,12 @@ Dilarang: gradien ungu, glassmorphism generik, library chart eksternal, CDN runt
 - **KPI Triad (adopsi Tremor)**: setiap `<x-stat-card />` memuat nilai utama, delta (bila ada), periode pembanding tertulis (jujur `"belum ada pembanding"` bila tidak ada baseline), dan 1 kalimat konteks.
 - **Kepadatan (adopsi shadcn)**: tabel desktop `>= 1024px` memakai `.density-compact` (kontrol 32px, `thead` sticky); mobile `< 768px` tetap `>= 44px`.
 - **Jalur Keyboard**: `Tab` menjangkau filter, checkbox, tautan judul, tombol aksi eksplisit, `<summary>` panel detail teknis (`Enter`/`Space`), batang grafik (`tabindex="0"` + `Enter`/`Space`), serta modal persetujuan (`Space` centang izin, `Esc` tutup).
+
+## 6. Motion, Kedalaman, & Skeleton Proses Agen (HOTFIX-2.UI)
+- **Token Gerak (`tailwind.config.js`)**: durasi `120`/`180`/`240`/`420`/`700ms`; easing `hakku-standard` `cubic-bezier(.22,1,.36,1)`, `hakku-entrance` `cubic-bezier(.16,1,.3,1)`, `hakku-exit` `cubic-bezier(.4,0,1,1)`.
+- **Guard Performa**: hanya animasikan `transform` dan `opacity` (plus `stroke-dashoffset` untuk sparkline SVG). Dilarang menganimasikan `width`/`height`/`top`/`left`/`background-position`. Tidak ada animasi loop tak henti kecuali shimmer skeleton saat loading (`hakku-skeleton-bar`).
+- **Count-up (`hakkuCountUp`)**: SSR wajib merender nilai akhir asli di dalam HTML; Alpine menganimasikan `0 → target` (`600ms`) dan mendarat tepat di nilai asli. Saat `prefers-reduced-motion: reduce`, langsung tampilkan nilai akhir.
+- **Skeleton Jujur (`<x-draft-skeleton />` + `hakkuDraftProgress`)**: berbentuk surat resmi dengan shimmer GPU (`translateX`), teks status jujur (`"Menyusun surat…"`, `"Memeriksa kutipan…"`), tanpa persentase palsu.
+- **Segel & Rail**: `.brass-seal-stamp` settle di `-6deg` (hover `-4deg`); `.hakku-rail-step` stagger `70ms`; `.hakku-rail-active::after` berdenyut tepat **2 siklus**.
+- **Kedalaman**: shadow dua lapis (ambient + key light) + inner top hairline `1px` pada L1/L3; vignette + noise tipis pada `.surface-l3`; `.surface-l3-ambient` berjalan 1 siklus lambat `20s`.
+- **Modal & Toast**: backdrop `180ms`, panel `scale .96→1` `240ms`, exit `120ms`; toast slide-in bawah `240ms` + progress hairline `scaleX` (tidak auto-dismiss bila ada aksi `Urungkan` atau error).

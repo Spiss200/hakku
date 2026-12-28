@@ -31,7 +31,7 @@
     x-init="$watch('show', value => {
         if (value) {
             document.body.classList.add('overflow-y-hidden');
-            {{ $attributes->has('focusable') ? 'setTimeout(() => firstFocusable().focus(), 100)' : '' }}
+            {{ $attributes->has('focusable') ? 'setTimeout(() => firstFocusable()?.focus(), 100)' : '' }}
         } else {
             document.body.classList.remove('overflow-y-hidden');
         }
@@ -40,8 +40,8 @@
     x-on:close-modal.window="$event.detail == '{{ $name }}' ? show = false : null"
     x-on:close.stop="show = false"
     x-on:keydown.escape.window="show = false"
-    x-on:keydown.tab.prevent="$event.shiftKey || nextFocusable().focus()"
-    x-on:keydown.shift.tab.prevent="prevFocusable().focus()"
+    x-on:keydown.tab.prevent="$event.shiftKey || nextFocusable()?.focus()"
+    x-on:keydown.shift.tab.prevent="prevFocusable()?.focus()"
     x-show="show"
     x-cloak
     class="fixed inset-0 overflow-y-auto px-4 py-6 sm:px-0 z-50"
@@ -50,12 +50,12 @@
 >
     <div
         x-show="show"
-        class="fixed inset-0 transform transition-all"
+        class="fixed inset-0 transition-opacity"
         x-on:click="show = false"
-        x-transition:enter="ease-out duration-200"
+        x-transition:enter="ease-hakku-standard duration-180"
         x-transition:enter-start="opacity-0"
         x-transition:enter-end="opacity-100"
-        x-transition:leave="ease-in duration-150"
+        x-transition:leave="ease-hakku-exit duration-120"
         x-transition:leave-start="opacity-100"
         x-transition:leave-end="opacity-0"
     >
@@ -65,12 +65,12 @@
     <div
         x-show="show"
         class="mb-6 bg-card border border-line rounded-hakku overflow-hidden shadow-lift transform transition-all sm:w-full {{ $maxWidthClass }} sm:mx-auto relative"
-        x-transition:enter="ease-out duration-200"
-        x-transition:enter-start="opacity-0 translate-y-3 sm:scale-95"
-        x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
-        x-transition:leave="ease-in duration-150"
-        x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
-        x-transition:leave-end="opacity-0 translate-y-3 sm:scale-95"
+        x-transition:enter="ease-hakku-entrance duration-240"
+        x-transition:enter-start="opacity-0 translate-y-2 scale-[0.96]"
+        x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+        x-transition:leave="ease-hakku-exit duration-120"
+        x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+        x-transition:leave-end="opacity-0 translate-y-2 scale-[0.96]"
     >
         {{ $slot }}
     </div>

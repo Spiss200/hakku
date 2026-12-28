@@ -4,6 +4,10 @@
     'hint' => null,
     'accent' => 'brass',
     'mono' => false,
+    'countTarget' => null,
+    'countFormat' => 'int',
+    'countPrefix' => '',
+    'countSuffix' => '',
     'delta' => null,
     'deltaTone' => 'neutral',
     'period' => null,
@@ -51,9 +55,18 @@
         @endif
     </div>
 
-    <div class="{{ $mono ? 'font-mono' : 'font-display' }} text-[32px] leading-none font-semibold text-fg-default tracking-tight tabular-nums break-words">
-        {{ $value }}
-    </div>
+    @if ($countTarget !== null)
+        <div
+            x-data="hakkuCountUp({{ (int) $countTarget }}, @js($countFormat), @js($countPrefix), @js($countSuffix))"
+            x-text="display || @js((string) $value)"
+            data-count-target="{{ (int) $countTarget }}"
+            class="{{ $mono ? 'font-mono' : 'font-display' }} text-[32px] leading-none font-semibold text-fg-default tracking-tight tabular-nums break-words"
+        >{{ $value }}</div>
+    @else
+        <div class="{{ $mono ? 'font-mono' : 'font-display' }} text-[32px] leading-none font-semibold text-fg-default tracking-tight tabular-nums break-words">
+            {{ $value }}
+        </div>
+    @endif
 
     {{-- H17.4 — KPI triad: delta + periode pembanding yang jujur --}}
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px]" data-kpi-triad="true">

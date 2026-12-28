@@ -36,7 +36,7 @@
         $needsLadderOpen = in_array($case->status, ['sent', 'escalate_ready'], true);
     @endphp
 
-    <div class="space-y-6 pb-20 md:pb-0">
+    <div class="space-y-6 pb-20 md:pb-0" x-data="hakkuDraftProgress">
         {{-- Rail progres horizontal 7 tahap (H14.4) --}}
         @php
             $progressStages = [
@@ -70,7 +70,7 @@
                     @endphp
                     <li class="flex-1 flex items-center gap-2 min-w-0" @if($isCurrent) aria-current="step" @endif>
                         <div class="flex items-center gap-2 shrink-0">
-                            <span class="w-6 h-6 rounded-pill text-[11px] font-mono font-bold tabular-nums flex items-center justify-center border transition-colors {{ $isCurrent ? 'bg-deep text-brass3 border-brass2' : ($isDone ? 'bg-emerald text-white border-emerald' : 'bg-card2 text-ink3 border-line') }}">
+                            <span class="w-6 h-6 rounded-pill text-[11px] font-mono font-bold tabular-nums flex items-center justify-center border transition-colors duration-180 ease-hakku-standard {{ $isCurrent ? 'hakku-rail-active bg-deep text-brass3 border-brass2' : ($isDone ? 'hakku-rail-step bg-emerald text-white border-emerald' : 'bg-card2 text-ink3 border-line') }}" @if($isDone) style="animation-delay: {{ $idx * 70 }}ms;" @endif>
                                 @if ($isDone)
                                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
                                 @else
@@ -82,7 +82,7 @@
                             </span>
                         </div>
                         @if (!$loop->last)
-                            <span class="flex-1 h-[2px] rounded-pill {{ $isDone ? 'bg-emerald/60' : 'bg-line2' }}" aria-hidden="true"></span>
+                            <span class="flex-1 h-[2px] rounded-pill origin-left {{ $isDone ? 'hakku-rail-step bg-emerald/60' : 'bg-line2' }}" @if($isDone) style="animation-delay: {{ ($idx * 70) + 35 }}ms;" @endif aria-hidden="true"></span>
                         @endif
                     </li>
                 @endforeach
@@ -153,16 +153,20 @@
                             </button>
                         </form>
                     @elseif (in_array($case->status, ['drafting', 'escalate_ready'], true) || ($case->status === 'approval' && !$hasUnsentDraft))
-                        <form method="POST" action="{{ route('cases.run', $case->case_number) }}">
+                        <form method="POST" action="{{ route('cases.run', $case->case_number) }}" @submit="start()">
                             @csrf
-                            <button type="submit" class="min-h-[44px] px-5 py-2.5 rounded-ctrl bg-deep text-brass3 text-sm font-semibold hover:bg-deep2 shadow-soft transition-colors duration-150">
-                                Susun surat bantuan
+                            <button type="submit" :disabled="isDrafting" class="hakku-btn-primary min-h-[44px] px-5 py-2.5 rounded-ctrl bg-deep text-brass3 text-sm font-semibold hover:bg-deep2 shadow-soft disabled:opacity-70">
+                                <span x-show="!isDrafting">Susun surat bantuan</span>
+                                <span x-show="isDrafting" x-cloak x-text="currentLabel">Menyusun surat…</span>
                             </button>
                         </form>
                     @endif
                 </div>
             </div>
         </section>
+
+        {{-- U9 — Skeleton shimmer berbentuk surat saat agen sedang menyusun --}}
+        <x-draft-skeleton x-show="isDrafting" x-cloak />
 
         {{-- Hasil akhir bila menang --}}
         @if ($case->status === 'won' && !empty($case->facts['recovered_amount']))
@@ -358,10 +362,11 @@
                         Lengkapi bukti yang diperlukan lalu tekan <strong>Susun surat bantuan</strong>.
                     </p>
                 </div>
-                <form method="POST" action="{{ route('cases.run', $case->case_number) }}" class="shrink-0">
+                <form method="POST" action="{{ route('cases.run', $case->case_number) }}" @submit="start()" class="shrink-0">
                     @csrf
-                    <button type="submit" class="min-h-[44px] px-4 py-2 rounded-xl border border-line bg-card2 text-sm font-semibold text-ink hover:bg-paper2 transition-colors">
-                        Susun surat bantuan
+                    <button type="submit" :disabled="isDrafting" class="hakku-btn-primary min-h-[44px] px-4 py-2 rounded-ctrl border border-line bg-card2 text-sm font-semibold text-ink hover:bg-paper2 disabled:opacity-70">
+                        <span x-show="!isDrafting">Susun surat bantuan</span>
+                        <span x-show="isDrafting" x-cloak x-text="currentLabel">Menyusun surat…</span>
                     </button>
                 </form>
             </section>
