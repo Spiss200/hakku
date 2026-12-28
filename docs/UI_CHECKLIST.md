@@ -56,3 +56,13 @@
 - [ ] Sparkline saat data nol/1 minggu menampilkan keadaan jujur (`"Belum ada tren"` / `"Belum ada tren pembanding"`), bukan lonjakan palsu.
 - [ ] Tidak ada permintaan jaringan ke CDN font/CSS/JS eksternal pada tab Network DevTools.
 - [ ] Footer & halaman `/korpus` tetap menampilkan disclaimer ringkasan aturan & bukan nasihat hukum.
+
+## 6. Pemeriksaan Motion, Kedalaman, & Skeleton Proses Agen (HOTFIX-2.UI)
+- [ ] **Koreografi masuk `/dashboard`**: hero ink muncul pertama, diikuti 3 tile KPI (stagger `60ms`), panel grafik (`240ms`), daftar tenggat (`300ms`), dan panel teknis (`360ms`) — selesai `< 700ms`.
+- [ ] **Count-up KPI & hero**: angka bergerak `0 → nilai akhir` dalam `600ms` dengan `tabular-nums` tanpa goyang dan mendarat tepat pada nominal Rupiah asli; saat `prefers-reduced-motion` aktif langsung menampilkan nilai akhir.
+- [ ] **Sparkline & batang grafik**: garis sparkline tergambar `700ms` + titik ujung berdenyut sekali (`>= 2` minggu); batang grafik naik `2px` dan lebih terang saat hover/fokus `Tab`, tooltip muncul halus `120ms`.
+- [ ] **Segel kuningan & rail 7 tahap**: segel "ditekan" (`scale 1.12→1`, rotasi `-10deg→-6deg`, hover `-4deg`); rail tahap selesai terisi berurutan (`70ms`), cincin tahap aktif berdenyut **2 siklus lalu berhenti**.
+- [ ] **Micro-interaction**: tombol utama angkat `1px` + shadow kuningan + `active: scale .98`; rail kiri sidebar tumbuh saat hover/aktif; ring fokus input melebar `120ms` & label small-caps naik halus.
+- [ ] **Skeleton proses agen (`/kasus/{caseNumber}`)**: menekan `"Susun surat bantuan"` menampilkan skeleton berbentuk surat dengan shimmer halus + teks jujur (`"Menyusun surat…"`, `"Memeriksa kutipan…"`), tanpa persentase palsu. Saat `prefers-reduced-motion`, shimmer diam tetapi skeleton tetap tampil.
+- [ ] **Modal & toast**: modal fade backdrop `180ms` + panel `scale .96→1` `240ms` (`Esc` menutup, fokus tetap terperangkap); toast masuk dari bawah `240ms` dengan progress hairline auto-dismiss (non-error/non-undo).
+- [ ] **Kedalaman & auth ambient**: shadow dua lapis & inner top hairline halus terasa di kartu L1; panel ink login/register/landing memiliki vignette + drift ambient lambat `20s` (diam saat `prefers-reduced-motion`).

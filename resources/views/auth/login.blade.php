@@ -13,14 +13,14 @@
     <form method="POST" action="{{ route('login') }}" class="space-y-4">
         @csrf
 
-        <div>
-            <x-input-label for="email" value="Email" class="text-label uppercase text-ink2" />
+        <div class="hakku-field-group">
+            <x-input-label for="email" value="Email" class="hakku-field-label text-label uppercase text-ink2" />
             <x-text-input id="email" class="block mt-1.5 w-full min-h-[46px] rounded-ctrl border-line bg-card2 text-base md:text-sm text-ink focus:border-brass focus:ring-brass" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>
 
-        <div>
-            <x-input-label for="password" value="Kata sandi" class="text-label uppercase text-ink2" />
+        <div class="hakku-field-group">
+            <x-input-label for="password" value="Kata sandi" class="hakku-field-label text-label uppercase text-ink2" />
             <x-text-input id="password" class="block mt-1.5 w-full min-h-[46px] rounded-ctrl border-line bg-card2 text-base md:text-sm text-ink focus:border-brass focus:ring-brass" type="password" name="password" required autocomplete="current-password" />
             <x-input-error :messages="$errors->get('password')" class="mt-2" />
         </div>
@@ -38,7 +38,7 @@
             @endif
         </div>
 
-        <button type="submit" class="w-full min-h-[46px] px-5 py-3 rounded-ctrl bg-brass2 text-brassInk text-sm font-semibold hover:bg-brass3 shadow-soft transition-colors duration-150">
+        <button type="submit" class="hakku-btn-primary w-full min-h-[46px] px-5 py-3 rounded-ctrl bg-brass2 text-brassInk text-sm font-semibold hover:bg-brass3 shadow-soft">
             Masuk
         </button>
 

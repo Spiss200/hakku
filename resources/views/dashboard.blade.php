@@ -180,9 +180,12 @@
                                 </span>
                             </div>
 
-                            <div class="font-display text-display-sm sm:text-display font-semibold text-brass3 tracking-tight tabular-nums leading-none pt-1 break-words">
-                                Rp{{ number_format((int) $stats['recovered_amount'], 0, ',', '.') }}
-                            </div>
+                            <div
+                                x-data="hakkuCountUp({{ (int) $stats['recovered_amount'] }}, 'rupiah')"
+                                x-text="display || @js('Rp'.number_format((int) $stats['recovered_amount'], 0, ',', '.'))"
+                                data-count-target="{{ (int) $stats['recovered_amount'] }}"
+                                class="font-display text-display-sm sm:text-display font-semibold text-brass3 tracking-tight tabular-nums leading-none pt-1 break-words"
+                            >Rp{{ number_format((int) $stats['recovered_amount'], 0, ',', '.') }}</div>
                         </div>
 
                         {{-- Sparkline pemulihan 8 minggu (jujur saat datar/satu titik) --}}
@@ -225,11 +228,11 @@
                                     </defs>
                                     <line x1="{{ $sparkPadX }}" y1="{{ $sparkH - $sparkPadY }}" x2="{{ $sparkW - $sparkPadX }}" y2="{{ $sparkH - $sparkPadY }}" stroke="rgba(240,212,138,0.28)" stroke-width="1" />
                                     <polygon points="{{ $sparkArea }}" fill="url(#hakkuSparkFill)" />
-                                    <polyline points="{{ $sparkPolyline }}" fill="none" stroke="#F0D48A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                                    <polyline pathLength="1" points="{{ $sparkPolyline }}" fill="none" stroke="#F0D48A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hakku-spark-draw" />
                                     @foreach ($sparkPoints as $ptIdx => $pt)
                                         @php [$cx, $cy] = explode(',', $pt); @endphp
                                         @if ($weekBuckets[$ptIdx]['amount'] > 0 || $ptIdx === 7)
-                                            <circle cx="{{ $cx }}" cy="{{ $cy }}" r="{{ $ptIdx === 7 ? '3.8' : '2.2' }}" fill="#F0D48A" stroke="#0C2129" stroke-width="1.3" />
+                                            <circle cx="{{ $cx }}" cy="{{ $cy }}" r="{{ $ptIdx === 7 ? '3.8' : '2.2' }}" fill="#F0D48A" stroke="#0C2129" stroke-width="1.3" @if($ptIdx === 7) class="hakku-endpoint-pulse" @endif />
                                         @endif
                                     @endforeach
                                 </svg>
@@ -241,8 +244,8 @@
                         </div>
                     </div>
 
-                    {{-- Batas waktu terdekat (tinggi mengikuti isi) --}}
-                    <div class="surface-l1 surface-l1-hover p-4 sm:p-6 min-w-0 hakku-reveal" style="animation-delay: 140ms;">
+                    {{-- Batas waktu terdekat (tinggi mengikuti isi; urutan masuk 300ms) --}}
+                    <div class="surface-l1 surface-l1-hover p-4 sm:p-6 min-w-0 hakku-reveal" style="animation-delay: 300ms;">
                         <div class="flex items-start justify-between gap-2 mb-4">
                             <div>
                                 <p class="text-label uppercase text-ink3">Perlu perhatian</p>
@@ -309,6 +312,8 @@
                         <x-stat-card
                             label="Sedang berjalan"
                             :value="$stats['active_count']"
+                            :countTarget="(int) $stats['active_count']"
+                            countFormat="int"
                             :delta="$activeDelta"
                             :deltaTone="$activeDeltaTone"
                             :period="$activePeriod"
@@ -318,7 +323,7 @@
                             :actionHref="route('cases.index')"
                             accent="indigo"
                             class="hakku-reveal"
-                            style="animation-delay: 40ms;"
+                            style="animation-delay: 60ms;"
                         >
                             <x-slot name="icon">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg>
@@ -328,6 +333,8 @@
                         <x-stat-card
                             label="Batas ≤ 3 hari"
                             :value="$stats['urgent_count']"
+                            :countTarget="(int) $stats['urgent_count']"
+                            countFormat="int"
                             :delta="$urgentDelta"
                             :deltaTone="$urgentDeltaTone"
                             :period="$urgentPeriod"
@@ -337,7 +344,7 @@
                             :actionHref="route('cases.index', ['sort' => 'deadline'])"
                             :accent="$stats['urgent_count'] > 0 ? 'red' : 'amber'"
                             class="hakku-reveal"
-                            style="animation-delay: 80ms;"
+                            style="animation-delay: 120ms;"
                         >
                             <x-slot name="icon">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
@@ -347,6 +354,9 @@
                         <x-stat-card
                             label="Surat siap kirim"
                             :value="$stats['verified_percent'].'%'"
+                            :countTarget="(int) $stats['verified_percent']"
+                            countFormat="int"
+                            countSuffix="%"
                             :delta="$verifiedDelta"
                             :deltaTone="$verifiedDeltaTone"
                             :period="$verifiedPeriod"
@@ -357,7 +367,7 @@
                             accent="emerald"
                             :mono="true"
                             class="hakku-reveal"
-                            style="animation-delay: 120ms;"
+                            style="animation-delay: 180ms;"
                         >
                             <x-slot name="icon">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
@@ -365,10 +375,10 @@
                         </x-stat-card>
                     </div>
 
-                    {{-- Panel Grafik SVG proporsional (tinggi mengikuti isi, bebas void) --}}
+                    {{-- Panel Grafik SVG proporsional (tinggi mengikuti isi; urutan masuk 240ms) --}}
                     <div
                         class="surface-l1 surface-l1-hover p-4 sm:p-6 min-w-0 hakku-reveal"
-                        style="animation-delay: 120ms;"
+                        style="animation-delay: 240ms;"
                         x-data="{ activeBar: null }"
                     >
                         <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
@@ -396,18 +406,21 @@
                             $avgY = $padT + $plotH * (1 - ($avgCount / $axisMax));
                         @endphp
 
-                        {{-- Tooltip keyboard & hover --}}
-                        <div class="min-h-[34px] mb-2.5 flex items-center justify-between gap-2 px-3 py-1.5 rounded-ctrl surface-l2 text-xs">
-                            <template x-if="activeBar === null">
-                                <span class="text-ink3">Rata-rata <strong class="font-mono tabular-nums text-ink">{{ $avgFmt }}</strong> laporan per tahap · Total <strong class="font-mono tabular-nums text-ink">{{ $cases->count() }}</strong> berkas.</span>
-                            </template>
-                            <template x-if="activeBar !== null">
-                                <span class="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-ink">
-                                    <strong x-text="activeBar.full"></strong>
-                                    <span class="font-mono tabular-nums text-ink2"><span x-text="activeBar.count"></span> berkas</span>
-                                    <span class="font-mono tabular-nums font-semibold text-deep2" x-text="activeBar.amountFmt"></span>
-                                </span>
-                            </template>
+                        {{-- Tooltip keyboard & hover (120ms transition) --}}
+                        <div class="min-h-[34px] mb-2.5 flex items-center justify-between gap-2 px-3 py-1.5 rounded-ctrl surface-l2 text-xs transition-opacity duration-120 ease-hakku-standard">
+                            <span x-show="activeBar === null" class="text-ink3">Rata-rata <strong class="font-mono tabular-nums text-ink">{{ $avgFmt }}</strong> laporan per tahap · Total <strong class="font-mono tabular-nums text-ink">{{ $cases->count() }}</strong> berkas.</span>
+                            <span
+                                x-show="activeBar !== null"
+                                x-cloak
+                                x-transition:enter="transition ease-hakku-standard duration-120"
+                                x-transition:enter-start="opacity-0 translate-y-1"
+                                x-transition:enter-end="opacity-100 translate-y-0"
+                                class="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-ink"
+                            >
+                                <strong x-text="activeBar ? activeBar.full : ''"></strong>
+                                <span class="font-mono tabular-nums text-ink2"><span x-text="activeBar ? activeBar.count : 0"></span> berkas</span>
+                                <span class="font-mono tabular-nums font-semibold text-deep2" x-text="activeBar ? activeBar.amountFmt : ''"></span>
+                            </span>
                         </div>
 
                         <div class="overflow-x-auto">
@@ -556,8 +569,8 @@
 
             <div class="brass-rule" aria-hidden="true"></div>
 
-            {{-- Riwayat kerja AI (lipat agar dashboard tetap ringan) --}}
-            <details class="surface-l1 group hakku-reveal" style="animation-delay: 180ms;">
+            {{-- Riwayat kerja AI (lipat agar dashboard tetap ringan; urutan masuk 360ms) --}}
+            <details class="surface-l1 group hakku-reveal" style="animation-delay: 360ms;">
                 <summary class="px-4 sm:px-6 py-4 cursor-pointer list-none flex items-center justify-between gap-2 min-h-[44px]">
                     <div>
                         <p class="text-label uppercase text-ink3">Lapisan teknis</p>

@@ -44,11 +44,9 @@
                     <a
                         href="{{ route($item['route']) }}"
                         @if($active) aria-current="page" @endif
-                        class="relative flex items-center gap-3 px-3.5 py-2.5 min-h-[44px] rounded-ctrl text-sm font-medium transition-colors duration-150 {{ $active ? 'bg-deep2 text-brass3' : 'text-paper/80 hover:bg-deep2/70 hover:text-paper' }}"
+                        class="hakku-nav-link relative flex items-center gap-3 px-3.5 py-2.5 min-h-[44px] rounded-ctrl text-sm font-medium transition-colors duration-180 ease-hakku-standard {{ $active ? 'bg-deep2 text-brass3' : 'text-paper/80 hover:bg-deep2/70 hover:text-paper' }}"
                     >
-                        @if ($active)
-                            <span class="absolute left-0 top-2 bottom-2 w-[3px] rounded-pill bg-brass2" aria-hidden="true"></span>
-                        @endif
+                        <span class="hakku-nav-rail absolute left-0 top-2 bottom-2 w-[3px] rounded-pill bg-brass2" aria-hidden="true"></span>
                         @switch($item['icon'])
                             @case('home')
                                 <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z"/></svg>
