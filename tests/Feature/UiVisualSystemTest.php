@@ -72,7 +72,7 @@ class UiVisualSystemTest extends TestCase
             ->assertSee('tabular-nums')
             ->assertSee('Rp450.000')
             ->assertSee('Sparkline area pemulihan dana 8 minggu terakhir')
-            ->assertSee('Belum ada tren pembanding')
+            ->assertSee('belum ada tren pembanding')
             ->assertSee('rata-rata (')
             ->assertSee('tabindex="0"', false)
             ->assertSee('activeBar')
@@ -115,7 +115,7 @@ class UiVisualSystemTest extends TestCase
             ->get(route('dashboard'))
             ->assertOk()
             ->assertSee('Belum ada tren')
-            ->assertSee('Belum ada tren pemulihan dana pada 8 minggu terakhir.');
+            ->assertSee('belum ada tren pembanding pada 8 minggu terakhir.');
     }
 
     public function test_auth_and_landing_pages_use_h14_design_system_and_login_works(): void
@@ -169,7 +169,7 @@ class UiVisualSystemTest extends TestCase
             ->assertSee('tabular-nums')
             ->assertSee('Rp875.000')
             ->assertSee('md:hidden', false)
-            ->assertSee('Lapor masalah baru');
+            ->assertSee('Lapor masalah');
     }
 
     public function test_case_show_renders_progress_rail_brass_seal_technical_panel_and_keeps_consent_mandatory(): void
@@ -342,14 +342,16 @@ class UiVisualSystemTest extends TestCase
             'summary' => 'Barang rusak saat dibuka.',
         ]);
 
-        // Daftar kasus: kartu mobile memuat judul line-clamp-2, rail mini 7 tahap, chip tenggat, dan tombol aksi "Setujui"
+        // Daftar kasus: kartu mobile memuat judul line-clamp-2, rail mini 7 tahap berlabel "Status berkas", chip tenggat, dan tombol aksi "Setujui"
         $casesRes = $this->actingAs($user)
             ->get(route('cases.index'))
             ->assertOk()
             ->assertSee('data-mobile-case-card="true"', false)
             ->assertSee('line-clamp-2')
             ->assertSee('role="progressbar"', false)
-            ->assertSee('Tahap 3 dari 7')
+            ->assertSee('Status berkas')
+            ->assertSee('3/7')
+            ->assertSee('Jalur eskalasi')
             ->assertSee('Lewat 3 hari')
             ->assertSee('(Sudah lewat)')
             ->assertSee('Setujui')

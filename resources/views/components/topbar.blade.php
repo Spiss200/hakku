@@ -34,7 +34,7 @@
         <div class="flex items-center gap-2 shrink-0">
             <a
                 href="{{ route('cases.create') }}"
-                class="hakku-btn-primary inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-ctrl bg-deep text-brass3 hover:bg-deep2 text-xs sm:text-sm font-semibold shadow-soft whitespace-nowrap"
+                class="hakku-btn-primary active:scale-[0.98] {{ request()->routeIs('cases.index') ? 'hidden md:inline-flex' : 'inline-flex' }} items-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-ctrl bg-deep text-brass3 hover:bg-deep2 text-xs sm:text-sm font-semibold shadow-soft whitespace-nowrap"
             >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M12 5v14m7-7H5"/>

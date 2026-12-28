@@ -86,6 +86,7 @@ class DisputeCaseController extends Controller
                     'hasil_ringkas' => $last['hasil_ringkas'] ?? '-',
                     'ok' => (bool) ($last['ok'] ?? false),
                     'ms' => (int) ($last['ms'] ?? 0),
+                    'at' => $case->updated_at?->copy()->setTimezone($tz)->translatedFormat('d M Y, H:i'),
                 ];
             }
         }

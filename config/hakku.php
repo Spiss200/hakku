@@ -60,6 +60,12 @@ return [
     'think' => $think,
     'timeout' => $timeout,
 
+    // Akun demo publik (nilai sama dengan DemoUserSeeder & README bagian 8)
+    'demo_account' => [
+        'email' => 'demo@hakku.test',
+        'password' => 'password',
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Batas Global Agen & Anggaran Latensi

@@ -33,8 +33,8 @@ Alpine.data('hakkuCountUp', (target, format = 'int', prefix = '', suffix = '') =
 
         const duration = 600;
         const start = performance.now();
-        // Easing entrance mendekati cubic-bezier(.16, 1, .3, 1)
-        const easeOut = (t) => 1 - Math.pow(1 - t, 3.2);
+        // Easing easeOutExpo (mendarat tepat di nilai asli)
+        const easeOutExpo = (t) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t));
 
         const step = (now) => {
             const elapsed = now - start;
@@ -43,7 +43,7 @@ Alpine.data('hakkuCountUp', (target, format = 'int', prefix = '', suffix = '') =
                 this.display = finalFormatted;
                 return;
             }
-            this.display = this.formatNumber(finalTarget * easeOut(progress));
+            this.display = this.formatNumber(finalTarget * easeOutExpo(progress));
             requestAnimationFrame(step);
         };
 
