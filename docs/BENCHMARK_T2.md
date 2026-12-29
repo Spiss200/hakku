@@ -41,6 +41,8 @@ Dicatat apa adanya tanpa diubah:
   - `load_s=9.34`, `total_api_s=79.78`, `wall_s=79.80`
   - `content_chars=1139`, `thinking_chars=0`, `has_think_tag=False`, `has_thinking_field=False`, `clean=True`
 
+> **Catatan jujur (urutan berbalik saat cold run):** Pada kondisi **warm** (`OLLAMA_KEEP_ALIVE=30m`), `qwen2.5:3b-instruct` lebih cepat (`3.73 s` vs `7.27 s`). Namun pada **cold run** pertama, **urutan kecepatan berbalik**: `qwen3:4b` selesai lebih cepat (`79.80 s` vs `139.34 s`) karena `load_s` awal `qwen2.5:3b-instruct` tercatat `98.43 s` (kemungkinan cold disk/GPU wake-up saat pemanggilan pertama).
+
 ## 4. Bukti `ollama ps` (Diambil Segera Setelah Tiap Run)
 
 ```text
@@ -67,7 +69,16 @@ Uji dilakukan **5x berturut-turut per model** (setelah 1x warmup per model) meng
 
 > **Catatan metodologi:** `pass_raw` = hasil mentah LLM langsung diuji tanpa auto-attach `[B..]` di `body`. `pass_attach` = hasil melalui perilaku normal **`DraftComplaintTool.php`** (baris 104–112) yang otomatis melampirkan baris `Bukti pendukung terlampir: [B1] ...` jika LLM sudah mengisi `evidence_refs` JSON tetapi lupa menulis `[B..]` di `body`.
 
-### Ringkasan 5x Uji per Model
+### Ringkasan Format A4 (Kelolosan Verifier)
+
+| model | lolos verifier 1x | perlu perbaikan | gagal | rata2 total detik |
+|---|---:|---:|---:|---:|
+| `qwen2.5:3b-instruct` | `5/5` *(alur HAKKU; `0/5` raw sebelum auto-attach `[B..]`)* | `0/5` *(catatan: `0/5` mengisi `citations[].ref`)* | `0/5` | `4.86 s` |
+| `qwen3:4b` | `5/5` *(alur HAKKU; `0/5` raw sebelum auto-attach `[B..]`)* | `0/5` *(catatan: `5/5` mengisi `rule_id` + `ref`)* | `0/5` | `6.40 s` |
+
+> **Catatan dependency A4:** Pengukuran di atas dijalankan via PowerShell langsung ke Ollama mengikuti aturan `VerifierService.php` karena laptop lokal memiliki `PHP 8.5.4` tetapi **belum memiliki Composer/`vendor/`** di `hakku-repo`. Jika tim membutuhkan angka resmi langsung dari pipeline Laravel (`php artisan hakku:run` + `hakku:verify`), perlu sesi 15 menit bersama Bintang dengan `OLLAMA_HOST=http://192.168.100.94:11434`.
+
+### Ringkasan 5x Uji per Model (Detail Teknis)
 
 | model | %GPU | avg tok | avg tok/s | avg detik (wall) | `pass_raw` (percobaan 1) | `pass_attach` (alur HAKKU) | `citations[].ref` lengkap |
 |---|---:|---:|---:|---:|---:|---:|---:|
