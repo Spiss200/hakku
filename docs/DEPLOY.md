@@ -138,7 +138,7 @@ hakku.contoh.id {
 }
 ```
 
-Reload Caddy (pastikan port `80` dan `443` terbuka di firewall, sedangkan port `8000` cukup lokal atau dibatasi firewall):
+Reload Caddy (pastikan port `80` dan `443` terbuka di firewall, sedangkan port `8000` cukup lokal atau dibatasi firewall — catatan: `docker-compose.prod.yml` secara default membind `"${APP_PORT:-8000}:8000"` ke seluruh interface, sehingga tutup port `8000` dari publik di firewall atau ubah binding ke `127.0.0.1:8000:8000` jika hanya diakses lewat Caddy):
 
 ```bash
 sudo systemctl reload caddy
