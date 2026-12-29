@@ -13,7 +13,7 @@
     </head>
     <body class="font-sans bg-paper text-ink antialiased overflow-x-hidden">
         <div class="min-h-screen flex flex-col">
-            <header class="sticky top-0 z-20 bg-paper/95 border-b border-hairline">
+            <header class="sticky top-0 z-20 bg-paper/85 backdrop-blur-md border-b border-hairline">
                 <div class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[4.25rem] py-2.5 flex items-center justify-between gap-4">
                     <a href="/" class="inline-flex items-center gap-3 min-h-[44px]">
                         <x-brass-seal :compact="true" label="Segel HAKKU" />
@@ -26,15 +26,15 @@
                     @if (Route::has('login'))
                         <nav class="flex items-center gap-2" aria-label="Navigasi utama">
                             @auth
-                                <a href="{{ url('/dashboard') }}" class="inline-flex items-center min-h-[44px] px-5 py-2 rounded-ctrl bg-brass2 text-brassInk text-sm font-semibold hover:bg-brass3 transition-colors duration-150">
+                                <a href="{{ url('/dashboard') }}" class="hakku-btn-primary active:scale-[0.98] inline-flex items-center min-h-[44px] px-5 py-2 rounded-ctrl bg-brass2 text-brassInk text-sm font-semibold hover:bg-brass3">
                                     Ringkasan
                                 </a>
                             @else
-                                <a href="{{ route('login') }}" class="inline-flex items-center min-h-[44px] px-4 py-2 rounded-ctrl border border-line bg-card text-sm font-medium text-ink hover:bg-paper2 transition-colors duration-150">
+                                <a href="{{ route('login') }}" class="active:scale-[0.98] inline-flex items-center min-h-[44px] px-4 py-2 rounded-ctrl border border-line bg-card text-sm font-medium text-ink hover:bg-paper2 transition-colors duration-150">
                                     Masuk
                                 </a>
                                 @if (Route::has('register'))
-                                    <a href="{{ route('register') }}" class="inline-flex items-center min-h-[44px] px-5 py-2 rounded-ctrl bg-brass2 text-brassInk text-sm font-semibold hover:bg-brass3 transition-colors duration-150">
+                                    <a href="{{ route('register') }}" class="hakku-btn-primary active:scale-[0.98] inline-flex items-center min-h-[44px] px-5 py-2 rounded-ctrl bg-brass2 text-brassInk text-sm font-semibold hover:bg-brass3">
                                         Daftar
                                     </a>
                                 @endif
@@ -44,7 +44,7 @@
                 </div>
             </header>
 
-            <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 space-y-section">
+            <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-section">
                 <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                     <div class="lg:col-span-7 space-y-5 hakku-reveal">
                         <span class="inline-flex items-center gap-2 px-3 py-1 rounded-pill bg-brass3/45 border border-brass/35 text-label uppercase text-brassInk">
@@ -57,41 +57,67 @@
                             HAKKU membantu kamu mengumpulkan bukti, menyusun surat pengaduan dengan rujukan dasar hukum, mengecek keamanannya, dan memastikan surat hanya dikirim setelah kamu menyetujuinya.
                         </p>
                         <div class="flex flex-wrap items-center gap-3 pt-2">
-                            <a href="{{ route('login') }}" class="hakku-btn-primary inline-flex items-center justify-center min-h-[46px] px-6 py-3 rounded-ctrl bg-brass2 text-brassInk text-sm font-semibold hover:bg-brass3 shadow-soft">
+                            <a href="{{ route('login') }}" class="hakku-btn-primary active:scale-[0.98] inline-flex items-center justify-center min-h-[46px] px-6 py-3 rounded-ctrl bg-brass2 text-brassInk text-sm font-semibold hover:bg-brass3 shadow-soft">
                                 Masuk ke akun demo
                             </a>
                             @if (Route::has('register'))
-                                <a href="{{ route('register') }}" class="inline-flex items-center justify-center min-h-[46px] px-6 py-3 rounded-ctrl border border-line bg-card text-ink text-sm font-semibold hover:bg-paper2 transition-colors duration-150">
+                                <a href="{{ route('register') }}" class="active:scale-[0.98] inline-flex items-center justify-center min-h-[46px] px-6 py-3 rounded-ctrl border border-line bg-card text-ink text-sm font-semibold hover:bg-paper2 transition-colors duration-150">
                                     Daftar akun baru
                                 </a>
                             @endif
                         </div>
                     </div>
 
-                    {{-- Panel ink gelap: 3 langkah cara kerja dengan ambient halus --}}
-                    <div class="lg:col-span-5 surface-l3 surface-l3-ambient p-6 sm:p-8 text-paper space-y-5 hakku-reveal" style="animation-delay: 80ms;">
-                        <div class="flex items-center justify-between gap-3">
-                            <div>
-                                <p class="text-label uppercase text-brass3/85">Alur berkas</p>
-                                <h2 class="font-display text-h2 font-semibold text-paper mt-1">Cara kerjanya</h2>
+                    {{-- H18.7: SATU kartu pratinjau produk above-the-fold sebelum blok "Cara kerjanya" --}}
+                    <aside class="lg:col-span-5 surface-l1 p-5 sm:p-6 space-y-4 hakku-reveal" style="animation-delay: 80ms;" aria-label="Pratinjau pemeriksaan surat contoh">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <p class="text-label uppercase text-brass">Pratinjau · data contoh</p>
+                                <p class="font-mono text-xs font-bold text-ink mt-1 tabular-nums">HK-2026-0001</p>
+                                <h2 class="font-display text-lg font-semibold text-ink leading-snug mt-0.5">
+                                    Refund paket elektronik rusak
+                                </h2>
                             </div>
-                            <span class="font-mono text-xs tabular-nums px-2.5 py-1 rounded-pill border border-brass2/30 bg-deep3 text-brass3">3 langkah</span>
+                            <x-brass-seal :compact="true" label="Sudah dicek — aman dikirim" />
                         </div>
-                        <ol class="space-y-4 text-sm text-paper/85">
-                            <li class="flex items-start gap-3 hakku-reveal" style="animation-delay: 120ms;">
-                                <span class="w-7 h-7 rounded-pill bg-brass2 text-brassInk font-mono text-xs font-bold tabular-nums flex items-center justify-center shrink-0 mt-0.5">1</span>
-                                <span>Ceritakan masalah dan lampirkan bukti pendukungmu.</span>
-                            </li>
-                            <li class="flex items-start gap-3 hakku-reveal" style="animation-delay: 200ms;">
-                                <span class="w-7 h-7 rounded-pill bg-brass2 text-brassInk font-mono text-xs font-bold tabular-nums flex items-center justify-center shrink-0 mt-0.5">2</span>
-                                <span>AI membantu menyusun surat dan sistem mengecek kecocokan bukti serta dasar hukum.</span>
-                            </li>
-                            <li class="flex items-start gap-3 hakku-reveal" style="animation-delay: 280ms;">
-                                <span class="w-7 h-7 rounded-pill bg-brass2 text-brassInk font-mono text-xs font-bold tabular-nums flex items-center justify-center shrink-0 mt-0.5">3</span>
-                                <span>Kamu membaca surat, mencentang persetujuan, lalu mengirim lewat jalur bertahap.</span>
-                            </li>
-                        </ol>
+
+                        <div class="surface-l2 p-3.5 font-mono text-xs text-ink leading-relaxed tabular-nums space-y-1.5">
+                            <p>Merujuk <span class="px-1.5 py-0.5 rounded bg-indigo/10 text-indigo font-bold">[R3]</span> dengan lampiran <span class="px-1.5 py-0.5 rounded bg-emerald/10 text-emerald font-bold">[B1]</span> dan <span class="px-1.5 py-0.5 rounded bg-emerald/10 text-emerald font-bold">[B2]</span>.</p>
+                            <p class="text-ink2">Jumlah diminta: <strong class="text-ink">Rp1.450.000</strong></p>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-2 text-xs pt-2 border-t border-hairline">
+                            <span class="font-semibold text-emerald">Sudah dicek — aman dikirim</span>
+                            <span class="font-mono text-[11px] text-ink3 tabular-nums">versi 1</span>
+                        </div>
+                    </aside>
+                </section>
+
+                {{-- Blok Cara kerjanya (panel ink gelap + garis vertikal penghubung 1→2→3) --}}
+                <section class="surface-l3 surface-l3-ambient p-6 sm:p-8 text-paper space-y-6 hakku-reveal" style="animation-delay: 120ms;">
+                    <div class="flex items-center justify-between gap-3">
+                        <div>
+                            <p class="text-label uppercase text-brass3">Alur berkas</p>
+                            <h2 class="font-display text-h2 font-semibold text-paper mt-1">Cara kerjanya</h2>
+                        </div>
+                        <span class="font-mono text-xs tabular-nums px-2.5 py-1 rounded-pill border border-brass2/35 bg-deep3 text-brass3">3 langkah</span>
                     </div>
+                    <ol class="relative grid grid-cols-1 md:grid-cols-3 gap-6 text-sm text-paper/90">
+                        <li class="relative flex items-start gap-3 hakku-reveal" style="animation-delay: 160ms;">
+                            <span class="relative z-10 w-7 h-7 rounded-pill bg-brass2 text-brassInk font-mono text-xs font-bold tabular-nums flex items-center justify-center shrink-0 mt-0.5">1</span>
+                            <span class="md:hidden absolute left-[13px] top-8 bottom-[-24px] w-px bg-brass2/40" aria-hidden="true"></span>
+                            <span>Ceritakan masalah dan lampirkan bukti pendukungmu.</span>
+                        </li>
+                        <li class="relative flex items-start gap-3 hakku-reveal" style="animation-delay: 220ms;">
+                            <span class="relative z-10 w-7 h-7 rounded-pill bg-brass2 text-brassInk font-mono text-xs font-bold tabular-nums flex items-center justify-center shrink-0 mt-0.5">2</span>
+                            <span class="md:hidden absolute left-[13px] top-8 bottom-[-24px] w-px bg-brass2/40" aria-hidden="true"></span>
+                            <span>AI membantu menyusun surat dan sistem mengecek kecocokan bukti serta dasar hukum.</span>
+                        </li>
+                        <li class="relative flex items-start gap-3 hakku-reveal" style="animation-delay: 280ms;">
+                            <span class="relative z-10 w-7 h-7 rounded-pill bg-brass2 text-brassInk font-mono text-xs font-bold tabular-nums flex items-center justify-center shrink-0 mt-0.5">3</span>
+                            <span>Kamu membaca surat, mencentang persetujuan, lalu mengirim lewat jalur bertahap.</span>
+                        </li>
+                    </ol>
                 </section>
 
                 <div class="brass-rule" aria-hidden="true"></div>
@@ -115,8 +141,24 @@
                 </section>
             </main>
 
-            <footer class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 border-t border-hairline text-xs text-ink3">
-                Prototipe lomba dengan data contoh (dummy). Dasar hukum di dalam aplikasi adalah ringkasan internal, bukan nasihat hukum.
+            <footer class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 border-t border-hairline text-xs text-ink3" x-data="{ disclaimerOpen: false }">
+                <div class="flex items-center gap-1.5">
+                    <span>Prototipe lomba (data contoh) · <strong>bukan nasihat hukum</strong>.</span>
+                    <button
+                        type="button"
+                        @click="disclaimerOpen = !disclaimerOpen"
+                        :aria-expanded="disclaimerOpen.toString()"
+                        aria-label="Buka penjelasan lengkap catatan hukum"
+                        class="min-w-[44px] min-h-[44px] -my-2 inline-flex items-center justify-center rounded-pill text-ink2 hover:text-brass shrink-0"
+                    >
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>
+                        </svg>
+                    </button>
+                </div>
+                <p x-show="disclaimerOpen" x-cloak class="mt-1.5 text-xs text-ink2 leading-relaxed">
+                    Prototipe lomba dengan data contoh (dummy). Dasar hukum di dalam aplikasi adalah ringkasan internal, bukan kutipan kata per kata undang-undang, dan bukan nasihat hukum.
+                </p>
             </footer>
         </div>
     </body>

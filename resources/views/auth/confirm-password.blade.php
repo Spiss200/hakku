@@ -15,7 +15,7 @@
 
         <div>
             <x-input-label for="password" value="Kata sandi" class="text-label uppercase text-ink2" />
-            <x-text-input id="password" class="block mt-1.5 w-full min-h-[46px] rounded-ctrl border-line bg-card2 text-base md:text-sm text-ink focus:border-brass focus:ring-brass" type="password" name="password" required autocomplete="current-password" />
+            <x-password-toggle-input id="password" name="password" autocomplete="current-password" />
             <x-input-error :messages="$errors->get('password')" class="mt-2" />
         </div>
 

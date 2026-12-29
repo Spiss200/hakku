@@ -25,13 +25,13 @@
 
         <div>
             <x-input-label for="password" value="Kata sandi" class="text-label uppercase text-ink2" />
-            <x-text-input id="password" class="block mt-1.5 w-full min-h-[46px] rounded-ctrl border-line bg-card2 text-base md:text-sm text-ink focus:border-brass focus:ring-brass" type="password" name="password" required autocomplete="new-password" />
+            <x-password-toggle-input id="password" name="password" autocomplete="new-password" />
             <x-input-error :messages="$errors->get('password')" class="mt-2" />
         </div>
 
         <div>
             <x-input-label for="password_confirmation" value="Ulangi kata sandi" class="text-label uppercase text-ink2" />
-            <x-text-input id="password_confirmation" class="block mt-1.5 w-full min-h-[46px] rounded-ctrl border-line bg-card2 text-base md:text-sm text-ink focus:border-brass focus:ring-brass" type="password" name="password_confirmation" required autocomplete="new-password" />
+            <x-password-toggle-input id="password_confirmation" name="password_confirmation" autocomplete="new-password" />
             <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
         </div>
 

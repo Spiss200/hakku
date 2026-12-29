@@ -13,6 +13,11 @@ Route::get('/', function () {
         : view('welcome');
 });
 
+// Pengaman navigasi H18.1: GET /logout TIDAK melakukan logout (tetap wajib POST + CSRF)
+Route::get('/logout', function () {
+    return redirect()->route('login');
+})->name('logout.redirect');
+
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DisputeCaseController::class, 'dashboard'])->name('dashboard');
 

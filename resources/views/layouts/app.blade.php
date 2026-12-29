@@ -26,18 +26,36 @@
                 <x-sidebar />
             </aside>
 
-            {{-- Sidebar Mobile Overlay --}}
+            {{-- Sidebar Mobile Overlay (H18.7: slide-in + backdrop blur) --}}
             <div
                 x-show="sidebarOpen"
                 x-cloak
-                x-transition.opacity
                 class="fixed inset-0 z-40 lg:hidden"
                 role="dialog"
                 aria-modal="true"
                 aria-label="Menu navigasi"
             >
-                <div class="fixed inset-0 bg-deep/60" @click="sidebarOpen = false"></div>
-                <aside class="fixed inset-y-0 left-0 w-72 max-w-[85vw] bg-deep text-paper border-r border-deep3 shadow-lift z-50 flex flex-col">
+                <div
+                    x-show="sidebarOpen"
+                    x-transition:enter="transition ease-hakku-standard duration-180"
+                    x-transition:enter-start="opacity-0"
+                    x-transition:enter-end="opacity-100"
+                    x-transition:leave="transition ease-hakku-exit duration-120"
+                    x-transition:leave-start="opacity-100"
+                    x-transition:leave-end="opacity-0"
+                    class="fixed inset-0 bg-deep/60 backdrop-blur-[2px]"
+                    @click="sidebarOpen = false"
+                ></div>
+                <aside
+                    x-show="sidebarOpen"
+                    x-transition:enter="transition ease-hakku-entrance duration-240"
+                    x-transition:enter-start="-translate-x-full"
+                    x-transition:enter-end="translate-x-0"
+                    x-transition:leave="transition ease-hakku-exit duration-180"
+                    x-transition:leave-start="translate-x-0"
+                    x-transition:leave-end="-translate-x-full"
+                    class="fixed inset-y-0 left-0 w-72 max-w-[85vw] bg-gradient-to-b from-deep via-deep to-deep2 text-paper border-r border-deep3 shadow-lift z-50 flex flex-col"
+                >
                     <div class="absolute top-3 right-3">
                         <button
                             type="button"
@@ -68,14 +86,27 @@
                     {{ $slot }}
                 </main>
 
-                <footer class="px-4 sm:px-6 lg:px-8 py-4 border-t border-hairline bg-paper2/50">
-                    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-ink3">
-                        <p>
-                            <span class="font-semibold text-ink2">Catatan:</span>
+                <footer class="px-4 sm:px-6 lg:px-8 py-3 border-t border-hairline bg-paper2/50" x-data="{ disclaimerOpen: false }">
+                    <div class="max-w-7xl mx-auto">
+                        <div class="flex items-center justify-between gap-2 text-xs text-ink3">
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <span class="truncate">Prototipe lomba (data contoh) · <strong>bukan nasihat hukum</strong>.</span>
+                                <button
+                                    type="button"
+                                    @click="disclaimerOpen = !disclaimerOpen"
+                                    :aria-expanded="disclaimerOpen.toString()"
+                                    aria-label="Buka penjelasan lengkap catatan hukum"
+                                    class="min-w-[44px] min-h-[44px] -my-2.5 inline-flex items-center justify-center rounded-pill text-ink2 hover:text-brass focus-visible:outline-brass shrink-0"
+                                >
+                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>
+                                    </svg>
+                                </button>
+                            </div>
+                            <p class="text-[11px] font-mono tabular-nums text-ink3 shrink-0">WIB</p>
+                        </div>
+                        <p x-show="disclaimerOpen" x-cloak class="mt-2 pt-2 border-t border-hairline text-xs text-ink2 leading-relaxed">
                             HAKKU adalah prototipe lomba dengan data contoh (dummy). Dasar hukum di aplikasi adalah <strong>ringkasan</strong>, bukan kutipan kata per kata undang-undang, dan <strong>bukan nasihat hukum</strong>.
-                        </p>
-                        <p class="text-[11px] font-mono tabular-nums text-ink3 shrink-0">
-                            Waktu Indonesia Barat (WIB)
                         </p>
                     </div>
                 </footer>
