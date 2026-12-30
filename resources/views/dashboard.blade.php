@@ -209,7 +209,7 @@
             <section class="grid grid-cols-1 lg:grid-cols-12 gap-bento items-start" aria-label="Ringkasan berkas utama">
                 {{-- KOLOM KIRI (5 col): Hero ink gelap + Batas waktu terdekat --}}
                 <div class="lg:col-span-5 space-y-bento min-w-0">
-                    <div class="surface-l3 archival-frame p-6 sm:p-7 text-paper flex flex-col gap-5 min-w-0 hakku-reveal" style="animation-delay: 0ms;">
+                    <div class="surface-l3 surface-l3-sheen archival-frame p-6 sm:p-7 text-paper flex flex-col gap-5 min-w-0 hakku-reveal" style="animation-delay: 0ms;">
                         <span class="editorial-watermark" aria-hidden="true">H</span>
                         <div class="space-y-3">
                             <div class="flex items-start justify-between gap-3">

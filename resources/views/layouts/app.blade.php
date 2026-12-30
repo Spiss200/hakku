@@ -29,7 +29,10 @@
         }"
         @keydown.escape.window="sidebarOpen = false"
     >
-        <div class="min-h-screen flex w-full overflow-x-hidden">
+        <div class="hakku-scroll-progress" aria-hidden="true"></div>
+        <x-bg-ornament variant="app" />
+
+        <div class="relative z-10 min-h-screen flex w-full overflow-x-hidden">
             {{-- Sidebar Desktop collapsible (256px <-> 72px icon rail) --}}
             <aside
                 class="hakku-sidebar-desktop hidden lg:flex lg:flex-col lg:fixed lg:inset-y-0 bg-gradient-to-b from-deep via-deep to-deep2 text-paper z-30 border-r border-deep3 lg:w-64"

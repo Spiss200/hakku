@@ -16,11 +16,12 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="font-sans bg-paper text-ink antialiased overflow-x-hidden">
-        <div class="min-h-screen flex flex-col justify-between hakku-ambient-wash">
+        <x-bg-ornament variant="auth" />
+        <div class="relative z-10 min-h-screen flex flex-col justify-between">
             <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-10 flex items-center">
                 <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-bento lg:gap-6 items-stretch">
                     {{-- Panel kiri: ink gelap sama tinggi dengan form kanan (archival frame + watermark H) --}}
-                    <section class="lg:col-span-5 surface-l3 surface-l3-ambient archival-frame auth-hero-compact p-6 sm:p-9 text-paper flex flex-col justify-between gap-6 hakku-reveal">
+                    <section class="lg:col-span-5 surface-l3 surface-l3-ambient surface-l3-sheen archival-frame auth-hero-compact p-6 sm:p-9 text-paper flex flex-col justify-between gap-6 hakku-reveal">
                         <span class="editorial-watermark" aria-hidden="true">H</span>
                         <div class="space-y-4">
                             <a href="/" class="inline-flex items-center gap-3 group min-h-[44px]">

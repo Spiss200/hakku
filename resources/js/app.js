@@ -126,3 +126,27 @@ Alpine.start();
         }
     });
 })();
+
+// Scroll-progress fallback bila CSS animation-timeline: scroll() belum didukung
+(() => {
+    const bar = document.querySelector('.hakku-scroll-progress');
+    if (!bar) return;
+    const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+    if (window.CSS && CSS.supports && CSS.supports('(animation-timeline: scroll()) and (animation-range: 0% 100%)')) return;
+
+    let ticking = false;
+    const update = () => {
+        const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const pct = Math.min(1, Math.max(0, window.scrollY / max));
+        bar.style.transform = `scaleX(${pct})`;
+        ticking = false;
+    };
+    window.addEventListener('scroll', () => {
+        if (!ticking) {
+            ticking = true;
+            requestAnimationFrame(update);
+        }
+    }, { passive: true });
+    update();
+})();

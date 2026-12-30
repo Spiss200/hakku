@@ -185,15 +185,15 @@ test.describe('H19 Visual & Responsive Browser Audit', () => {
         test(`Public pages @ ${vp.name}`, async ({ page }) => {
             await page.setViewportSize({ width: vp.width, height: vp.height });
 
-            await page.goto('/');
-            await page.waitForLoadState('networkidle');
+            await page.goto('/', { waitUntil: 'load' });
+            await page.evaluate(() => document.fonts?.ready);
             await auditPage(page, 'welcome', vp.name, vp.width);
             if (vp.name === '1280') {
                 await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'welcome-full-1280.png'), fullPage: true });
             }
 
-            await page.goto('/login');
-            await page.waitForLoadState('networkidle');
+            await page.goto('/login', { waitUntil: 'load' });
+            await page.evaluate(() => document.fonts?.ready);
             await auditPage(page, 'login', vp.name, vp.width);
         });
 
@@ -201,16 +201,16 @@ test.describe('H19 Visual & Responsive Browser Audit', () => {
             await page.setViewportSize({ width: vp.width, height: vp.height });
             await loginDemo(page);
 
-            await page.goto('/dashboard');
-            await page.waitForLoadState('networkidle');
+            await page.goto('/dashboard', { waitUntil: 'load' });
+            await page.evaluate(() => document.fonts?.ready);
             await auditPage(page, 'dashboard', vp.name, vp.width);
 
-            await page.goto('/kasus');
-            await page.waitForLoadState('networkidle');
+            await page.goto('/kasus', { waitUntil: 'load' });
+            await page.evaluate(() => document.fonts?.ready);
             await auditPage(page, 'cases-index', vp.name, vp.width);
 
-            await page.goto('/kasus/HK-2026-0001');
-            await page.waitForLoadState('networkidle');
+            await page.goto('/kasus/HK-2026-0001', { waitUntil: 'load' });
+            await page.evaluate(() => document.fonts?.ready);
             await auditPage(page, 'cases-show', vp.name, vp.width);
         });
     }

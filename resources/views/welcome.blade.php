@@ -26,7 +26,9 @@
         $firstPackSlug = $packTabs[0]['slug'] ?? '';
     @endphp
     <body class="font-sans bg-paper text-ink antialiased overflow-x-hidden">
-        <div class="min-h-screen flex flex-col hakku-ambient-wash">
+        <div class="hakku-scroll-progress" aria-hidden="true"></div>
+        <x-bg-ornament variant="landing" />
+        <div class="relative z-10 min-h-screen flex flex-col">
             {{-- Header sticky frosted --}}
             <header class="sticky top-0 z-30 bg-paper/85 backdrop-blur-md border-b border-hairline">
                 <div class="w-full max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 min-h-[4.25rem] py-2.5 flex items-center justify-between gap-2 sm:gap-4">
@@ -78,7 +80,7 @@
                                     <span class="text-label uppercase text-brassInk">Prototipe lomba · data contoh</span>
                                 </div>
 
-                                <h1 class="font-display text-4xl sm:text-[52px] font-semibold tracking-[-0.025em] text-ink letterpress leading-[1.06]">
+                                <h1 class="hakku-headline-reveal font-display text-4xl sm:text-[52px] font-semibold tracking-[-0.025em] text-ink letterpress leading-[1.06]">
                                     Urus pengaduan hak konsumen dengan lebih tenang <span class="italic font-medium text-verdigris">dan rapi.</span>
                                 </h1>
 
@@ -127,7 +129,9 @@
                                                         Refund paket elektronik rusak
                                                     </h2>
                                                 </div>
-                                                <x-brass-seal :compact="true" label="Sudah dicek — aman dikirim" />
+                                                <span class="hakku-seal-orbit rounded-pill shrink-0">
+                                                    <x-brass-seal :compact="true" label="Sudah dicek — aman dikirim" />
+                                                </span>
                                             </div>
 
                                             <div class="hairline-brass-double" aria-hidden="true"></div>
@@ -352,7 +356,7 @@
                     </section>
 
                     {{-- CARA KERJANYA — Panel ink gelap berbingkai emas ganda --}}
-                    <section class="surface-l3 surface-l3-ambient archival-frame p-6 sm:p-10 text-paper space-y-7 hakku-scroll-reveal">
+                    <section class="surface-l3 surface-l3-ambient surface-l3-sheen archival-frame p-6 sm:p-10 text-paper space-y-7 hakku-scroll-reveal">
                         <span class="editorial-watermark" aria-hidden="true">H</span>
                         <div class="flex flex-wrap items-center justify-between gap-3">
                             <div>
@@ -582,7 +586,7 @@
                     </section>
 
                     {{-- FINALE CTA PANEL (Dark Ink + Wax Seal + Brass Double Frame) --}}
-                    <section class="surface-l3 surface-l3-ambient archival-frame p-8 sm:p-12 text-paper flex flex-col lg:flex-row lg:items-center justify-between gap-8 hakku-scroll-reveal">
+                    <section class="surface-l3 surface-l3-ambient surface-l3-sheen archival-frame p-8 sm:p-12 text-paper flex flex-col lg:flex-row lg:items-center justify-between gap-8 hakku-scroll-reveal">
                         <span class="editorial-watermark" aria-hidden="true">H</span>
                         <div class="flex items-start gap-5 max-w-2xl">
                             <span class="hidden sm:flex w-14 h-14 rounded-pill wax-seal-burgundy text-brass3 items-center justify-center shrink-0 mt-1" aria-hidden="true">

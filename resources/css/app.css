@@ -13,6 +13,21 @@
     --hakku-ease-exit: cubic-bezier(0.4, 0, 1, 1);
 }
 
+/* Cross-document View Transitions antar halaman (progressive enhancement) */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+        navigation: auto;
+    }
+}
+
+::view-transition-old(root) {
+    animation: hakkuVtOut 180ms var(--hakku-ease-exit) both;
+}
+
+::view-transition-new(root) {
+    animation: hakkuVtIn 260ms var(--hakku-ease-entrance) both;
+}
+
 @layer base {
     html {
         background-color: #F6F1E6;
@@ -22,14 +37,15 @@
 
     body {
         @apply font-sans bg-paper text-ink text-body antialiased overflow-x-hidden;
-        /* L0 (U11): kertas hangat + grain serat lokal yang sedikit lebih terasa (tanpa CDN) */
+        /* L0 Global: kertas hangat + serat cotton-rag + pola kontur guilloche-topografis SVG inline (0 CDN) */
+        background-color: #F6F1E6;
         background-image:
-            radial-gradient(rgba(21, 40, 48, 0.055) 0.95px, transparent 0.95px),
-            radial-gradient(rgba(169, 126, 34, 0.042) 0.85px, transparent 0.85px),
-            radial-gradient(rgba(21, 40, 48, 0.025) 0.7px, transparent 0.7px),
-            linear-gradient(180deg, rgba(255, 253, 246, 0.5) 0%, rgba(239, 231, 214, 0.32) 100%);
-        background-size: 18px 18px, 26px 26px, 11px 11px, 100% 100%;
-        background-position: 0 0, 9px 13px, 4px 7px, 0 0;
+            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' viewBox='0 0 320 320'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M-20 72 C 60 36, 120 108, 200 72 S 300 36, 340 72' stroke='%23152830' stroke-width='0.6' stroke-opacity='0.045'/%3E%3Cpath d='M-20 152 C 60 116, 120 188, 200 152 S 300 116, 340 152' stroke='%23A97E22' stroke-width='0.6' stroke-opacity='0.055'/%3E%3Cpath d='M-20 232 C 60 196, 120 268, 200 232 S 300 196, 340 232' stroke='%232D6E64' stroke-width='0.6' stroke-opacity='0.045'/%3E%3Ccircle cx='160' cy='160' r='56' stroke='%23152830' stroke-width='0.45' stroke-opacity='0.032' stroke-dasharray='2 6'/%3E%3Ccircle cx='160' cy='160' r='112' stroke='%23A97E22' stroke-width='0.45' stroke-opacity='0.028' stroke-dasharray='3 9'/%3E%3C/g%3E%3C/svg%3E"),
+            radial-gradient(rgba(21, 40, 48, 0.05) 0.9px, transparent 0.9px),
+            radial-gradient(rgba(169, 126, 34, 0.038) 0.8px, transparent 0.8px),
+            radial-gradient(ellipse at 50% 0%, rgba(255, 253, 246, 0.65) 0%, rgba(234, 224, 200, 0.28) 100%);
+        background-size: 320px 320px, 20px 20px, 28px 28px, 100% 100%;
+        background-position: 0 0, 0 0, 10px 14px, 0 0;
     }
 
     .font-mono {
@@ -459,20 +475,94 @@
 
     .hakku-scroll-reveal.is-waiting {
         opacity: 0.01;
-        transform: translate3d(0, 18px, 0) scale(0.99);
+        transform: translate3d(0, 26px, 0) scale(0.985);
     }
 
     .hakku-scroll-reveal.is-revealed {
         opacity: 1;
         transform: translate3d(0, 0, 0) scale(1);
         transition:
-            opacity 520ms var(--hakku-ease-entrance),
-            transform 520ms var(--hakku-ease-entrance);
+            opacity 640ms var(--hakku-ease-entrance),
+            transform 640ms var(--hakku-ease-entrance);
     }
 
     /* Float sangat halus khusus kartu hero showcase */
     .hakku-gentle-float {
         transform: translate3d(0, 0, 0);
+    }
+
+    /* Garis progres baca kuningan di tepi paling atas layar */
+    .hakku-scroll-progress {
+        position: fixed;
+        inset: 0 0 auto 0;
+        height: 2.5px;
+        z-index: 60;
+        pointer-events: none;
+        transform-origin: left center;
+        transform: scaleX(0);
+        background: linear-gradient(90deg, #2D6E64 0%, #D9B45B 55%, #B8523B 100%);
+    }
+
+    /* Ambient watercolor orbs (pure radial-gradient tanpa expensive blur filter — 60fps di ponsel!) */
+    .hakku-orb {
+        opacity: 0.9;
+    }
+
+    .hakku-orb-brass {
+        background: radial-gradient(circle, rgba(217, 180, 91, 0.24) 0%, rgba(217, 180, 91, 0.08) 42%, rgba(217, 180, 91, 0) 72%);
+    }
+
+    .hakku-orb-verdigris {
+        background: radial-gradient(circle, rgba(45, 110, 100, 0.2) 0%, rgba(45, 110, 100, 0.06) 42%, rgba(45, 110, 100, 0) 72%);
+    }
+
+    .hakku-orb-terracotta {
+        background: radial-gradient(circle, rgba(184, 82, 59, 0.16) 0%, rgba(184, 82, 59, 0.05) 40%, rgba(184, 82, 59, 0) 72%);
+    }
+
+    /* Guilloche rosette raksasa berputar pelan */
+    .hakku-guilloche-spin {
+        transform-origin: center;
+    }
+
+    /* Kilau diagonal emas lembut pada kartu hero ink gelap (.surface-l3) */
+    .surface-l3-sheen::after {
+        content: '';
+        position: absolute;
+        inset: -20%;
+        pointer-events: none;
+        z-index: 0;
+        background: linear-gradient(115deg, transparent 36%, rgba(240, 212, 138, 0.14) 48%, rgba(255, 253, 246, 0.18) 50%, rgba(240, 212, 138, 0.08) 54%, transparent 66%);
+        transform: translate3d(-110%, 0, 0);
+        opacity: 0;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        .surface-l3-sheen:hover::after {
+            opacity: 1;
+            transform: translate3d(110%, 0, 0);
+            transition: transform 900ms var(--hakku-ease-standard), opacity 300ms var(--hakku-ease-standard);
+        }
+    }
+
+    /* Masked letterpress headline reveal (wowzer entrance) */
+    .hakku-headline-reveal {
+        clip-path: inset(0 0 0 0);
+        transform: translate3d(0, 0, 0);
+    }
+
+    /* Cincin orbit dashed di sekeliling segel utama */
+    .hakku-seal-orbit {
+        position: relative;
+    }
+
+    .hakku-seal-orbit::before {
+        content: '';
+        position: absolute;
+        inset: -6px;
+        border-radius: 999px;
+        border: 1px dashed rgba(169, 126, 34, 0.52);
+        pointer-events: none;
     }
 
     /* U6 — Segel kuningan bundar motif stempel dokumen ("ditekan") */
@@ -684,7 +774,43 @@
     }
 
     .hakku-gentle-float {
-        animation: hakkuGentleFloat 7s ease-in-out infinite;
+        animation: hakkuGentleFloat 6.5s ease-in-out infinite;
+    }
+
+    .hakku-guilloche-spin {
+        animation: hakkuSlowSpin 96s linear infinite;
+    }
+
+    .hakku-seal-orbit::before {
+        animation: hakkuSlowSpin 28s linear infinite;
+    }
+
+    .hakku-orb-brass {
+        animation: hakkuOrbDriftA 18s ease-in-out infinite;
+    }
+
+    .hakku-orb-verdigris {
+        animation: hakkuOrbDriftB 22s ease-in-out infinite;
+    }
+
+    .hakku-orb-terracotta {
+        animation: hakkuOrbDriftA 25s ease-in-out infinite reverse;
+    }
+
+    .hakku-headline-reveal {
+        animation: hakkuHeadlineMask 780ms var(--hakku-ease-entrance) backwards;
+    }
+
+    .surface-l3-sheen::after {
+        animation: hakkuSheenPass 1800ms var(--hakku-ease-standard) 450ms 1 both;
+    }
+
+    @supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+        .hakku-scroll-progress {
+            animation: hakkuScrollScale linear both;
+            animation-timeline: scroll(root block);
+            animation-range: 0% 100%;
+        }
     }
 
     @supports ((animation-timeline: view()) and (animation-range: entry)) {
@@ -693,13 +819,113 @@
             animation-timeline: view();
             animation-range: entry 0% entry 72%;
         }
+
+        .hakku-parallax-slow {
+            animation: hakkuParallaxSoft linear both;
+            animation-timeline: view();
+            animation-range: cover 0% cover 100%;
+        }
+    }
+}
+
+@keyframes hakkuVtOut {
+    from {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+    to {
+        opacity: 0;
+        transform: translate3d(-12px, 0, 0);
+    }
+}
+
+@keyframes hakkuVtIn {
+    from {
+        opacity: 0;
+        transform: translate3d(16px, 0, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes hakkuScrollScale {
+    from {
+        transform: scaleX(0);
+    }
+    to {
+        transform: scaleX(1);
+    }
+}
+
+@keyframes hakkuParallaxSoft {
+    from {
+        transform: translate3d(0, -18px, 0);
+    }
+    to {
+        transform: translate3d(0, 24px, 0);
+    }
+}
+
+@keyframes hakkuSlowSpin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes hakkuOrbDriftA {
+    0%, 100% {
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    50% {
+        transform: translate3d(32px, 24px, 0) scale(1.08);
+    }
+}
+
+@keyframes hakkuOrbDriftB {
+    0%, 100% {
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    50% {
+        transform: translate3d(-28px, 18px, 0) scale(1.06);
+    }
+}
+
+@keyframes hakkuHeadlineMask {
+    from {
+        opacity: 0;
+        clip-path: inset(0 0 100% 0);
+        transform: translate3d(0, 18px, 0);
+    }
+    to {
+        opacity: 1;
+        clip-path: inset(0 0 0 0);
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes hakkuSheenPass {
+    0% {
+        opacity: 0;
+        transform: translate3d(-110%, 0, 0);
+    }
+    25% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+        transform: translate3d(110%, 0, 0);
     }
 }
 
 @keyframes hakkuFadeUp {
     from {
         opacity: 0.01;
-        transform: translate3d(0, 10px, 0) scale(0.992);
+        transform: translate3d(0, 16px, 0) scale(0.985);
     }
     to {
         opacity: 1;
@@ -936,9 +1162,31 @@
 
     .hakku-marquee-track,
     .hakku-gentle-float,
-    .hakku-scroll-reveal-native {
+    .hakku-orb-brass,
+    .hakku-orb-verdigris,
+    .hakku-orb-terracotta,
+    .hakku-parallax-slow {
         animation: none !important;
         transform: none !important;
+    }
+
+    .hakku-guilloche-spin,
+    .hakku-seal-orbit::before {
+        animation: none !important;
+        transform: none !important;
+    }
+
+    .hakku-scroll-reveal-native,
+    .hakku-headline-reveal {
+        animation: none !important;
+        transform: none !important;
+        clip-path: none !important;
         opacity: 1 !important;
+    }
+
+    .surface-l3-sheen::after,
+    .hakku-scroll-progress {
+        animation: none !important;
+        opacity: 0 !important;
     }
 }
