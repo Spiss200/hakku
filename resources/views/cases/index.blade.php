@@ -168,7 +168,7 @@
 
             {{-- Status chips satu baris scroll horizontal penuh di bawah baris pencarian --}}
             <div class="pt-2.5 border-t border-hairline min-w-0 hakku-scroll-fade lg:[mask-image:none]">
-                <div class="flex items-center gap-2 overflow-x-auto pb-1 px-1 lg:px-0 lg:pb-0 lg:flex-wrap" aria-label="Filter status berkas">
+                <div class="flex items-center gap-2 overflow-x-auto pb-1 pr-6 lg:pr-0 lg:pb-0 lg:flex-wrap" aria-label="Filter status berkas">
                     <x-chip-filter class="min-h-[44px] lg:min-h-[34px] px-3.5 whitespace-nowrap shrink-0" :href="route('cases.index', array_merge($filters, ['status' => '']))" :active="$filters['status'] === ''">
                         Semua
                     </x-chip-filter>

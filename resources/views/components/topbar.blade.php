@@ -6,6 +6,7 @@
 @php
     $urgentAlertCount = 0;
     $waitingApprovalCount = 0;
+    $hasTopbarSearch = !request()->routeIs('cases.index');
     if (auth()->check()) {
         $tz = (string) config('app.timezone', 'Asia/Jakarta');
         $urgentAlertCount = \App\Models\DisputeCase::query()
@@ -62,7 +63,7 @@
                         {{ $title ?? 'HAKKU' }}
                     </h1>
                     @if ($subtitle)
-                        <p class="text-xs text-ink3 truncate hidden sm:block mt-0.5">{{ $subtitle }}</p>
+                        <p class="text-xs text-ink3 truncate hidden {{ $hasTopbarSearch ? '2xl:block' : 'sm:block' }} mt-0.5">{{ $subtitle }}</p>
                     @endif
                 @endif
             </div>
