@@ -236,4 +236,34 @@ class EscalationLadderTest extends TestCase
         $this->assertSame('platform', $case->fresh()->current_stage);
         $this->assertSame('escalate_ready', $case->fresh()->status);
     }
+
+    public function test_ladder_renders_all_three_stages_with_day_units_and_legal_references(): void
+    {
+        $user = $this->demoUser();
+        $case = DisputeCase::query()->where('case_number', 'HK-2026-0001')->firstOrFail();
+
+        $res = $this->actingAs($user)->get(route('cases.show', $case->case_number));
+        $res->assertOk();
+
+        $html = $res->getContent();
+        $this->assertNotFalse($html);
+        $this->assertSame(
+            1,
+            preg_match('/<div[^>]*data-escalation-ladder="true"[^>]*>[\s\S]*?<\/ol>\s*<\/div>/', $html, $match),
+            'Komponen tangga eskalasi harus ter-render di detail kasus'
+        );
+        $ladderHtml = $match[0];
+
+        $this->assertStringContainsString('Tahap 1: Hubungi penjual', $ladderHtml);
+        $this->assertStringContainsString('Tahap 2: Hubungi platform', $ladderHtml);
+        $this->assertStringContainsString('Tahap 3: Hubungi BPSK', $ladderHtml);
+        $this->assertStringContainsString('7 hari kalender', $ladderHtml);
+        $this->assertStringContainsString('14 hari kalender', $ladderHtml);
+        $this->assertStringContainsString('21 hari kerja', $ladderHtml);
+        $this->assertStringContainsString('Dasar: UU 8/1999 Pasal 19 ayat (3)', $ladderHtml);
+        $this->assertStringContainsString('Dasar: Kebijakan internal HAKKU', $ladderHtml);
+        $this->assertStringContainsString('Dasar: UU 8/1999 Pasal 55', $ladderHtml);
+        $this->assertStringNotContainsString('whitespace-nowrap', $ladderHtml);
+        $this->assertStringNotContainsString('shrink-0', str_replace(['<svg class="hakku-ladder-arrow-down self-center w-4 h-4 text-ink3 shrink-0"', '<svg class="hakku-ladder-arrow-right w-4 h-4 text-ink3 shrink-0"'], '', $ladderHtml));
+    }
 }

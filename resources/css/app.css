@@ -701,6 +701,37 @@
         pointer-events: none;
     }
 
+    /* H22 — Tangga eskalasi berbasis container query agar tidak tumpah di panel sempit */
+    .hakku-ladder-container {
+        container-type: inline-size;
+    }
+
+    .hakku-ladder-arrow-right {
+        display: none;
+    }
+
+    @container (min-width: 640px) {
+        .hakku-ladder-list {
+            flex-direction: row;
+            align-items: stretch;
+            gap: 0.75rem;
+        }
+
+        .hakku-ladder-item {
+            flex: 1 1 0%;
+            flex-direction: row;
+            align-items: center;
+        }
+
+        .hakku-ladder-arrow-down {
+            display: none;
+        }
+
+        .hakku-ladder-arrow-right {
+            display: block;
+        }
+    }
+
     /* H21.3 — Bayangan halus topbar saat halaman digulir (tinggi tidak berubah) */
     .topbar-scrolled {
         box-shadow: 0 1px 0 rgb(12 33 41 / 0.08),
