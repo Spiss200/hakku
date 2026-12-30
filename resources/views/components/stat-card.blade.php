@@ -19,30 +19,19 @@
 ])
 
 @php
-    $barMap = [
-        'brass' => 'border-l-accent-bg',
-        'emerald' => 'border-l-success-fg',
-        'amber' => 'border-l-warning-fg',
-        'indigo' => 'border-l-indigo',
-        'red' => 'border-l-danger-fg',
-        'plum' => 'border-l-plum',
-    ];
-    $iconMap = [
-        'brass' => 'bg-brass3/30 text-accent-fg border-brass/20',
-        'emerald' => 'bg-success-muted text-success-fg border-success-fg/20',
-        'amber' => 'bg-warning-muted text-warning-fg border-warning-fg/20',
-        'indigo' => 'bg-indigo/10 text-indigo border-indigo/20',
-        'red' => 'bg-danger-muted text-danger-fg border-danger-fg/20',
-        'plum' => 'bg-plum/10 text-plum border-plum/20',
-    ];
     $deltaClass = match ($deltaTone) {
-        'up' => 'bg-success-muted text-success-fg border-success-fg/25',
-        'down' => 'bg-danger-muted text-danger-fg border-danger-fg/25',
-        'warn' => 'bg-warning-muted text-warning-fg border-warning-fg/25',
-        default => 'bg-bg-inset text-fg-muted border-border-default',
+        'up' => 'bg-success-muted text-success-fg border-success-fg/20',
+        'down' => 'bg-danger-muted text-danger-fg border-danger-fg/20',
+        'warn' => 'bg-warning-muted text-warning-fg border-warning-fg/20',
+        default => 'bg-bg-inset text-fg-muted border-border-muted',
     };
-    $leftBar = $barMap[$accent] ?? $barMap['brass'];
-    $iconClass = $iconMap[$accent] ?? $iconMap['brass'];
+    $dotClass = match ($accent) {
+        'emerald' => 'bg-emerald',
+        'red' => 'bg-red',
+        'amber' => 'bg-amber',
+        'indigo' => 'bg-deep2',
+        default => 'bg-brass',
+    };
     $hasDelta = $delta !== null && trim((string) $delta) !== '';
     $periodText = $period !== null && trim((string) $period) !== '' ? trim((string) $period) : 'belum ada pembanding';
     $ringPct = $progressRing !== null ? max(0, min(100, (int) $progressRing)) : null;
@@ -51,35 +40,38 @@
 @endphp
 
 @if ($layout === 'wide')
-    <div {{ $attributes->merge(['class' => 'surface-l1 surface-l1-hover border-l-[3px] '.$leftBar.' p-sp4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 min-w-0 h-auto']) }}>
+    <div {{ $attributes->merge(['class' => 'surface-l1 surface-l1-hover p-sp4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 min-w-0 h-auto']) }}>
         <div class="flex items-center gap-4 min-w-0">
             @if ($ringPct !== null)
                 <div class="relative w-16 h-16 shrink-0 flex items-center justify-center" data-progress-ring="{{ $ringPct }}">
                     <svg class="w-16 h-16 hakku-progress-ring" viewBox="0 0 36 36" role="img" aria-label="Progress ring {{ $label }} {{ $ringPct }} persen">
-                        <circle cx="18" cy="18" r="15.5" fill="none" stroke="#E7DECB" stroke-width="2.8" />
+                        <circle cx="18" cy="18" r="15.5" fill="none" stroke="#E7DECB" stroke-width="2.6" />
                         <circle
                             cx="18"
                             cy="18"
                             r="15.5"
                             fill="none"
                             stroke="#177E5B"
-                            stroke-width="2.8"
+                            stroke-width="2.6"
                             stroke-linecap="round"
                             stroke-dasharray="{{ round($circumference, 2) }}"
                             stroke-dashoffset="{{ $ringDashOffset }}"
                             class="hakku-progress-ring-arc"
                         />
                     </svg>
-                    <span class="absolute font-mono text-xs font-bold text-fg-default tabular-nums">{{ $ringPct }}%</span>
+                    <span class="absolute font-mono text-xs font-semibold text-fg-default tabular-nums">{{ $ringPct }}%</span>
                 </div>
             @elseif (isset($icon))
-                <span class="w-11 h-11 rounded-ctrl border flex items-center justify-center shrink-0 {{ $iconClass }}">
+                <span class="w-10 h-10 rounded-ctrl bg-bg-inset border border-border-muted text-fg-muted flex items-center justify-center shrink-0">
                     {{ $icon }}
                 </span>
             @endif
 
             <div class="min-w-0 space-y-1">
-                <span class="block text-label uppercase text-fg-subtle">{{ $label }}</span>
+                <span class="inline-flex items-center gap-1.5 text-label uppercase text-fg-subtle">
+                    <span class="w-1.5 h-1.5 rounded-pill {{ $dotClass }}" aria-hidden="true"></span>
+                    {{ $label }}
+                </span>
                 <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
                     @if ($countTarget !== null)
                         <span
@@ -97,7 +89,7 @@
                     {{-- H17.4 — KPI triad: delta + periode pembanding yang jujur --}}
                     <span class="inline-flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px]" data-kpi-triad="true">
                         @if ($hasDelta)
-                            <span class="inline-flex items-center px-2 py-0.5 rounded-pill border font-mono tabular-nums font-semibold {{ $deltaClass }}">
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-pill border font-mono tabular-nums font-medium {{ $deltaClass }}">
                                 {{ $delta }}
                             </span>
                         @endif
@@ -116,7 +108,7 @@
                     <span class="font-mono tabular-nums text-fg-subtle whitespace-nowrap">{{ $meta }}</span>
                 @endif
                 @if ($actionLabel && $actionHref)
-                    <a href="{{ $actionHref }}" class="min-h-[44px] min-w-[44px] -my-2 sm:my-0 inline-flex items-center justify-end font-semibold text-brass hover:underline whitespace-nowrap shrink-0">
+                    <a href="{{ $actionHref }}" class="min-h-[44px] min-w-[44px] -my-2 sm:my-0 inline-flex items-center justify-end font-semibold text-deep2 hover:text-brass transition-colors whitespace-nowrap shrink-0">
                         {{ $actionLabel }} →
                     </a>
                 @endif
@@ -124,11 +116,14 @@
         @endif
     </div>
 @else
-    <div {{ $attributes->merge(['class' => 'surface-l1 surface-l1-hover border-l-[3px] '.$leftBar.' p-sp4 sm:p-5 flex flex-col gap-3 min-w-0 h-auto']) }}>
+    <div {{ $attributes->merge(['class' => 'surface-l1 surface-l1-hover p-sp4 sm:p-5 flex flex-col gap-3 min-w-0 h-auto']) }}>
         <div class="flex items-start justify-between gap-sp2">
-            <span class="text-label uppercase text-fg-subtle leading-snug pt-0.5">{{ $label }}</span>
+            <span class="inline-flex items-center gap-1.5 text-label uppercase text-fg-subtle leading-snug pt-0.5">
+                <span class="w-1.5 h-1.5 rounded-pill shrink-0 {{ $dotClass }}" aria-hidden="true"></span>
+                <span>{{ $label }}</span>
+            </span>
             @if (isset($icon) && $ringPct === null)
-                <span class="w-8 h-8 rounded-ctrl border flex items-center justify-center shrink-0 {{ $iconClass }}">
+                <span class="w-8 h-8 rounded-ctrl bg-bg-inset border border-border-muted text-fg-muted flex items-center justify-center shrink-0">
                     {{ $icon }}
                 </span>
             @endif
@@ -140,10 +135,10 @@
                     x-data="hakkuCountUp({{ (int) $countTarget }}, @js($countFormat), @js($countPrefix), @js($countSuffix))"
                     x-text="display || @js((string) $value)"
                     data-count-target="{{ (int) $countTarget }}"
-                    class="{{ $mono ? 'font-mono' : 'font-display' }} text-[32px] sm:text-[36px] leading-none font-semibold text-fg-default tracking-tight tabular-nums break-words"
+                    class="{{ $mono ? 'font-mono' : 'font-display' }} text-[34px] sm:text-[38px] leading-none font-semibold text-fg-default tracking-tight tabular-nums break-words"
                 >{{ $value }}</div>
             @else
-                <div class="{{ $mono ? 'font-mono' : 'font-display' }} text-[32px] sm:text-[36px] leading-none font-semibold text-fg-default tracking-tight tabular-nums break-words">
+                <div class="{{ $mono ? 'font-mono' : 'font-display' }} text-[34px] sm:text-[38px] leading-none font-semibold text-fg-default tracking-tight tabular-nums break-words">
                     {{ $value }}
                 </div>
             @endif
@@ -151,14 +146,14 @@
             @if ($ringPct !== null)
                 <div class="relative w-14 h-14 shrink-0 flex items-center justify-center" data-progress-ring="{{ $ringPct }}">
                     <svg class="w-14 h-14 hakku-progress-ring" viewBox="0 0 36 36" role="img" aria-label="Progress ring {{ $label }} {{ $ringPct }} persen">
-                        <circle cx="18" cy="18" r="15.5" fill="none" stroke="#E7DECB" stroke-width="3" />
+                        <circle cx="18" cy="18" r="15.5" fill="none" stroke="#E7DECB" stroke-width="2.8" />
                         <circle
                             cx="18"
                             cy="18"
                             r="15.5"
                             fill="none"
                             stroke="#177E5B"
-                            stroke-width="3"
+                            stroke-width="2.8"
                             stroke-linecap="round"
                             stroke-dasharray="{{ round($circumference, 2) }}"
                             stroke-dashoffset="{{ $ringDashOffset }}"
@@ -173,7 +168,7 @@
         {{-- H17.4 — KPI triad: delta + periode pembanding yang jujur --}}
         <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px]" data-kpi-triad="true">
             @if ($hasDelta)
-                <span class="inline-flex items-center px-2 py-0.5 rounded-pill border font-mono tabular-nums font-semibold {{ $deltaClass }}">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-pill border font-mono tabular-nums font-medium {{ $deltaClass }}">
                     {{ $delta }}
                 </span>
             @endif
@@ -190,7 +185,7 @@
                     <span class="font-mono tabular-nums text-fg-subtle">{{ $meta }}</span>
                 @endif
                 @if ($actionLabel && $actionHref)
-                    <a href="{{ $actionHref }}" class="min-h-[44px] min-w-[44px] -my-2 inline-flex items-center justify-end font-semibold text-brass hover:underline whitespace-nowrap shrink-0">
+                    <a href="{{ $actionHref }}" class="min-h-[44px] min-w-[44px] -my-2 inline-flex items-center justify-end font-semibold text-deep2 hover:text-brass transition-colors whitespace-nowrap shrink-0">
                         {{ $actionLabel }} →
                     </a>
                 @endif

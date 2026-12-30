@@ -17,16 +17,29 @@
     </head>
     <body
         class="font-sans bg-paper text-ink antialiased overflow-x-hidden"
-        x-data="{ sidebarOpen: false }"
+        x-data="{
+            sidebarOpen: false,
+            sidebarCollapsed: (() => {
+                try { return localStorage.getItem('hakku.sidebarCollapsed') === '1'; } catch (e) { return false; }
+            })(),
+            toggleSidebar() {
+                this.sidebarCollapsed = !this.sidebarCollapsed;
+                try { localStorage.setItem('hakku.sidebarCollapsed', this.sidebarCollapsed ? '1' : '0'); } catch (e) {}
+            }
+        }"
         @keydown.escape.window="sidebarOpen = false"
     >
         <div class="min-h-screen flex w-full overflow-x-hidden">
-            {{-- Sidebar Desktop (256px) --}}
-            <aside class="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-gradient-to-b from-deep via-deep to-deep2 text-paper z-30 border-r border-deep3">
-                <x-sidebar />
+            {{-- Sidebar Desktop collapsible (256px <-> 72px icon rail) --}}
+            <aside
+                class="hakku-sidebar-desktop hidden lg:flex lg:flex-col lg:fixed lg:inset-y-0 bg-gradient-to-b from-deep via-deep to-deep2 text-paper z-30 border-r border-deep3 lg:w-64"
+                :class="sidebarCollapsed ? 'lg:w-[72px]' : 'lg:w-64'"
+                data-desktop-sidebar="true"
+            >
+                <x-sidebar :collapsible="true" />
             </aside>
 
-            {{-- Sidebar Mobile Overlay (H18.7: slide-in + backdrop blur) --}}
+            {{-- Sidebar Mobile Overlay (slide-in + backdrop blur) --}}
             <div
                 x-show="sidebarOpen"
                 x-cloak
@@ -68,12 +81,15 @@
                             </svg>
                         </button>
                     </div>
-                    <x-sidebar />
+                    <x-sidebar :collapsible="false" />
                 </aside>
             </div>
 
             {{-- Main Content Column --}}
-            <div class="flex-1 flex flex-col min-w-0 lg:pl-64">
+            <div
+                class="hakku-main-desktop flex-1 flex flex-col min-w-0 lg:pl-64"
+                :class="sidebarCollapsed ? 'lg:pl-[72px]' : 'lg:pl-64'"
+            >
                 <x-topbar :title="$pageTitle ?? null" :subtitle="$pageSubtitle ?? null">
                     @isset($header)
                         {{ $header }}

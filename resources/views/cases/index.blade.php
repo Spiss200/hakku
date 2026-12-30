@@ -34,6 +34,35 @@
         @keydown.escape.window="filterOpen = false"
         class="space-y-5 pb-24 md:pb-0"
     >
+        {{-- Ringkasan metrik singkat di atas daftar agar halaman terasa kaya & terstruktur --}}
+        @php
+            $tz = (string) config('app.timezone', 'Asia/Jakarta');
+            $totalAmountIdx = (int) $cases->sum('claim_amount');
+            $approvalIdxCount = $cases->where('status', 'approval')->count();
+            $overdueIdxCount = $cases
+                ->whereNotIn('status', ['won', 'lost'])
+                ->filter(fn ($c): bool => $c->deadline_at !== null && $c->deadline_at->copy()->setTimezone($tz)->isPast())
+                ->count();
+        @endphp
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="surface-l1 px-4 py-3.5">
+                <p class="text-label uppercase text-fg-subtle">Total berkas</p>
+                <p class="font-mono text-xl font-semibold text-fg-default tabular-nums mt-1">{{ $cases->count() }}</p>
+            </div>
+            <div class="surface-l1 px-4 py-3.5">
+                <p class="text-label uppercase text-fg-subtle">Nilai diajukan</p>
+                <p class="font-mono text-xl font-semibold text-fg-default tabular-nums mt-1">Rp{{ number_format($totalAmountIdx, 0, ',', '.') }}</p>
+            </div>
+            <div class="surface-l1 px-4 py-3.5">
+                <p class="text-label uppercase text-fg-subtle">Perlu setuju</p>
+                <p class="font-mono text-xl font-semibold text-brass tabular-nums mt-1">{{ $approvalIdxCount }}</p>
+            </div>
+            <div class="surface-l1 px-4 py-3.5">
+                <p class="text-label uppercase text-fg-subtle">Melewati batas</p>
+                <p class="font-mono text-xl font-semibold {{ $overdueIdxCount > 0 ? 'text-danger-fg' : 'text-fg-default' }} tabular-nums mt-1">{{ $overdueIdxCount }}</p>
+            </div>
+        </div>
+
         {{-- Baris filter & pencarian 2 tingkat yang bersih (tanpa chip terpotong di samping search) --}}
         <div class="surface-l1 p-3.5 sm:p-4 space-y-3">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
@@ -312,7 +341,7 @@
                                     x-show="matches(@js($searchBlob))"
                                     x-bind:class="selected.includes(@js($case->case_number)) ? 'bg-brass3/20' : 'hover:bg-card2'"
                                 >
-                                    <td class="pl-3.5 pr-2 py-3 density-cell align-top border-l-[3px] {{ $isOverdue ? 'border-l-danger-fg' : 'border-l-transparent' }}">
+                                    <td class="pl-3.5 pr-2 py-3 density-cell align-top">
                                         <input
                                             type="checkbox"
                                             value="{{ $case->case_number }}"

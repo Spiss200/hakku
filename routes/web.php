@@ -7,10 +7,12 @@ use App\Http\Controllers\InboxController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
+Route::get('/', function (\App\Services\RulePackService $rulePackService) {
     return auth()->check()
         ? redirect()->route('dashboard')
-        : view('welcome');
+        : view('welcome', [
+            'rulePacks' => $rulePackService->all(),
+        ]);
 });
 
 // Pengaman navigasi H18.1: GET /logout TIDAK melakukan logout (tetap wajib POST + CSRF)

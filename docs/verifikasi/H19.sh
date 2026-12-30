@@ -56,13 +56,13 @@ echo "[2/5] Cek kunci identitas font, 0 CDN, dan 0 {!! !!}"
 check_absent "referensi font lama/terlarang" 'fraunces|plus-jakarta|plus_jakarta|jetbrains|caveat' resources/ tailwind.config.js
 check_absent "referensi CDN runtime" 'https?://(fonts\.|cdn\.|unpkg\.|cdnjs\.|jsdelivr)' resources/
 check_absent "penggunaan {!! !!}" '\{\!\!' resources/
-for font in "'Bitter'" "'Public Sans'" "'Courier Prime'"; do
+for font in "'Newsreader'" "'IBM Plex Sans'" "'IBM Plex Mono'"; do
     if ! grep -qF "$font" tailwind.config.js; then
         echo "GAGAL: font terkunci ${font} hilang dari tailwind.config.js" >&2
         exit 1
     fi
 done
-echo "      OK: Bitter, Public Sans, dan Courier Prime tetap terkunci"
+echo "      OK: Newsreader, IBM Plex Sans, dan IBM Plex Mono tetap terkunci"
 
 # -- HARUS: npm run build sukses sebelum Playwright
 echo "[3/5] Cek npm run build"

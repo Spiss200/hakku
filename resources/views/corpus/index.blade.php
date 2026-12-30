@@ -3,6 +3,25 @@
     <x-slot name="pageTitle">Dasar hukum</x-slot>
     <x-slot name="pageSubtitle">Ringkasan aturan perlindungan konsumen yang dipakai untuk mengecek setiap surat.</x-slot>
 
+    @php
+        $totalRulesCorpus = collect($rulePacks)->sum(fn ($p): int => count($p['rules'] ?? []));
+        $totalProofsCorpus = collect($rulePacks)->sum(fn ($p): int => count($p['required_proofs'] ?? []));
+    @endphp
+    <div class="grid grid-cols-3 gap-3 mb-5">
+        <div class="surface-l1 px-4 py-3.5">
+            <p class="text-label uppercase text-ink3">Jenis masalah</p>
+            <p class="font-mono text-xl font-semibold text-ink tabular-nums mt-1">{{ count($rulePacks) }}</p>
+        </div>
+        <div class="surface-l1 px-4 py-3.5">
+            <p class="text-label uppercase text-ink3">Total aturan</p>
+            <p class="font-mono text-xl font-semibold text-ink tabular-nums mt-1">{{ $totalRulesCorpus }}</p>
+        </div>
+        <div class="surface-l1 px-4 py-3.5">
+            <p class="text-label uppercase text-ink3">Bukti wajib</p>
+            <p class="font-mono text-xl font-semibold text-ink tabular-nums mt-1">{{ $totalProofsCorpus }}</p>
+        </div>
+    </div>
+
     <div class="mb-5 p-4 rounded-hakku bg-amber/10 border border-amber/35 text-sm text-ink">
         <span class="font-semibold text-amber">Catatan penting:</span>
         Semua teks aturan di bawah ini adalah <strong>ringkasan, bukan kutipan verbatim</strong> pasal undang-undang. Pemeriksaan mencocokkan surat terhadap ringkasan internal ini dan aplikasi <strong>bukan nasihat hukum</strong>.

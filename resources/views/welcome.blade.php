@@ -154,20 +154,91 @@
                 <div class="hairline-brass-double" aria-hidden="true"></div>
 
                 <section class="grid grid-cols-1 md:grid-cols-3 gap-bento items-stretch" aria-label="Keunggulan utama">
-                    <div class="surface-l1 surface-l1-hover p-6 space-y-2.5 border-t-[3px] border-t-emerald">
-                        <p class="text-label uppercase text-emerald">Pemeriksaan jujur</p>
-                        <h3 class="font-display text-lg font-semibold text-ink">Setiap kutipan dicek ulang</h3>
+                    <div class="surface-l1 surface-l1-hover p-6 space-y-2.5">
+                        <span class="w-9 h-9 rounded-ctrl bg-bg-inset border border-border-muted text-emerald inline-flex items-center justify-center" aria-hidden="true">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        </span>
+                        <p class="text-label uppercase text-ink3 pt-1">Pemeriksaan jujur</p>
+                        <h3 class="font-display text-xl font-semibold text-ink">Setiap kutipan dicek ulang</h3>
                         <p class="text-sm text-ink2 leading-relaxed">Sistem memverifikasi rujukan dasar hukum, bukti milikmu, dan menyamarkan data sensitif sebelum disetujui.</p>
                     </div>
-                    <div class="surface-l1 surface-l1-hover p-6 space-y-2.5 border-t-[3px] border-t-brass">
-                        <p class="text-label uppercase text-brass">Kendali penuh</p>
-                        <h3 class="font-display text-lg font-semibold text-ink">Manusia yang menyetujui</h3>
+                    <div class="surface-l1 surface-l1-hover p-6 space-y-2.5">
+                        <span class="w-9 h-9 rounded-ctrl bg-bg-inset border border-border-muted text-brass inline-flex items-center justify-center" aria-hidden="true">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 11c0 1.657-1.343 3-3 3s-3-1.343-3-3 1.343-3 3-3 3 1.343 3 3z"/><path d="M19 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2m16-10l2 2 4-4"/></svg>
+                        </span>
+                        <p class="text-label uppercase text-ink3 pt-1">Kendali penuh</p>
+                        <h3 class="font-display text-xl font-semibold text-ink">Manusia yang menyetujui</h3>
                         <p class="text-sm text-ink2 leading-relaxed">Surat tidak pernah dikirim otomatis oleh AI. Kamu wajib membaca dan mencentang izin sebelum pengiriman.</p>
                     </div>
-                    <div class="surface-l1 surface-l1-hover p-6 space-y-2.5 border-t-[3px] border-t-deep2">
-                        <p class="text-label uppercase text-deep2">Jalur bertahap</p>
-                        <h3 class="font-display text-lg font-semibold text-ink">Naik tingkat terukur</h3>
+                    <div class="surface-l1 surface-l1-hover p-6 space-y-2.5">
+                        <span class="w-9 h-9 rounded-ctrl bg-bg-inset border border-border-muted text-deep2 inline-flex items-center justify-center" aria-hidden="true">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8m0 0h-5m5 0v5"/></svg>
+                        </span>
+                        <p class="text-label uppercase text-ink3 pt-1">Jalur bertahap</p>
+                        <h3 class="font-display text-xl font-semibold text-ink">Naik tingkat terukur</h3>
                         <p class="text-sm text-ink2 leading-relaxed">Pantau batas waktu balasan dari penjual hingga platform, bank, OJK, BPSK, atau LAPS SJK dalam satu tempat.</p>
+                    </div>
+                </section>
+
+                {{-- Cakupan Masalah & Jalur Hukum nyata dari rulepacks/*.json --}}
+                @if (!empty($rulePacks))
+                    <section class="space-y-6" aria-label="Cakupan masalah yang didukung">
+                        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                            <div>
+                                <p class="text-label uppercase text-brass">Cakupan masalah</p>
+                                <h2 class="font-display text-2xl sm:text-3xl font-semibold text-ink mt-1">Empat jalur sengketa konsumen yang siap dipakai</h2>
+                                <p class="text-sm text-ink2 mt-1 max-w-2xl">Setiap jalur dilengkapi daftar bukti wajib, ringkasan dasar hukum, dan batas waktu tunggu per pihak.</p>
+                            </div>
+                            <span class="font-mono text-xs text-ink3 shrink-0">{{ count($rulePacks) }} paket aturan</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-bento">
+                            @foreach ($rulePacks as $pack)
+                                @php
+                                    $ladder = $pack['escalation_ladder'] ?? [];
+                                    $slaText = collect($ladder)->map(fn ($s) => \App\Services\CaseStateMachine::stageLabel((string) ($s['channel'] ?? '')).' ('.((int) ($s['sla_days'] ?? 0)).'h)')->implode(' → ');
+                                    $firstRule = $pack['rules'][0]['ref'] ?? null;
+                                @endphp
+                                <article class="surface-l1 surface-l1-hover p-6 flex flex-col justify-between gap-4">
+                                    <div class="space-y-2">
+                                        <div class="flex items-center justify-between gap-2 text-xs">
+                                            <span class="font-mono text-[11px] font-semibold text-brass tabular-nums">{{ count($pack['rules'] ?? []) }} aturan · {{ count($pack['required_proofs'] ?? []) }} bukti wajib</span>
+                                            <span class="font-mono text-[11px] text-ink3 tabular-nums">SLA tahap 1: {{ (int) ($pack['sla_days'] ?? ($ladder[0]['sla_days'] ?? 7)) }} hari</span>
+                                        </div>
+                                        <h3 class="font-display text-xl font-semibold text-ink">{{ $pack['name'] }}</h3>
+                                        <p class="text-sm text-ink2 leading-relaxed">{{ $pack['description'] ?? '' }}</p>
+                                    </div>
+
+                                    <div class="pt-3 border-t border-hairline space-y-1.5 text-xs">
+                                        @if ($firstRule)
+                                            <p class="text-ink2"><span class="text-ink3">Contoh acuan:</span> <strong class="font-medium text-ink">{{ $firstRule }}</strong></p>
+                                        @endif
+                                        @if ($slaText !== '')
+                                            <p class="font-mono text-[11px] text-ink3 leading-relaxed">{{ $slaText }}</p>
+                                        @endif
+                                    </div>
+                                </article>
+                            @endforeach
+                        </div>
+                    </section>
+                @endif
+
+                {{-- CTA akhir editorial --}}
+                <section class="surface-l1 p-7 sm:p-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                    <div class="space-y-1.5 max-w-xl">
+                        <p class="text-label uppercase text-brass">Coba langsung</p>
+                        <h2 class="font-display text-2xl sm:text-3xl font-semibold text-ink">Siap merapikan berkas pengaduan pertamamu?</h2>
+                        <p class="text-sm text-ink2">Masuk menggunakan akun demo yang berisi 8 kasus contoh lengkap atau daftar akun baru.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3 shrink-0">
+                        <a href="{{ route('login') }}" class="hakku-btn-primary active:scale-[0.98] inline-flex items-center justify-center min-h-[46px] px-6 py-3 rounded-ctrl bg-deep text-brass3 text-sm font-semibold hover:bg-deep2 shadow-soft">
+                            Buka akun demo
+                        </a>
+                        @if (Route::has('register'))
+                            <a href="{{ route('register') }}" class="active:scale-[0.98] inline-flex items-center justify-center min-h-[46px] px-5 py-3 rounded-ctrl border border-line bg-card2 text-ink text-sm font-semibold hover:bg-paper2 transition-colors">
+                                Daftar
+                            </a>
+                        @endif
                     </div>
                 </section>
             </main>

@@ -91,6 +91,26 @@ class DisputeCaseController extends Controller
             }
         }
 
+        $rulePacks = $this->rulePackService->all();
+        $totalClaimAmount = (int) $cases->sum('claim_amount');
+        $categorySummary = [];
+        foreach ($rulePacks as $pack) {
+            $cat = (string) ($pack['category'] ?? '');
+            $matching = $cases->where('category', $cat);
+            $amt = (int) $matching->sum('claim_amount');
+            $categorySummary[] = [
+                'category' => $cat,
+                'slug' => (string) ($pack['slug'] ?? ''),
+                'name' => (string) ($pack['name'] ?? $cat),
+                'count' => $matching->count(),
+                'amount' => $amt,
+                'percent' => $totalClaimAmount > 0 ? (int) round(($amt / $totalClaimAmount) * 100) : 0,
+                'rules_count' => count($pack['rules'] ?? []),
+                'sla_days' => (int) ($pack['sla_days'] ?? ($pack['escalation_ladder'][0]['sla_days'] ?? 7)),
+            ];
+        }
+        usort($categorySummary, fn (array $a, array $b): int => $b['amount'] <=> $a['amount']);
+
         return view('dashboard', [
             'cases' => $cases,
             'stats' => [
@@ -100,9 +120,12 @@ class DisputeCaseController extends Controller
                 'urgent_count' => $urgentCases->count(),
                 'verified_percent' => $verifiedPercent,
                 'total_count' => $cases->count(),
+                'total_claim_amount' => $totalClaimAmount,
             ],
             'statusCounts' => $statusCounts,
             'urgentCases' => $urgentCases->take(5),
+            'recentCases' => $cases->take(5),
+            'categorySummary' => $categorySummary,
             'recentActivities' => $recentActivities,
         ]);
     }

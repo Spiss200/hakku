@@ -14,9 +14,9 @@ class H19DesignAuditTest extends TestCase
         $this->assertFileExists(base_path('e2e/visual.spec.ts'));
 
         $overrides = (string) file_get_contents(base_path('.agents/skills/design-audit/OVERRIDES.md'));
-        $this->assertStringContainsString('Bitter', $overrides);
-        $this->assertStringContainsString('Public Sans', $overrides);
-        $this->assertStringContainsString('Courier Prime', $overrides);
+        $this->assertStringContainsString('Newsreader', $overrides);
+        $this->assertStringContainsString('IBM Plex Sans', $overrides);
+        $this->assertStringContainsString('IBM Plex Mono', $overrides);
     }
 
     public function test_layouts_declare_viewport_fit_cover_without_disabling_zoom(): void
@@ -57,11 +57,27 @@ class H19DesignAuditTest extends TestCase
         $this->assertStringContainsString('text-paper/70', $sidebar);
 
         $tw = (string) file_get_contents(base_path('tailwind.config.js'));
-        $this->assertStringContainsString("'Bitter'", $tw);
-        $this->assertStringContainsString("'Public Sans'", $tw);
-        $this->assertStringContainsString("'Courier Prime'", $tw);
+        $this->assertStringContainsString("'Newsreader'", $tw);
+        $this->assertStringContainsString("'IBM Plex Sans'", $tw);
+        $this->assertStringContainsString("'IBM Plex Mono'", $tw);
         $this->assertStringNotContainsString('fraunces', strtolower($tw));
         $this->assertStringNotContainsString('plus-jakarta', strtolower($tw));
         $this->assertStringNotContainsString('jetbrains', strtolower($tw));
+    }
+
+    public function test_collapsible_desktop_sidebar_and_rich_dashboard_panels_exist(): void
+    {
+        $topbar = (string) file_get_contents(base_path('resources/views/components/topbar.blade.php'));
+        $appLayout = (string) file_get_contents(base_path('resources/views/layouts/app.blade.php'));
+        $dashboard = (string) file_get_contents(base_path('resources/views/dashboard.blade.php'));
+        $statCard = (string) file_get_contents(base_path('resources/views/components/stat-card.blade.php'));
+
+        $this->assertStringContainsString('data-sidebar-toggle="true"', $topbar);
+        $this->assertStringContainsString('data-desktop-sidebar="true"', $appLayout);
+        $this->assertStringContainsString('sidebarCollapsed', $appLayout);
+        $this->assertStringContainsString('Sebaran per jenis masalah', $dashboard);
+        $this->assertStringContainsString('Berkas terbaru &amp; progres', $dashboard);
+        $this->assertStringContainsString('Nominal Rp', $dashboard);
+        $this->assertStringNotContainsString('border-l-[3px]', $statCard);
     }
 }

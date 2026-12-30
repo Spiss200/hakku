@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Verifikasi H16.0: Penggantian tipografi ke Bitter + Public Sans + Courier Prime
+# Verifikasi H16.0: Tipografi editorial modern Newsreader + IBM Plex Sans + IBM Plex Mono
 # (0 referensi font lama, 0 Caveat, font baru terdaftar, badan surat font-mono, build sukses).
 # Jalankan: bash docs/verifikasi/H16.sh
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT_DIR"
 
-echo "=== [HAKKU] H16.0 Verifikasi Tipografi Berkas & Surat Resmi ==="
+echo "=== [HAKKU] H16.0 Verifikasi Tipografi Editorial Berkas & Surat Resmi ==="
 
 check_absent() {
     local label="$1"
@@ -39,31 +39,34 @@ echo "[1/4] Cek 0 referensi font lama & caveat"
 check_absent "font lama (fraunces/plus-jakarta/jetbrains/caveat)" 'fraunces|plus[- ]jakarta|jetbrains|caveat' resources/ tailwind.config.js package.json
 
 # -- HARUS: font baru & fallback terdaftar di resources/js/app.js, tailwind.config.js, dan package.json
-echo "[2/4] Cek impor & konfigurasi Bitter, Public Sans, Courier Prime"
+echo "[2/4] Cek impor & konfigurasi Newsreader, IBM Plex Sans, IBM Plex Mono"
 for needle in \
-    "@fontsource/bitter/600.css" \
-    "@fontsource/bitter/700.css" \
-    "@fontsource/public-sans/400.css" \
-    "@fontsource/public-sans/500.css" \
-    "@fontsource/public-sans/600.css" \
-    "@fontsource/public-sans/700.css" \
-    "@fontsource/courier-prime/400.css" \
-    "@fontsource/courier-prime/400-italic.css" \
-    "@fontsource/courier-prime/700.css" \
-    "@fontsource/courier-prime/700-italic.css"; do
+    "@fontsource/newsreader/500.css" \
+    "@fontsource/newsreader/600.css" \
+    "@fontsource/newsreader/700.css" \
+    "@fontsource/ibm-plex-sans/400.css" \
+    "@fontsource/ibm-plex-sans/500.css" \
+    "@fontsource/ibm-plex-sans/600.css" \
+    "@fontsource/ibm-plex-sans/700.css" \
+    "@fontsource/ibm-plex-mono/400.css" \
+    "@fontsource/ibm-plex-mono/400-italic.css" \
+    "@fontsource/ibm-plex-mono/500.css" \
+    "@fontsource/ibm-plex-mono/600.css" \
+    "@fontsource/ibm-plex-mono/700.css" \
+    "@fontsource/ibm-plex-mono/700-italic.css"; do
     if ! grep -qF "$needle" resources/js/app.js; then
         echo "GAGAL: import '${needle}' tidak ditemukan di resources/js/app.js" >&2
         exit 1
     fi
 done
 
-for needle in "'Bitter'" "'Zilla Slab'" "'Public Sans'" "'IBM Plex Sans'" "'Courier Prime'" "'IBM Plex Mono'"; do
+for needle in "'Newsreader'" "'Source Serif 4'" "'IBM Plex Sans'" "'IBM Plex Mono'"; do
     if ! grep -qF "$needle" tailwind.config.js; then
         echo "GAGAL: font '${needle}' tidak ditemukan di tailwind.config.js" >&2
         exit 1
     fi
 done
-echo "      OK: seluruh import weight & fallback fontFamily baru terdaftar"
+echo "      OK: seluruh import weight & fallback fontFamily editorial modern terdaftar"
 
 # -- HARUS: badan surat pengaduan memakai font-mono tabular-nums dan 0 CDN / {!! !!}
 echo "[3/4] Cek badan surat font-mono, bebas CDN, dan bebas {!! !!}"
@@ -81,12 +84,12 @@ if [[ ! -f "public/build/manifest.json" ]]; then
     echo "GAGAL: public/build/manifest.json tidak ditemukan setelah npm run build" >&2
     exit 1
 fi
-for fam in bitter public-sans courier-prime; do
+for fam in newsreader ibm-plex-sans ibm-plex-mono; do
     if ! grep -qi "$fam" public/build/manifest.json; then
         echo "GAGAL: aset font '${fam}' tidak ditemukan di public/build/manifest.json" >&2
         exit 1
     fi
 done
-echo "      OK: npm run build sukses dan aset font bitter/public-sans/courier-prime ter-bundle"
+echo "      OK: npm run build sukses dan aset font newsreader/ibm-plex-sans/ibm-plex-mono ter-bundle"
 
 echo "=== [HAKKU] H16.0 VERIFIKASI SELESAI (EXIT 0) ==="

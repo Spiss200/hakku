@@ -268,4 +268,30 @@ test.describe('H19 Real E2E User Flow & Navigation Safety', () => {
         await expect(page.locator('body')).toContainText('Siap naik tingkat');
         await expect(page.locator('body')).toContainText('Tinjau & setujui surat naik tingkat');
     });
+
+    test('Desktop sidebar collapses to 72px icon rail and expands back to 256px', async ({ page }) => {
+        await page.setViewportSize({ width: 1280, height: 800 });
+        await loginDemo(page);
+        await page.goto('/dashboard');
+        await page.waitForLoadState('networkidle');
+
+        const sidebar = page.locator('[data-desktop-sidebar="true"]');
+        const toggle = page.locator('[data-sidebar-toggle="true"]');
+
+        await expect(sidebar).toBeVisible();
+        await expect(toggle).toBeVisible();
+        const expandedBox = await sidebar.boundingBox();
+        expect(expandedBox?.width).toBeGreaterThanOrEqual(240);
+
+        await toggle.click();
+        await page.waitForTimeout(300);
+        const collapsedBox = await sidebar.boundingBox();
+        expect(collapsedBox?.width).toBeLessThanOrEqual(80);
+        await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'dashboard-collapsed-1280.png'), fullPage: false });
+
+        await toggle.click();
+        await page.waitForTimeout(300);
+        const reExpandedBox = await sidebar.boundingBox();
+        expect(reExpandedBox?.width).toBeGreaterThanOrEqual(240);
+    });
 });

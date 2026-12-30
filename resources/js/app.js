@@ -1,13 +1,16 @@
-import '@fontsource/bitter/600.css';
-import '@fontsource/bitter/700.css';
-import '@fontsource/public-sans/400.css';
-import '@fontsource/public-sans/500.css';
-import '@fontsource/public-sans/600.css';
-import '@fontsource/public-sans/700.css';
-import '@fontsource/courier-prime/400.css';
-import '@fontsource/courier-prime/400-italic.css';
-import '@fontsource/courier-prime/700.css';
-import '@fontsource/courier-prime/700-italic.css';
+import '@fontsource/newsreader/500.css';
+import '@fontsource/newsreader/600.css';
+import '@fontsource/newsreader/700.css';
+import '@fontsource/ibm-plex-sans/400.css';
+import '@fontsource/ibm-plex-sans/500.css';
+import '@fontsource/ibm-plex-sans/600.css';
+import '@fontsource/ibm-plex-sans/700.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/400-italic.css';
+import '@fontsource/ibm-plex-mono/500.css';
+import '@fontsource/ibm-plex-mono/600.css';
+import '@fontsource/ibm-plex-mono/700.css';
+import '@fontsource/ibm-plex-mono/700-italic.css';
 
 import Alpine from 'alpinejs';
 
@@ -33,7 +36,6 @@ Alpine.data('hakkuCountUp', (target, format = 'int', prefix = '', suffix = '') =
 
         const duration = 600;
         const start = performance.now();
-        // Easing easeOutExpo (mendarat tepat di nilai asli)
         const easeOutExpo = (t) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t));
 
         const step = (now) => {

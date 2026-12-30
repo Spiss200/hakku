@@ -243,11 +243,11 @@
     /* Watermark monogram raksasa super halus di sudut panel ink */
     .editorial-watermark {
         position: absolute;
-        right: -0.08em;
+        right: -0.06em;
         bottom: -0.22em;
-        font-family: 'Bitter', Georgia, serif;
-        font-size: 13rem;
-        font-weight: 700;
+        font-family: 'Newsreader', Georgia, serif;
+        font-size: 13.5rem;
+        font-weight: 600;
         line-height: 1;
         color: rgba(240, 212, 138, 0.045);
         pointer-events: none;
@@ -624,6 +624,30 @@
 
 [x-cloak] {
     display: none !important;
+}
+
+/* Collapsible desktop sidebar transition & icon-rail tooltip */
+.hakku-sidebar-desktop {
+    transition: width var(--hakku-dur-240) var(--hakku-ease-standard);
+}
+
+.hakku-main-desktop {
+    transition: padding-left var(--hakku-dur-240) var(--hakku-ease-standard);
+}
+
+.hakku-rail-tooltip {
+    opacity: 0;
+    transform: translateX(-4px);
+    pointer-events: none;
+    transition:
+        opacity var(--hakku-dur-120) var(--hakku-ease-standard),
+        transform var(--hakku-dur-120) var(--hakku-ease-standard);
+}
+
+.hakku-nav-link:hover .hakku-rail-tooltip,
+.hakku-nav-link:focus-visible .hakku-rail-tooltip {
+    opacity: 1;
+    transform: translateX(0);
 }
 
 /* Custom warm scrollbar */

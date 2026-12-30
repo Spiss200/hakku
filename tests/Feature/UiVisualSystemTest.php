@@ -266,12 +266,10 @@ class UiVisualSystemTest extends TestCase
             );
         }
 
-        // fontFamily baru + fallback wajib terdaftar
-        $this->assertStringContainsString("'Bitter'", (string) $tailwind);
-        $this->assertStringContainsString("'Zilla Slab'", (string) $tailwind);
-        $this->assertStringContainsString("'Public Sans'", (string) $tailwind);
+        // fontFamily editorial modern + fallback wajib terdaftar
+        $this->assertStringContainsString("'Newsreader'", (string) $tailwind);
+        $this->assertStringContainsString("'Source Serif 4'", (string) $tailwind);
         $this->assertStringContainsString("'IBM Plex Sans'", (string) $tailwind);
-        $this->assertStringContainsString("'Courier Prime'", (string) $tailwind);
         $this->assertStringContainsString("'IBM Plex Mono'", (string) $tailwind);
 
         // Badan surat pengaduan wajib memakai kelas mono + tabular-nums

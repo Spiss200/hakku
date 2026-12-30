@@ -138,7 +138,7 @@
         </nav>
 
         {{-- Ringkasan atas: maks. 2 badge + judul editorial + metadata 3 kolom + 1 CTA utama --}}
-        <section class="surface-l1 p-5 sm:p-7 border-l-[3px] {{ $isDeadlineOverdue ? 'border-l-red' : 'border-l-brass' }} space-y-5">
+        <section class="surface-l1 p-5 sm:p-7 space-y-5">
             <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
                 <div class="space-y-2.5 min-w-0 flex-1">
                     {{-- Maksimal 2 badge terlihat di header (Status berkas + Jalur eskalasi) --}}
