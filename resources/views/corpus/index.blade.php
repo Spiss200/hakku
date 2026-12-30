@@ -5,6 +5,8 @@
 
     @php
         $totalRulesCorpus = collect($rulePacks)->sum(fn ($p): int => count($p['rules'] ?? []));
+        $verbatimRulesCorpus = collect($rulePacks)->sum(fn ($p): int => collect($p['rules'] ?? [])->where('is_verbatim', true)->count());
+        $summaryRulesCorpus = $totalRulesCorpus - $verbatimRulesCorpus;
         $totalProofsCorpus = collect($rulePacks)->sum(fn ($p): int => count($p['required_proofs'] ?? []));
 
         $pancasilaItems = [
@@ -56,7 +58,9 @@
                     <div class="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 text-xs font-mono text-paper/80 tabular-nums">
                         <span><strong class="text-brass3">{{ count($rulePacks) }}</strong> jenis masalah</span>
                         <span aria-hidden="true">·</span>
-                        <span><strong class="text-brass3">{{ $totalRulesCorpus }}</strong> aturan ringkasan</span>
+                        <span><strong class="text-brass3">{{ $verbatimRulesCorpus }}</strong> kutipan resmi</span>
+                        <span aria-hidden="true">·</span>
+                        <span><strong class="text-brass3">{{ $summaryRulesCorpus }}</strong> ringkasan internal</span>
                         <span aria-hidden="true">·</span>
                         <span><strong class="text-brass3">{{ $totalProofsCorpus }}</strong> bukti wajib</span>
                     </div>
@@ -121,8 +125,8 @@
                 <circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/>
             </svg>
             <p>
-                <span class="font-semibold text-amber">Catatan penting:</span>
-                Semua teks aturan di bawah ini adalah <strong>ringkasan, bukan kutipan verbatim</strong> pasal undang-undang. Pemeriksaan mencocokkan surat terhadap ringkasan internal ini dan aplikasi <strong>bukan nasihat hukum</strong>.
+                <span class="font-semibold text-amber">Catatan transparansi hukum:</span>
+                Setiap aturan diberi label jelas: <strong>Kutipan resmi</strong> (dicocokkan pada 3 dokumen resmi pemerintah) atau <strong>Ringkasan internal</strong> (belum dikutip utuh dari 3 sumber). Semua tautan dan teks disimpan statis (tanpa panggilan langsung ke situs pemerintah saat halaman dibuka). Aplikasi ini <strong>bukan nasihat hukum</strong>.
             </p>
         </div>
 
@@ -215,6 +219,10 @@
         {{-- DAFTAR PAKET ATURAN (Semua terlihat default!) --}}
         <div class="space-y-6">
             @foreach ($rulePacks as $pack)
+                @php
+                    $verbatimCount = collect($pack['rules'] ?? [])->where('is_verbatim', true)->count();
+                    $summaryCount = count($pack['rules'] ?? []) - $verbatimCount;
+                @endphp
                 <section
                     class="surface-l1 overflow-hidden hakku-scroll-reveal"
                     x-show="activePack === 'all' || activePack === @js($pack['slug'])"
@@ -224,9 +232,16 @@
                 >
                     <header class="px-5 sm:px-6 py-5 bg-gradient-to-b from-card2 to-card space-y-2">
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-amber/15 text-amber border border-amber/30">
-                                Ringkasan, bukan kutipan verbatim
-                            </span>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald/10 text-emerald border border-emerald/30">
+                                    {{ $verbatimCount }} kutipan resmi
+                                </span>
+                                @if ($summaryCount > 0)
+                                    <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber/15 text-amber border border-amber/30">
+                                        {{ $summaryCount }} ringkasan internal
+                                    </span>
+                                @endif
+                            </div>
                             <span class="font-mono text-[11px] text-ink3 tabular-nums">
                                 {{ count($pack['rules'] ?? []) }} aturan · {{ count($pack['required_proofs'] ?? []) }} bukti wajib
                             </span>
@@ -238,17 +253,71 @@
 
                     <div class="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
                         <div class="lg:col-span-2 space-y-2.5">
-                            <h3 class="text-xs font-semibold uppercase tracking-wider text-ink3">Daftar aturan</h3>
+                            <h3 class="text-xs font-semibold uppercase tracking-wider text-ink3">Daftar aturan (tekan untuk detail &amp; sumber resmi)</h3>
                             @foreach ($pack['rules'] ?? [] as $rule)
-                                <div class="p-3.5 rounded-xl border border-line2 bg-card2">
-                                    <div class="flex flex-wrap items-center gap-2 mb-1">
-                                        <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-ink-blue/10 text-ink-blue border border-ink-blue/25">
-                                            {{ $rule['id'] }}
-                                        </span>
-                                        <span class="text-xs font-semibold text-ink">{{ $rule['ref'] }}</span>
-                                    </div>
-                                    <p class="text-sm text-ink2 leading-relaxed">{{ $rule['text'] }}</p>
-                                </div>
+                                @php
+                                    $rSources = [];
+                                    foreach (['source_primary' => 'Sumber utama', 'source_check_1' => 'Pembanding 1', 'source_check_2' => 'Pembanding 2'] as $sk => $rLabel) {
+                                        if (is_array($rule[$sk] ?? null)) {
+                                            $rSources[] = array_merge($rule[$sk], ['role_label' => $rLabel]);
+                                        }
+                                    }
+                                    $panelPayload = [
+                                        'id' => (string) ($rule['id'] ?? ''),
+                                        'regulation' => (string) ($rule['regulation'] ?? ''),
+                                        'article' => (string) ($rule['article'] ?? ''),
+                                        'ref' => (string) ($rule['ref'] ?? ''),
+                                        'text' => (string) ($rule['text'] ?? ''),
+                                        'highlight_phrase' => (string) ($rule['highlight_phrase'] ?? ''),
+                                        'is_verbatim' => (bool) ($rule['is_verbatim'] ?? false),
+                                        'accessed_at' => (string) ($rule['accessed_at'] ?? ''),
+                                        'source_discrepancy' => (string) ($rule['source_discrepancy'] ?? ''),
+                                        'sources' => $rSources,
+                                    ];
+                                    $rText = (string) ($rule['text'] ?? '');
+                                    $rPhrase = trim((string) ($rule['highlight_phrase'] ?? ''));
+                                    $rPos = $rPhrase !== '' ? mb_stripos($rText, $rPhrase) : false;
+                                @endphp
+                                <article class="p-3.5 rounded-xl border border-line2 bg-card2 space-y-2 hover:border-brass/45 transition-colors">
+                                    <button
+                                        type="button"
+                                        @click="$dispatch('open-source-panel', @js($panelPayload))"
+                                        class="w-full text-left space-y-1.5 min-h-[44px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-brass rounded-lg"
+                                    >
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-ink-blue/10 text-ink-blue border border-ink-blue/25">
+                                                {{ $rule['id'] }}
+                                            </span>
+                                            <span class="text-xs font-semibold text-ink">{{ $rule['ref'] }}</span>
+                                            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-pill border {{ ($rule['is_verbatim'] ?? false) ? 'bg-emerald/10 text-emerald border-emerald/30' : 'bg-amber/15 text-amber border-amber/30' }}">
+                                                {{ ($rule['is_verbatim'] ?? false) ? 'Kutipan resmi' : 'Ringkasan internal' }}
+                                            </span>
+                                        </div>
+                                        <p class="text-sm text-ink2 leading-relaxed">
+                                            @if ($rPos !== false)
+                                                {{ mb_substr($rText, 0, $rPos) }}<mark class="hakku-mark">{{ mb_substr($rText, $rPos, mb_strlen($rPhrase)) }}</mark>{{ mb_substr($rText, $rPos + mb_strlen($rPhrase)) }}
+                                            @else
+                                                {{ $rText }}
+                                            @endif
+                                        </p>
+                                    </button>
+                                    @if (!empty($rSources))
+                                        <div class="flex flex-wrap items-center gap-2 pt-1.5 border-t border-hairline">
+                                            @foreach ($rSources as $src)
+                                                <a
+                                                    href="{{ $src['deep_link'] ?? $src['url'] }}"
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    aria-label="Buka {{ $rule['ref'] }} di {{ $src['institution'] ?? 'sumber resmi' }} (tab baru)"
+                                                    class="min-h-[44px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-line bg-card text-[11px] font-medium text-ink2 hover:text-ink hover:border-brass/50 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-brass"
+                                                >
+                                                    <span>{{ $src['institution'] ?? 'Sumber resmi' }}</span>
+                                                    <svg class="w-3.5 h-3.5 text-brass shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg>
+                                                </a>
+                                            @endforeach
+                                        </div>
+                                    @endif
+                                </article>
                             @endforeach
                         </div>
 
@@ -266,9 +335,17 @@
                                 <h3 class="text-xs font-semibold uppercase tracking-wider text-ink3 mb-2">Jalur pengaduan &amp; batas waktu</h3>
                                 <ol class="space-y-2">
                                     @foreach ($pack['escalation_ladder'] ?? [] as $idx => $step)
-                                        <li class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-paper2/60 border border-line2 text-xs">
-                                            <span class="font-semibold text-ink">{{ \App\Services\CaseStateMachine::stageHeading($step['channel'], $idx + 1) }}</span>
-                                            <span class="font-mono tabular-nums text-ink2 shrink-0">{{ $step['sla_days'] }} hari</span>
+                                        <li class="px-3 py-2.5 rounded-xl bg-paper2/60 border border-line2 text-xs space-y-1">
+                                            <div class="flex items-center justify-between gap-2">
+                                                <span class="font-semibold text-ink">{{ \App\Services\CaseStateMachine::stageHeading($step['channel'], $idx + 1) }}</span>
+                                                <span class="font-mono tabular-nums text-ink2 shrink-0">{{ \App\Services\RulePackService::formatSlaStep($step) }}</span>
+                                            </div>
+                                            @if (!empty($step['sla_ref']))
+                                                <p class="text-[11px] font-mono text-ink3">{{ $step['sla_ref'] }}</p>
+                                            @endif
+                                            @if (!empty($step['sla_note']))
+                                                <p class="text-[11px] text-ink2 leading-snug">{{ $step['sla_note'] }}</p>
+                                            @endif
                                         </li>
                                     @endforeach
                                 </ol>
@@ -305,5 +382,6 @@
                 @endforeach
             </div>
         </section>
+        <x-source-panel />
     </div>
 </x-app-layout>

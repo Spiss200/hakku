@@ -203,8 +203,13 @@
                 </div>
             </div>
 
-            {{-- Metadata berkas 3 kolom ala dossier resmi --}}
-            <dl class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-hairline">
+            {{-- Metadata berkas ala dossier resmi (termasuk tanggal transaksi vs tanggal pengaduan H20.2) --}}
+            @php
+                $txDateObj = $case->transaction_date;
+                $cmpDateObj = $case->complaint_date;
+                $txDateFallback = !$txDateObj && !empty($case->facts['transaction_date']) ? $case->facts['transaction_date'] : null;
+            @endphp
+            <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-4 border-t border-hairline">
                 <div>
                     <dt class="text-label uppercase text-ink3">Pihak dituju</dt>
                     <dd class="text-sm font-semibold text-ink mt-1">{{ $case->merchant_name ?: '-' }}</dd>
@@ -212,6 +217,13 @@
                 <div>
                     <dt class="text-label uppercase text-ink3">Jumlah uang yang diminta</dt>
                     <dd class="font-mono text-base font-bold text-ink tabular-nums mt-1">Rp{{ number_format((int) $case->claim_amount, 0, ',', '.') }}</dd>
+                </div>
+                <div>
+                    <dt class="text-label uppercase text-ink3">Tanggal transaksi / aduan</dt>
+                    <dd class="font-mono text-xs text-ink2 tabular-nums mt-1 space-y-0.5">
+                        <span class="block">Transaksi: {{ $txDateObj ? $txDateObj->copy()->setTimezone($tz)->translatedFormat('d M Y') : ($txDateFallback ?: '-') }}</span>
+                        <span class="block">Pengaduan: {{ $cmpDateObj ? $cmpDateObj->copy()->setTimezone($tz)->translatedFormat('d M Y') : '-' }}</span>
+                    </dd>
                 </div>
                 <div>
                     <dt class="text-label uppercase text-ink3">Batas balasan</dt>
@@ -375,7 +387,7 @@
                             </p>
                             <p>
                                 Tujuan: <strong class="text-ink">{{ $stageLabel }}</strong> ·
-                                Waktu tunggu: <strong class="font-mono text-ink">{{ $activeSlaDays }} hari</strong> ·
+                                Waktu tunggu: <strong class="font-mono text-ink">{{ $activeSlaLabel }}</strong> ·
                                 Jumlah: <strong class="font-mono text-ink">Rp{{ number_format((int) $case->claim_amount, 0, ',', '.') }}</strong>
                             </p>
                             @if (!$canApprove && $hasUnsentDraft && !$hasPassingVerdict)
@@ -386,6 +398,13 @@
                         </div>
 
                         <div class="flex flex-wrap items-center gap-2 shrink-0">
+                            <a
+                                href="{{ route('cases.print', [$case->case_number, $latestComplaint->version]) }}"
+                                class="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-line bg-card text-xs sm:text-sm font-medium text-ink2 hover:bg-paper2 hover:text-ink transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-brass"
+                            >
+                                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                                Cetak surat
+                            </a>
                             @if ($hasUnsentDraft)
                                 <button
                                     type="button"
@@ -689,9 +708,54 @@
 
                 <x-agent-log :logs="$case->tool_log ?? []" />
 
+                {{-- H20.3 — URL sumber resmi untuk setiap kutipan yang dipakai surat --}}
+                @php
+                    $usedRuleIds = [];
+                    foreach ((array) ($latestComplaint?->citations ?? $case->citations ?? []) as $cit) {
+                        $rid = strtoupper((string) ($cit['rule_id'] ?? ''));
+                        if ($rid !== '' && isset($rulesMap[$rid])) {
+                            $usedRuleIds[$rid] = $rulesMap[$rid];
+                        }
+                    }
+                @endphp
+                @if (!empty($usedRuleIds))
+                    <div class="p-4 rounded-xl bg-paper2/60 border border-line2 space-y-2.5">
+                        <h4 class="text-xs font-semibold uppercase tracking-wider text-ink3">Sumber resmi kutipan surat</h4>
+                        <ul class="space-y-2 text-xs">
+                            @foreach ($usedRuleIds as $uRule)
+                                <li class="p-3 rounded-lg bg-card border border-line2 space-y-1.5">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <span class="font-semibold text-ink">
+                                            <span class="font-mono text-indigo">[{{ $uRule['id'] }}]</span>
+                                            {{ $uRule['ref'] }}
+                                        </span>
+                                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-pill border {{ $uRule['is_verbatim'] ? 'bg-emerald/10 text-emerald border-emerald/30' : 'bg-amber/15 text-amber border-amber/30' }}">
+                                            {{ $uRule['is_verbatim'] ? 'Kutipan resmi' : 'Ringkasan internal' }}
+                                        </span>
+                                    </div>
+                                    <div class="flex flex-wrap gap-2">
+                                        @foreach ($uRule['sources'] ?? [] as $src)
+                                            <a
+                                                href="{{ $src['deep_link'] ?? $src['url'] }}"
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                aria-label="Buka {{ $uRule['ref'] }} di {{ $src['institution'] ?? 'sumber resmi' }} (tab baru)"
+                                                class="min-h-[44px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-line bg-card2 text-[11px] font-medium text-ink hover:border-brass/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brass"
+                                            >
+                                                <span>{{ $src['institution'] ?? 'Sumber resmi' }}</span>
+                                                <svg class="w-3.5 h-3.5 text-brass shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg>
+                                            </a>
+                                        @endforeach
+                                    </div>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
                 <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-line2">
                     <p class="text-[11px] text-ink3">
-                        Dasar hukum aktif: <span class="font-mono">{{ $rulePack['slug'] ?? '-' }}</span> (ringkasan internal, bukan kutipan verbatim).
+                        Dasar hukum aktif: <span class="font-mono">{{ $rulePack['slug'] ?? '-' }}</span> (status kutipan per aturan ditampilkan pada panel sumber).
                     </p>
                     <form method="POST" action="{{ route('cases.run', $case->case_number) }}" @submit="start()">
                         @csrf
@@ -734,7 +798,7 @@
         @endif
     </div>
 
-    {{-- Modal Konfirmasi Persetujuan (Checkbox WAJIB) --}}
+        {{-- Modal Konfirmasi Persetujuan (Checkbox WAJIB) --}}
     @if ($latestComplaint)
         <x-modal name="approve-modal" maxWidth="lg">
             <form
@@ -862,4 +926,5 @@
             </form>
         </x-modal>
     @endif
+    <x-source-panel />
 </x-app-layout>

@@ -131,4 +131,14 @@ class CaseStateMachine
     {
         return self::STATUS_SENTENCES[$status] ?? 'Pantau perkembangan laporan kamu di halaman ini.';
     }
+
+    public static function slaUnitLabel(?string $unit): string
+    {
+        return $unit === 'business' ? 'hari kerja' : 'hari kalender';
+    }
+
+    public static function formatSla(int $days, ?string $unit = 'calendar'): string
+    {
+        return $days.' '.self::slaUnitLabel($unit);
+    }
 }

@@ -9,28 +9,58 @@ cd "$ROOT_DIR"
 
 echo "=== [HAKKU] H3 Verifikasi Provider LLM ==="
 
-# -- HARUS: semua rulepack memiliki text_is_summary=true dan SLA realistis
-echo "[1/5] Verifikasi rulepacks text_is_summary & SLA realistis"
+# -- HARUS: semua rulepack memiliki provenans lengkap per aturan & SLA realistis
+# -- PERUBAHAN H20.6 (didokumentasikan di docs/LEGAL_SOURCES.md):
+#    Sebelumnya H3.sh menuntut text_is_summary=true untuk seluruh paket.
+#    Sejak H20.1, setiap aturan diverifikasi satu per satu terhadap 3 sumber resmi
+#    (is_verbatim=true wajib memiliki 3 URL resmi; aturan yang belum terverifikasi
+#    di 3 sumber tetap is_verbatim=false berlabel "Ringkasan internal").
+#    Selain itu SLA BPSK dikoreksi dari 30 hari menjadi 21 hari kerja sesuai UU 8/1999 Pasal 55.
+echo "[1/5] Verifikasi provenans per aturan & SLA realistis pada 4 rulepack"
 php -r '
 $expected = [
-    "refund-ecommerce.json" => [7, 14, 30],
-    "transaksi-gagal-terdebet.json" => [10, 20, 60],
-    "langganan-auto-renew.json" => [7, 14, 30],
-    "garansi-ditolak.json" => [7, 14, 30],
+    "refund-ecommerce.json" => [[7, 14, 21], ["calendar", "calendar", "business"]],
+    "transaksi-gagal-terdebet.json" => [[10, 20, 60], ["business", "business", "calendar"]],
+    "langganan-auto-renew.json" => [[7, 14, 21], ["calendar", "calendar", "business"]],
+    "garansi-ditolak.json" => [[7, 14, 21], ["calendar", "calendar", "business"]],
 ];
-foreach ($expected as $file => $slas) {
+foreach ($expected as $file => [$slas, $units]) {
     $data = json_decode(file_get_contents("rulepacks/" . $file), true);
-    if (($data["text_is_summary"] ?? false) !== true) {
-        fwrite(STDERR, "GAGAL: $file tidak punya text_is_summary=true\n");
+    $rules = $data["rules"] ?? [];
+    if (count($rules) === 0) {
+        fwrite(STDERR, "GAGAL: $file tidak memiliki aturan\n");
         exit(1);
     }
+    foreach ($rules as $rule) {
+        $rid = $rule["id"] ?? "?";
+        if (empty($rule["article"]) || empty($rule["accessed_at"]) || !array_key_exists("is_verbatim", $rule) || !is_bool($rule["is_verbatim"])) {
+            fwrite(STDERR, "GAGAL: $file [$rid] provenans tidak lengkap\n");
+            exit(1);
+        }
+        $validUrls = 0;
+        foreach (["source_primary", "source_check_1", "source_check_2"] as $sk) {
+            $url = $rule[$sk]["url"] ?? "";
+            if ($url !== "" && filter_var($url, FILTER_VALIDATE_URL)) {
+                $validUrls++;
+            }
+        }
+        if ($validUrls < 3) {
+            fwrite(STDERR, "GAGAL: $file [$rid] wajib memiliki 3 URL sumber resmi (ditemukan $validUrls)\n");
+            exit(1);
+        }
+        if ($rule["is_verbatim"] === true && $validUrls < 3) {
+            fwrite(STDERR, "GAGAL: $file [$rid] is_verbatim=true wajib memiliki 3 URL sumber\n");
+            exit(1);
+        }
+    }
     $actual = array_column($data["escalation_ladder"] ?? [], "sla_days");
-    if ($actual !== $slas) {
-        fwrite(STDERR, "GAGAL: SLA $file tidak sesuai: " . json_encode($actual) . "\n");
+    $actualUnits = array_column($data["escalation_ladder"] ?? [], "sla_unit");
+    if ($actual !== $slas || $actualUnits !== $units) {
+        fwrite(STDERR, "GAGAL: SLA/unit $file tidak sesuai: " . json_encode($actual) . " / " . json_encode($actualUnits) . "\n");
         exit(1);
     }
 }
-echo "      OK: 4 rulepack valid (text_is_summary=true, SLA realistis)\n";
+echo "      OK: 4 rulepack valid (provenans 3 sumber lengkap, SLA & satuan hari kerja/kalender realistis)\n";
 '
 
 # -- HARUS: hakku:llm-ping --provider=fallback exit 0 dan content bebas <think>

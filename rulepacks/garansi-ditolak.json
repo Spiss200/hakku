@@ -11,44 +11,301 @@
     "rules": [
         {
             "id": "R1",
+            "regulation": "UU 8/1999",
+            "article": "Pasal 4 huruf e",
             "ref": "UU 8/1999 Pasal 4 huruf e",
-            "text": "Konsumen berhak mendapatkan advokasi, perlindungan, dan upaya penyelesaian sengketa perlindungan konsumen secara patut."
+            "text": "Hak konsumen adalah: hak untuk mendapatkan advokasi, perlindungan, dan upaya penyelesaian sengketa perlindungan konsumen secara patut.",
+            "highlight_phrase": "advokasi, perlindungan, dan upaya penyelesaian sengketa",
+            "is_verbatim": true,
+            "source_primary": {
+                "institution": "peraturan.go.id",
+                "url": "https://peraturan.go.id/files/uu8-1999.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://peraturan.go.id/files/uu8-1999.pdf#page=5",
+                "anchor_phrase": "upaya penyelesaian sengketa perlindungan konsumen secara patut",
+                "page_hint": 5,
+                "link_verified": false
+            },
+            "source_check_1": {
+                "institution": "JDIH BPK",
+                "url": "https://peraturan.bpk.go.id/Download/33784/UU%20Nomor%208%20Tahun%201999.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://peraturan.bpk.go.id/Download/33784/UU%20Nomor%208%20Tahun%201999.pdf#page=5",
+                "anchor_phrase": "upaya penyelesaian sengketa perlindungan konsumen secara patut",
+                "page_hint": 5,
+                "link_verified": false
+            },
+            "source_check_2": {
+                "institution": "JDIH Kemendag",
+                "url": "https://jdih.kemendag.go.id/uploads/peraturan/1999/1785664423_2238c771b62ef2fa.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://jdih.kemendag.go.id/uploads/peraturan/1999/1785664423_2238c771b62ef2fa.pdf#page=5",
+                "anchor_phrase": "upaya penyelesaian sengketa perlindungan konsumen secara patut",
+                "page_hint": 5,
+                "link_verified": false
+            },
+            "source_discrepancy": "Ketiga sumber identik (SHA-256 df253c489e78e66d); tidak ada selisih teks.",
+            "accessed_at": "2026-12-30",
+            "verified_by_human": false
         },
         {
             "id": "R2",
-            "ref": "UU 8/1999 Pasal 25",
-            "text": "Pelaku usaha yang memproduksi barang yang pemanfaatannya berkelanjutan dalam batas waktu sekurang-kurangnya 1 tahun wajib menyediakan suku cadang dan/atau fasilitas purna jual serta memenuhi jaminan atau garansi sesuai yang diperjanjikan."
+            "regulation": "UU 8/1999",
+            "article": "Pasal 25 ayat (1) dan ayat (2) huruf a–b",
+            "ref": "UU 8/1999 Pasal 25 ayat (1)–(2)",
+            "text": "(1) Pelaku usaha yang memproduksi barang yang pemanfaatannya berkelanjutan dalam batas waktu sekurang-kurangnya 1 (satu) tahun wajib menyediakan suku cadang dan/atau fasilitas purna jual dan wajib memenuhi jaminan atau garansi sesuai dengan yang diperjanjikan. (2) Pelaku usaha sebagaimana dimaksud pada ayat (1) bertanggung jawab atas tuntutan ganti rugi dan/atau gugatan konsumen apabila pelaku usaha tersebut: a. tidak menyediakan atau lalai menyediakan suku cadang dan/atau fasilitas perbaikan; b. tidak memenuhi atau gagal memenuhi jaminan atau garansi yang diperjanjikan.",
+            "highlight_phrase": "wajib memenuhi jaminan atau garansi sesuai dengan yang diperjanjikan",
+            "is_verbatim": true,
+            "source_primary": {
+                "institution": "peraturan.go.id",
+                "url": "https://peraturan.go.id/files/uu8-1999.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://peraturan.go.id/files/uu8-1999.pdf#page=16",
+                "anchor_phrase": "wajib memenuhi jaminan atau garansi",
+                "page_hint": 16,
+                "link_verified": false
+            },
+            "source_check_1": {
+                "institution": "JDIH BPK",
+                "url": "https://peraturan.bpk.go.id/Download/33784/UU%20Nomor%208%20Tahun%201999.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://peraturan.bpk.go.id/Download/33784/UU%20Nomor%208%20Tahun%201999.pdf#page=16",
+                "anchor_phrase": "wajib memenuhi jaminan atau garansi",
+                "page_hint": 16,
+                "link_verified": false
+            },
+            "source_check_2": {
+                "institution": "JDIH Kemendag",
+                "url": "https://jdih.kemendag.go.id/uploads/peraturan/1999/1785664423_2238c771b62ef2fa.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://jdih.kemendag.go.id/uploads/peraturan/1999/1785664423_2238c771b62ef2fa.pdf#page=16",
+                "anchor_phrase": "wajib memenuhi jaminan atau garansi",
+                "page_hint": 16,
+                "link_verified": false
+            },
+            "source_discrepancy": "Ketiga sumber identik (SHA-256 df253c489e78e66d); sambung halaman 16–17 pada PDF.",
+            "accessed_at": "2026-12-30",
+            "verified_by_human": false
         },
         {
             "id": "R3",
-            "ref": "UU 8/1999 Pasal 19",
-            "text": "Pelaku usaha bertanggung jawab memberikan ganti rugi atau perbaikan/penggantian apabila barang mengalami cacat atau kerusakan yang merugikan konsumen dalam cakupan jaminan."
+            "regulation": "UU 8/1999",
+            "article": "Pasal 19 ayat (1), ayat (2), dan ayat (3)",
+            "ref": "UU 8/1999 Pasal 19 ayat (1)–(3)",
+            "text": "(1) Pelaku usaha bertanggung jawab memberikan ganti rugi atas kerusakan, pencemaran, dan/atau kerugian konsumen akibat mengkonsumsi barang dan/atau jasa yang dihasilkan atau diperdagangkan. (2) Ganti rugi sebagaimana dimaksud pada ayat (1) dapat berupa pengembalian uang atau penggantian barang dan/atau jasa yang sejenis atau setara nilainya, atau perawatan kesehatan dan/atau pemberian santunan yang sesuai dengan ketentuan peraturan perundang-undangan yang berlaku. (3) Pemberian ganti rugi dilaksanakan dalam tenggang waktu 7 (tujuh) hari setelah tanggal transaksi.",
+            "highlight_phrase": "tenggang waktu 7 (tujuh) hari setelah tanggal transaksi",
+            "is_verbatim": true,
+            "source_primary": {
+                "institution": "peraturan.go.id",
+                "url": "https://peraturan.go.id/files/uu8-1999.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://peraturan.go.id/files/uu8-1999.pdf#page=14",
+                "anchor_phrase": "tenggang waktu 7 (tujuh) hari setelah tanggal transaksi",
+                "page_hint": 14,
+                "link_verified": false
+            },
+            "source_check_1": {
+                "institution": "JDIH BPK",
+                "url": "https://peraturan.bpk.go.id/Download/33784/UU%20Nomor%208%20Tahun%201999.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://peraturan.bpk.go.id/Download/33784/UU%20Nomor%208%20Tahun%201999.pdf#page=14",
+                "anchor_phrase": "tenggang waktu 7 (tujuh) hari setelah tanggal transaksi",
+                "page_hint": 14,
+                "link_verified": false
+            },
+            "source_check_2": {
+                "institution": "JDIH Kemendag",
+                "url": "https://jdih.kemendag.go.id/uploads/peraturan/1999/1785664423_2238c771b62ef2fa.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://jdih.kemendag.go.id/uploads/peraturan/1999/1785664423_2238c771b62ef2fa.pdf#page=14",
+                "anchor_phrase": "tenggang waktu 7 (tujuh) hari setelah tanggal transaksi",
+                "page_hint": 14,
+                "link_verified": false
+            },
+            "source_discrepancy": "Ketiga sumber identik (SHA-256 df253c489e78e66d); ayat (1)–(2) di halaman 14, ayat (3) di halaman 15.",
+            "accessed_at": "2026-12-30",
+            "verified_by_human": false
         },
         {
             "id": "R4",
-            "ref": "UU 8/1999 Pasal 18",
-            "text": "Pelaku usaha dilarang menggunakan klausula baku yang menyatakan penolakan pengembalian barang atau penggantian secara sepihak yang merugikan konsumen."
+            "regulation": "UU 8/1999",
+            "article": "Pasal 18 ayat (1) huruf c",
+            "ref": "UU 8/1999 Pasal 18 ayat (1) huruf c",
+            "text": "Pelaku usaha dalam menawarkan barang dan/atau jasa yang ditujukan untuk diperdagangkan dilarang membuat atau mencantumkan klausula baku pada setiap dokumen dan/atau perjanjian apabila: menyatakan bahwa pelaku usaha berhak menolak penyerahan kembali uang yang dibayarkan atas barang dan/atau jasa yang dibeli oleh konsumen.",
+            "highlight_phrase": "berhak menolak penyerahan kembali uang",
+            "is_verbatim": true,
+            "source_primary": {
+                "institution": "peraturan.go.id",
+                "url": "https://peraturan.go.id/files/uu8-1999.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://peraturan.go.id/files/uu8-1999.pdf#page=13",
+                "anchor_phrase": "menolak penyerahan kembali uang",
+                "page_hint": 13,
+                "link_verified": false
+            },
+            "source_check_1": {
+                "institution": "JDIH BPK",
+                "url": "https://peraturan.bpk.go.id/Download/33784/UU%20Nomor%208%20Tahun%201999.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://peraturan.bpk.go.id/Download/33784/UU%20Nomor%208%20Tahun%201999.pdf#page=13",
+                "anchor_phrase": "menolak penyerahan kembali uang",
+                "page_hint": 13,
+                "link_verified": false
+            },
+            "source_check_2": {
+                "institution": "JDIH Kemendag",
+                "url": "https://jdih.kemendag.go.id/uploads/peraturan/1999/1785664423_2238c771b62ef2fa.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://jdih.kemendag.go.id/uploads/peraturan/1999/1785664423_2238c771b62ef2fa.pdf#page=13",
+                "anchor_phrase": "menolak penyerahan kembali uang",
+                "page_hint": 13,
+                "link_verified": false
+            },
+            "source_discrepancy": "Ketiga sumber identik (SHA-256 df253c489e78e66d); tidak ada selisih teks.",
+            "accessed_at": "2026-12-30",
+            "verified_by_human": false
         },
         {
             "id": "R5",
+            "regulation": "UU 8/1999",
+            "article": "Pasal 45 ayat (1) dan ayat (2)",
             "ref": "UU 8/1999 Pasal 45",
-            "text": "Konsumen dapat mengajukan penyelesaian sengketa garansi melalui BPSK atau pengadilan apabila layanan purna jual tidak dipenuhi."
+            "text": "(1) Setiap konsumen yang dirugikan dapat menggugat pelaku usaha melalui lembaga yang bertugas menyelesaikan sengketa antara konsumen dan pelaku usaha atau melalui peradilan yang berada di lingkungan peradilan umum. (2) Penyelesaian sengketa konsumen dapat ditempuh melalui pengadilan atau di luar pengadilan berdasarkan pilihan sukarela para pihak yang bersengketa.",
+            "highlight_phrase": "melalui pengadilan atau di luar pengadilan berdasarkan pilihan sukarela",
+            "is_verbatim": true,
+            "source_primary": {
+                "institution": "peraturan.go.id",
+                "url": "https://peraturan.go.id/files/uu8-1999.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://peraturan.go.id/files/uu8-1999.pdf#page=25",
+                "anchor_phrase": "lembaga yang bertugas menyelesaikan sengketa",
+                "page_hint": 25,
+                "link_verified": false
+            },
+            "source_check_1": {
+                "institution": "JDIH BPK",
+                "url": "https://peraturan.bpk.go.id/Download/33784/UU%20Nomor%208%20Tahun%201999.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://peraturan.bpk.go.id/Download/33784/UU%20Nomor%208%20Tahun%201999.pdf#page=25",
+                "anchor_phrase": "lembaga yang bertugas menyelesaikan sengketa",
+                "page_hint": 25,
+                "link_verified": false
+            },
+            "source_check_2": {
+                "institution": "JDIH Kemendag",
+                "url": "https://jdih.kemendag.go.id/uploads/peraturan/1999/1785664423_2238c771b62ef2fa.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://jdih.kemendag.go.id/uploads/peraturan/1999/1785664423_2238c771b62ef2fa.pdf#page=25",
+                "anchor_phrase": "lembaga yang bertugas menyelesaikan sengketa",
+                "page_hint": 25,
+                "link_verified": false
+            },
+            "source_discrepancy": "Ketiga PDF identik; catatan: pada ayat (4) terdapat salah ketik 'APabila' di dokumen asli.",
+            "accessed_at": "2026-12-30",
+            "verified_by_human": false
+        },
+        {
+            "id": "R6",
+            "regulation": "UU 8/1999",
+            "article": "Pasal 23",
+            "ref": "UU 8/1999 Pasal 23",
+            "text": "Pelaku usaha yang menolak dan/atau tidak memberi tanggapan dan/atau tidak memenuhi ganti rugi atas tuntutan konsumen sebagaimana dimaksud dalam Pasal 19 ayat (1), ayat (2), ayat (3), dan ayat (4), dapat digugat melalui badan penyelesaian sengketa konsumen atau mengajukan ke badan peradilan di tempat kedudukan konsumen.",
+            "highlight_phrase": "digugat melalui badan penyelesaian sengketa konsumen",
+            "is_verbatim": true,
+            "source_primary": {
+                "institution": "peraturan.go.id",
+                "url": "https://peraturan.go.id/files/uu8-1999.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://peraturan.go.id/files/uu8-1999.pdf#page=16",
+                "anchor_phrase": "badan penyelesaian sengketa konsumen",
+                "page_hint": 16,
+                "link_verified": false
+            },
+            "source_check_1": {
+                "institution": "JDIH BPK",
+                "url": "https://peraturan.bpk.go.id/Download/33784/UU%20Nomor%208%20Tahun%201999.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://peraturan.bpk.go.id/Download/33784/UU%20Nomor%208%20Tahun%201999.pdf#page=16",
+                "anchor_phrase": "badan penyelesaian sengketa konsumen",
+                "page_hint": 16,
+                "link_verified": false
+            },
+            "source_check_2": {
+                "institution": "JDIH Kemendag",
+                "url": "https://jdih.kemendag.go.id/uploads/peraturan/1999/1785664423_2238c771b62ef2fa.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://jdih.kemendag.go.id/uploads/peraturan/1999/1785664423_2238c771b62ef2fa.pdf#page=16",
+                "anchor_phrase": "badan penyelesaian sengketa konsumen",
+                "page_hint": 16,
+                "link_verified": false
+            },
+            "source_discrepancy": "Ketiga PDF (SHA-256 identik) memuat spasi salah ketik 'aya t(1)'; dinormalisasi menjadi 'ayat (1)'.",
+            "accessed_at": "2026-12-30",
+            "verified_by_human": false
+        },
+        {
+            "id": "R7",
+            "regulation": "UU 8/1999",
+            "article": "Pasal 55",
+            "ref": "UU 8/1999 Pasal 55",
+            "text": "Badan penyelesaian sengketa konsumen wajib mengeluarkan putusan paling lambat dalam waktu 21 (dua puluh satu) hari kerja setelah gugatan diterima.",
+            "highlight_phrase": "21 (dua puluh satu) hari kerja setelah gugatan diterima",
+            "is_verbatim": true,
+            "source_primary": {
+                "institution": "peraturan.go.id",
+                "url": "https://peraturan.go.id/files/uu8-1999.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://peraturan.go.id/files/uu8-1999.pdf#page=30",
+                "anchor_phrase": "21 (dua puluh satu) hari kerja setelah gugatan diterima",
+                "page_hint": 30,
+                "link_verified": false
+            },
+            "source_check_1": {
+                "institution": "JDIH BPK",
+                "url": "https://peraturan.bpk.go.id/Download/33784/UU%20Nomor%208%20Tahun%201999.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://peraturan.bpk.go.id/Download/33784/UU%20Nomor%208%20Tahun%201999.pdf#page=30",
+                "anchor_phrase": "21 (dua puluh satu) hari kerja setelah gugatan diterima",
+                "page_hint": 30,
+                "link_verified": false
+            },
+            "source_check_2": {
+                "institution": "JDIH Kemendag",
+                "url": "https://jdih.kemendag.go.id/uploads/peraturan/1999/1785664423_2238c771b62ef2fa.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://jdih.kemendag.go.id/uploads/peraturan/1999/1785664423_2238c771b62ef2fa.pdf#page=30",
+                "anchor_phrase": "21 (dua puluh satu) hari kerja setelah gugatan diterima",
+                "page_hint": 30,
+                "link_verified": false
+            },
+            "source_discrepancy": "Ketiga sumber identik (SHA-256 df253c489e78e66d); tidak ada selisih teks.",
+            "accessed_at": "2026-12-30",
+            "verified_by_human": false
         }
     ],
     "escalation_ladder": [
         {
             "channel": "merchant",
-            "sla_days": 7
+            "sla_days": 7,
+            "sla_unit": "calendar",
+            "sla_ref": "UU 8/1999 Pasal 19 ayat (3)",
+            "sla_note": "7 hari kalender sejak tanggal transaksi (bukan tanggal pengaduan)."
         },
         {
             "channel": "platform",
-            "sla_days": 14
+            "sla_days": 14,
+            "sla_unit": "calendar",
+            "sla_ref": "Kebijakan internal HAKKU",
+            "sla_note": "Estimasi penyelesaian di tingkat platform/penyelenggara."
         },
         {
             "channel": "bpsk",
-            "sla_days": 30
+            "sla_days": 21,
+            "sla_unit": "business",
+            "sla_ref": "UU 8/1999 Pasal 55",
+            "sla_note": "BPSK wajib mengeluarkan putusan paling lambat 21 hari kerja setelah gugatan diterima."
         }
     ],
-    "text_is_summary": true,
-    "verified_at": "2026-12-21"
+    "text_is_summary": false,
+    "verified_at": "2026-12-30"
 }

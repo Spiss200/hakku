@@ -80,3 +80,8 @@ Dilarang: gradien ungu, glassmorphism generik, library chart eksternal, CDN runt
 - **Mobile-Native**: `touch-action: manipulation` & `-webkit-tap-highlight-color: transparent` pada kontrol interaktif; `user-select: none` hanya pada `button, [role="button"]`; `future.hoverOnlyWhenSupported: true` di `tailwind.config.js` dan hover transform CSS dibungkus `@media (hover: hover) and (pointer: fine)`.
 - **Safe Area & Kontras Ink**: `viewport-fit=cover` (tanpa mematikan zoom) + `env(safe-area-inset-bottom)` pada sticky bottom bar mobile; label grup sidebar minimal `text-paper/70` agar nyaman di atas `#0C2129` (AA).
 - **E2E Peramban Nyata**: `npm run test:e2e` (`e2e/visual.spec.ts`) mengaudit `welcome`, `login`, `dashboard`, `cases/index`, `cases/show` di `320/360/390/768/1280` & `390x640`, menyimpan 30 screenshot ke `docs/screenshots/`, serta menguji alur penuh login → consent → kirim → tolak → naik tingkat.
+- **Provenans Hukum & Surat Cetak (H20)**:
+  - Sorotan frasa aturan wajib memakai `<mark class="hakku-mark">` (`#F0D48A` bg / `#2A1F08` text, kontras AAA), **tanpa `{!! !!}`** (split `before`/`match`/`after` via Blade/Alpine `x-text`).
+  - Semua tautan sumber resmi memakai `target="_blank" rel="noopener noreferrer"`, ikon tautan luar, `aria-label` memuat `(tab baru)`, nama instansi (bukan URL mentah panjang), target sentuh `>=44px` di mobile, dan `focus-visible` kuningan.
+  - Panel `<x-source-panel>` dibuka lewat `$dispatch('open-source-panel', payload)` dari chip `[R..]` dan baris aturan di `/korpus` dan `/`.
+  - Surat cetak (`/kasus/{caseNumber}/surat/{version}/cetak`) memakai `@media print` A4 margin `2cm` hitam `11–12pt`, URL teks biasa (non-aktif), ruang tinjauan kosong, tanpa cap/stempel/klaim pengesahan pihak berwenang.

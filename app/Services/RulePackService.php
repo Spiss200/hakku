@@ -61,9 +61,105 @@ class RulePackService
             }
 
             $packs[(string) $decoded['slug']] = $decoded;
+            $this->validatePack($decoded, $file);
         }
 
         return $packs;
+    }
+
+    /**
+     * Validasi provenans aturan H20.1 & H20.3:
+     * - Setiap aturan wajib memiliki article, accessed_at, is_verbatim (bool), dan minimal satu sumber valid.
+     * - Kutipan utuh (is_verbatim=true) wajib memiliki TIGA URL sumber resmi (primary, check_1, check_2).
+     * - Sumber PDF yang memakai deep_link ber-fragment (#...) wajib menyertakan page_hint numerik >= 1.
+     *
+     * @param  array<string, mixed>  $pack
+     */
+    public function validatePack(array $pack, string $sourceLabel = 'rule_pack'): void
+    {
+        foreach ($pack['rules'] ?? [] as $rule) {
+            if (! is_array($rule)) {
+                throw new RuntimeException("Aturan tidak valid pada {$sourceLabel}.");
+            }
+            $this->validateRuleProvenance($rule, (string) ($pack['slug'] ?? $sourceLabel));
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $rule
+     */
+    public function validateRuleProvenance(array $rule, string $packSlug = 'unknown'): void
+    {
+        $id = (string) ($rule['id'] ?? '?');
+        $prefix = "Provenans tidak valid pada {$packSlug} [{$id}]:";
+
+        if (trim((string) ($rule['article'] ?? '')) === '') {
+            throw new RuntimeException("{$prefix} field 'article' wajib diisi.");
+        }
+
+        if (trim((string) ($rule['accessed_at'] ?? '')) === '') {
+            throw new RuntimeException("{$prefix} field 'accessed_at' wajib diisi.");
+        }
+
+        if (! array_key_exists('is_verbatim', $rule) || ! is_bool($rule['is_verbatim'])) {
+            throw new RuntimeException("{$prefix} field 'is_verbatim' wajib berupa boolean.");
+        }
+
+        $sourceKeys = ['source_primary', 'source_check_1', 'source_check_2'];
+        $validUrls = 0;
+
+        foreach ($sourceKeys as $key) {
+            $src = $rule[$key] ?? null;
+            if (! is_array($src)) {
+                continue;
+            }
+
+            $url = trim((string) ($src['url'] ?? ''));
+            if ($url === '' || ! filter_var($url, FILTER_VALIDATE_URL)) {
+                throw new RuntimeException("{$prefix} URL pada '{$key}' kosong atau tidak valid.");
+            }
+
+            $docType = (string) ($src['doc_type'] ?? '');
+            if (! in_array($docType, ['html', 'pdf'], true)) {
+                throw new RuntimeException("{$prefix} doc_type pada '{$key}' harus 'html' atau 'pdf'.");
+            }
+
+            $deepLink = trim((string) ($src['deep_link'] ?? ''));
+            $pageHint = $src['page_hint'] ?? null;
+
+            if ($docType === 'pdf' && $deepLink !== '' && $deepLink !== $url && str_contains($deepLink, '#')) {
+                if (! is_int($pageHint) || $pageHint < 1) {
+                    throw new RuntimeException("{$prefix} deep_link PDF ber-fragment pada '{$key}' wajib menyertakan page_hint >= 1.");
+                }
+            }
+
+            if (! array_key_exists('link_verified', $src) || ! is_bool($src['link_verified'])) {
+                throw new RuntimeException("{$prefix} field 'link_verified' pada '{$key}' wajib berupa boolean.");
+            }
+
+            $validUrls++;
+        }
+
+        if ($validUrls === 0) {
+            throw new RuntimeException("{$prefix} wajib memiliki minimal satu sumber resmi.");
+        }
+
+        if ($rule['is_verbatim'] === true && $validUrls < 3) {
+            throw new RuntimeException("{$prefix} aturan is_verbatim=true wajib memiliki 3 URL sumber resmi (ditemukan {$validUrls}).");
+        }
+    }
+
+    /**
+     * Format label SLA dengan satuan eksplisit (hari kerja vs hari kalender).
+     *
+     * @param  array<string, mixed>  $step
+     */
+    public static function formatSlaStep(array $step): string
+    {
+        $days = (int) ($step['sla_days'] ?? 7);
+        $unit = (($step['sla_unit'] ?? 'calendar') === 'business') ? 'hari kerja' : 'hari kalender';
+
+        return "{$days} {$unit}";
     }
 
     /**

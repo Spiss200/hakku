@@ -138,6 +138,8 @@ class H19DesignAuditTest extends TestCase
             ->assertSee('Keadilan Sosial bagi Seluruh Rakyat Indonesia')
             ->assertSee('hakku-scales-beam', false)
             ->assertSee('Istilah hukum yang sering muncul')
-            ->assertSee('Ringkasan, bukan kutipan verbatim');
+            ->assertSee('Kutipan resmi')
+            ->assertSee('Ringkasan internal')
+            ->assertSee('bukan nasihat hukum');
     }
 }

@@ -116,7 +116,7 @@ class EscalationLadderTest extends TestCase
         $this->assertSame('bpsk', $d3->recipient_stage);
         $this->assertNull($d3->sent_at);
 
-        // 7. Approve & kirim draf v3 -> sent (bpsk), step=3, SLA +30 hari
+        // 7. Approve & kirim draf v3 -> sent (bpsk), step=3, SLA +21 hari kerja (UU 8/1999 Pasal 55)
         $this->actingAs($user)->post(route('cases.approve', $case->case_number), [
             'complaint_id' => $d3->id,
             'consent' => '1',
@@ -127,7 +127,7 @@ class EscalationLadderTest extends TestCase
         $this->assertSame('sent', $case->status);
         $this->assertSame('bpsk', $case->current_stage);
         $this->assertSame(3, (int) ($case->facts['step'] ?? 0));
-        $this->assertSame(now($tz)->addDays(30)->toDateString(), $case->deadline_at->copy()->setTimezone($tz)->toDateString());
+        $this->assertSame(now($tz)->addDays(21)->toDateString(), $case->deadline_at->copy()->setTimezone($tz)->toDateString());
         $this->assertSame(1, OutboxMessage::query()->where('dispute_case_id', $case->id)->where('channel', 'bpsk')->where('is_simulated', true)->count());
 
         // Karena sudah di anak tangga tertinggi (bpsk), form aksi cases.escalate tidak muncul

@@ -690,6 +690,15 @@
         pointer-events: none;
     }
 
+    /* H20.3 — Sorotan <mark> kuningan lembut (kontras AA+/AAA: #2A1F08 di atas #F0D48A) */
+    .hakku-mark {
+        background-color: #F0D48A;
+        color: #2A1F08;
+        padding: 0.05rem 0.25rem;
+        border-radius: 0.25rem;
+        font-weight: 600;
+    }
+
     /* H18.8 — Active feedback + fade edge scroll horizontal (kanan saja agar item pertama tajam) */
     .hakku-scroll-fade {
         position: relative;

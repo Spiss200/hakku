@@ -32,6 +32,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/kasus/hapus-massal', [DisputeCaseController::class, 'bulkDestroy'])->name('cases.bulk-destroy');
 
     Route::get('/kasus/{caseNumber}', [DisputeCaseController::class, 'show'])->name('cases.show');
+    Route::get('/kasus/{caseNumber}/surat/{version}/cetak', [DisputeCaseController::class, 'print'])
+        ->whereNumber('version')
+        ->name('cases.print');
     Route::delete('/kasus/{caseNumber}', [DisputeCaseController::class, 'destroy'])->name('cases.destroy');
     Route::post('/kasus/{caseNumber}/urungkan', [DisputeCaseController::class, 'restore'])->name('cases.restore');
     Route::post('/kasus/{caseNumber}/jalan', [DisputeCaseController::class, 'run'])->name('cases.run');

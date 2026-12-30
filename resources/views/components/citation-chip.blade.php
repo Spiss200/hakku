@@ -11,6 +11,7 @@
             ? 'bg-indigo/10 text-indigo border-indigo/30 hover:bg-indigo/20'
             : 'bg-emerald/10 text-emerald border-emerald/30 hover:bg-emerald/20')
         : 'bg-red/10 text-red border-red/35 hover:bg-red/20';
+    $isVerbatim = $isRule && is_array($source) && ($source['is_verbatim'] ?? false) === true;
 @endphp
 
 <span
@@ -25,9 +26,9 @@
         data-inline-citation="true"
         @focus="show = true"
         @blur="show = false"
-        @click="show = !show"
-        class="relative inline-flex items-center px-1.5 py-0.5 rounded-md border font-mono text-[11px] font-semibold leading-none transition-colors before:content-[''] before:absolute before:-inset-x-2 before:-inset-y-3 sm:before:hidden {{ $chipClass }}"
-        aria-label="{{ $isRule ? 'Dasar hukum' : 'Bukti kamu' }} {{ $code }}"
+        @click="@if($isRule && $source) $dispatch('open-source-panel', @js($source)); show = false; @else show = !show; @endif"
+        class="relative inline-flex items-center px-1.5 py-0.5 rounded-md border font-mono text-[11px] font-semibold leading-none transition-colors before:content-[''] before:absolute before:-inset-x-2 before:-inset-y-3 sm:before:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-brass {{ $chipClass }}"
+        aria-label="{{ $isRule ? 'Dasar hukum' : 'Bukti kamu' }} {{ $code }}{{ $isRule && $source ? ' — tekan untuk buka sumber resmi' : '' }}"
     >
         {{ $code }}
     </button>
@@ -42,11 +43,11 @@
         @if ($source)
             @if ($isRule)
                 <span class="block font-mono text-[10px] uppercase tracking-wider text-brass2 mb-1">
-                    Dasar hukum · {{ $source['id'] ?? $code }}
+                    Dasar hukum · {{ $source['id'] ?? $code }} · {{ $isVerbatim ? 'Kutipan resmi' : 'Ringkasan internal' }}
                 </span>
                 <span class="block font-semibold text-brass3 mb-1">{{ $source['ref'] ?? '-' }}</span>
-                <span class="block text-paper/90">{{ $source['text'] ?? '-' }}</span>
-                <span class="block text-[10px] text-paper/75 mt-1.5 italic">Ringkasan internal, bukan kutipan kata per kata dari undang-undang.</span>
+                <span class="block text-paper/90">{{ \Illuminate\Support\Str::limit($source['text'] ?? '-', 180) }}</span>
+                <span class="block text-[10px] text-brass3/85 mt-1.5">Tekan untuk membuka pasal lengkap, sorotan, dan 3 sumber resmi.</span>
             @else
                 <span class="block font-mono text-[10px] uppercase tracking-wider text-brass2 mb-1">
                     Bukti kamu · {{ $source['label'] ?? $code }}
