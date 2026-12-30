@@ -28,15 +28,26 @@
     animation: hakkuVtIn 260ms var(--hakku-ease-entrance) both;
 }
 
+:root {
+    --topbar-h: 69px;
+}
+
+@media (max-width: 639px) {
+    :root {
+        --topbar-h: 65px;
+    }
+}
+
 @layer base {
     html {
         background-color: #F6F1E6;
         color: #152830;
         scroll-behavior: smooth;
+        scroll-padding-top: calc(var(--topbar-h) + 16px);
     }
 
     body {
-        @apply font-sans bg-paper text-ink text-body antialiased overflow-x-hidden;
+        @apply font-sans bg-paper text-ink text-body antialiased overflow-x-clip;
         /* L0 Global: kertas hangat + serat cotton-rag + pola kontur guilloche-topografis SVG inline (0 CDN) */
         background-color: #F6F1E6;
         background-image:
@@ -690,6 +701,12 @@
         pointer-events: none;
     }
 
+    /* H21.3 — Bayangan halus topbar saat halaman digulir (tinggi tidak berubah) */
+    .topbar-scrolled {
+        box-shadow: 0 1px 0 rgb(12 33 41 / 0.08),
+                    0 10px 28px -14px rgb(12 33 41 / 0.22);
+    }
+
     /* H20.3 — Sorotan <mark> kuningan lembut (kontras AA+/AAA: #2A1F08 di atas #F0D48A) */
     .hakku-mark {
         background-color: #F0D48A;
@@ -1321,5 +1338,9 @@
     .hakku-scroll-progress {
         animation: none !important;
         opacity: 0 !important;
+    }
+
+    header[data-topbar] {
+        transition: none;
     }
 }

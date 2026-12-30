@@ -46,7 +46,7 @@
         x-transition:leave-end="opacity-0 translate-y-2"
         role="status"
         aria-live="polite"
-        class="relative overflow-hidden mb-5 px-4 py-3 rounded-hakku border shadow-soft flex flex-col sm:flex-row sm:items-center justify-between gap-3 {{ $styles[$flashType] ?? $styles['success'] }}"
+        class="relative z-[70] overflow-hidden mb-5 px-4 py-3 rounded-hakku border shadow-soft flex flex-col sm:flex-row sm:items-center justify-between gap-3 {{ $styles[$flashType] ?? $styles['success'] }}"
     >
         <div class="flex items-start sm:items-center gap-2.5 min-w-0">
             <span class="w-2.5 h-2.5 rounded-full shrink-0 mt-1 sm:mt-0 {{ $dotColors[$flashType] ?? 'bg-emerald' }}"></span>
@@ -72,7 +72,7 @@
 @endif
 
 @if ($errors->any())
-    <div role="alert" class="mb-5 px-4 py-3 rounded-hakku border border-red/35 bg-red/10 text-ink shadow-soft">
+    <div role="alert" class="relative z-[70] mb-5 px-4 py-3 rounded-hakku border border-red/35 bg-red/10 text-ink shadow-soft">
         <p class="text-sm font-semibold text-red mb-1">Periksa kembali input Anda:</p>
         <ul class="list-disc list-inside text-xs text-ink2 space-y-0.5">
             @foreach ($errors->all() as $err)

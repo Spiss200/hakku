@@ -86,3 +86,8 @@
 - [ ] **Panel provenans (`<x-source-panel>`)**: menekan chip `[R..]` di surat atau baris aturan di `/korpus` dan `/` membuka panel berisi nomor pasal, teks lengkap dengan sorotan `<mark>` kuningan lembut (kontras AA+), badge **`Kutipan resmi`** / **`Ringkasan internal`**, tombol **`Salin kutipan`**, dan 3 tautan resmi bernama instansi (`target="_blank" rel="noopener noreferrer"`, ikon tautan luar, `aria-label` memuat `(tab baru)`, target sentuh `>=44px` di ponsel).
 - [ ] **SLA & tanggal**: seluruh tangga eskalasi membedakan **`hari kerja`** vs **`hari kalender`** (BPSK = `21 hari kerja`, POJK 20 hari kerja diberi penjelasan kewajiban PUJK bukan tenggat OJK); detail kasus menampilkan `Tanggal transaksi` dan `Tanggal pengaduan` terpisah.
 - [ ] **Surat siap cetak (`/kasus/{caseNumber}/surat/{version}/cetak`)**: membuka pratinjau cetak A4 dengan URL sumber dicetak sebagai teks biasa (bukan tautan aktif), ruang tinjauan kosong (`Nama`, `Tanda tangan`, `Tanggal`) + *"Draf ini belum ditinjau oleh penasihat hukum berlisensi."*, tanpa cap/stempel/klaim pengesahan lembaga, serta tombol **`Cetak / unduh surat`**.
+
+## 10. Topbar Sticky Saat Scroll (H21)
+- [ ] **scroll 1400px**: topbar tetap di atas pada 320/390/1280; anchor mendarat di bawah topbar (`scroll-padding-top: calc(var(--topbar-h) + 16px)`).
+- [ ] **Bayangan halus & tinggi tetap**: saat `window.scrollY > 8`, kelas `.topbar-scrolled` menampilkan bayangan tanpa mengubah tinggi header; dihormati `prefers-reduced-motion`.
+- [ ] **Urutan lapisan**: `topbar (z-40) < drawer/overlay mobile (z-50) < modal (z-[60]) < toast (z-[70])`.

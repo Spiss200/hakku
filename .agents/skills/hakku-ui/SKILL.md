@@ -85,3 +85,7 @@ Dilarang: gradien ungu, glassmorphism generik, library chart eksternal, CDN runt
   - Semua tautan sumber resmi memakai `target="_blank" rel="noopener noreferrer"`, ikon tautan luar, `aria-label` memuat `(tab baru)`, nama instansi (bukan URL mentah panjang), target sentuh `>=44px` di mobile, dan `focus-visible` kuningan.
   - Panel `<x-source-panel>` dibuka lewat `$dispatch('open-source-panel', payload)` dari chip `[R..]` dan baris aturan di `/korpus` dan `/`.
   - Surat cetak (`/kasus/{caseNumber}/surat/{version}/cetak`) memakai `@media print` A4 margin `2cm` hitam `11–12pt`, URL teks biasa (non-aktif), ruang tinjauan kosong, tanpa cap/stempel/klaim pengesahan pihak berwenang.
+- **Topbar Sticky & Urutan Lapisan (H21)**:
+  - Wrapper layout (`app.blade.php`, `guest.blade.php`, `body` di `app.css`) wajib memakai `overflow-x-clip` (bukan `overflow-x-hidden`) agar `sticky top-0` pada topbar tidak mati.
+  - Topbar (`data-topbar="true"`) memakai `z-40`, `bg-paper/85 backdrop-blur-md`, state Alpine `scrolled` (`window.scrollY > 8` → `.topbar-scrolled` tanpa mengubah tinggi), dan `scroll-padding-top: calc(var(--topbar-h) + 16px)`.
+  - Urutan lapisan: `topbar (z-40) < overlay mobile / drawer / source-panel (z-50) < modal (z-[60]) < toast (z-[70])`; dropdown di dalam topbar wajib `absolute`, bukan `fixed`.

@@ -16,7 +16,7 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body
-        class="font-sans bg-paper text-ink antialiased overflow-x-hidden"
+        class="font-sans bg-paper text-ink antialiased overflow-x-clip"
         x-data="{
             sidebarOpen: false,
             sidebarCollapsed: (() => {
@@ -32,7 +32,7 @@
         <div class="hakku-scroll-progress" aria-hidden="true"></div>
         <x-bg-ornament variant="app" />
 
-        <div class="relative z-10 min-h-screen flex w-full overflow-x-hidden">
+        <div class="relative z-10 min-h-screen flex w-full overflow-x-clip">
             {{-- Sidebar Desktop collapsible (256px <-> 72px icon rail) --}}
             <aside
                 class="hakku-sidebar-desktop hidden lg:flex lg:flex-col lg:fixed lg:inset-y-0 bg-gradient-to-b from-deep via-deep to-deep2 text-paper z-30 border-r border-deep3 lg:w-64"
@@ -46,7 +46,7 @@
             <div
                 x-show="sidebarOpen"
                 x-cloak
-                class="fixed inset-0 z-40 lg:hidden"
+                class="fixed inset-0 z-50 lg:hidden"
                 role="dialog"
                 aria-modal="true"
                 aria-label="Menu navigasi"

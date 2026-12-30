@@ -15,7 +15,7 @@
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="font-sans bg-paper text-ink antialiased overflow-x-hidden">
+    <body class="font-sans bg-paper text-ink antialiased overflow-x-clip">
         <x-bg-ornament variant="auth" />
         <div class="relative z-10 min-h-screen flex flex-col justify-between">
             <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-10 flex items-center">

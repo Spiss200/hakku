@@ -305,4 +305,36 @@ test.describe('H19 Real E2E User Flow & Navigation Safety', () => {
         const reExpandedBox = await sidebar.boundingBox();
         expect(reExpandedBox?.width).toBeGreaterThanOrEqual(240);
     });
+
+    test('Sticky topbar stays pinned at top after scrolling to 1400px on 390 and 1280', async ({ page }) => {
+        await loginDemo(page);
+
+        for (const vp of [{ width: 390, height: 844 }, { width: 1280, height: 800 }]) {
+            await page.setViewportSize(vp);
+            await page.goto('/dashboard', { waitUntil: 'load' });
+            await page.evaluate(() => document.fonts?.ready);
+
+            const topbar = page.locator('[data-topbar="true"]');
+            await expect(topbar).toBeVisible();
+
+            const heightBefore = (await topbar.boundingBox())?.height ?? 0;
+            expect(heightBefore).toBeGreaterThan(40);
+
+            await page.evaluate(() => window.scrollTo({ top: 1400, behavior: 'instant' as ScrollBehavior }));
+            await page.waitForTimeout(150);
+
+            const boxScrolled = await topbar.boundingBox();
+            expect(boxScrolled, `Topbar boundingBox @ ${vp.width}`).not.toBeNull();
+            expect(boxScrolled!.y, `Topbar y @ ${vp.width} setelah scroll 1400px`).toBeLessThanOrEqual(2);
+            expect(Math.abs(boxScrolled!.height - heightBefore), `Tinggi topbar @ ${vp.width} tidak berubah saat scrolled`).toBeLessThanOrEqual(1);
+            await expect(topbar).toBeVisible();
+
+            await expect(topbar).toHaveClass(/topbar-scrolled/);
+
+            await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior }));
+            await page.waitForTimeout(150);
+            const scrollYReset = await page.evaluate(() => window.scrollY);
+            expect(scrollYReset).toBe(0);
+        }
+    });
 });
