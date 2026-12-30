@@ -22,10 +22,11 @@
 >
     <button
         type="button"
+        data-inline-citation="true"
         @focus="show = true"
         @blur="show = false"
         @click="show = !show"
-        class="inline-flex items-center px-1.5 py-0.5 rounded-md border font-mono text-[11px] font-semibold leading-none transition-colors {{ $chipClass }}"
+        class="relative inline-flex items-center px-1.5 py-0.5 rounded-md border font-mono text-[11px] font-semibold leading-none transition-colors before:content-[''] before:absolute before:-inset-x-2 before:-inset-y-3 sm:before:hidden {{ $chipClass }}"
         aria-label="{{ $isRule ? 'Dasar hukum' : 'Bukti kamu' }} {{ $code }}"
     >
         {{ $code }}
@@ -45,7 +46,7 @@
                 </span>
                 <span class="block font-semibold text-brass3 mb-1">{{ $source['ref'] ?? '-' }}</span>
                 <span class="block text-paper/90">{{ $source['text'] ?? '-' }}</span>
-                <span class="block text-[10px] text-paper/60 mt-1.5 italic">Ringkasan internal, bukan kutipan kata per kata dari undang-undang.</span>
+                <span class="block text-[10px] text-paper/75 mt-1.5 italic">Ringkasan internal, bukan kutipan kata per kata dari undang-undang.</span>
             @else
                 <span class="block font-mono text-[10px] uppercase tracking-wider text-brass2 mb-1">
                     Bukti kamu · {{ $source['label'] ?? $code }}

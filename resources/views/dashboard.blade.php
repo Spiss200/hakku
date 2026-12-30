@@ -294,7 +294,7 @@
                                     <li>
                                         <a
                                             href="{{ route('cases.show', $uc->case_number) }}"
-                                            class="active:scale-[0.98] block p-3.5 min-h-[44px] surface-l2 border-l-[3px] {{ $isOverdue ? 'border-l-danger-fg' : 'border-l-warning-fg' }} hover:border-brass/60 hover:bg-paper2/70 transition-all duration-150"
+                                            class="active:scale-[0.98] block p-3.5 min-h-[44px] surface-l2 border-l-[3px] {{ $isOverdue ? 'border-l-danger-fg' : 'border-l-warning-fg' }} hover:border-brass/60 hover:bg-paper2/70 transition-colors transition-transform duration-150"
                                         >
                                             <div class="flex items-center justify-between gap-2">
                                                 <span class="font-mono text-xs font-semibold text-fg-default tabular-nums shrink-0">{{ $uc->case_number }}</span>

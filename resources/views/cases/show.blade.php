@@ -74,7 +74,7 @@
                 <button
                     type="button"
                     @click="showAllSteps = !showAllSteps"
-                    class="sm:hidden min-h-[36px] px-2.5 text-xs font-semibold text-brass hover:underline"
+                    class="sm:hidden min-h-[44px] inline-flex items-center whitespace-nowrap px-2.5 text-xs font-semibold text-brass hover:underline"
                     x-text="showAllSteps ? 'Tutup daftar' : 'Lihat 7 tahap'"
                 >Lihat 7 tahap</button>
             </div>
@@ -690,7 +690,7 @@
 
         {{-- Sticky Bottom Primary Action on Mobile (< 768px) --}}
         @if ($canSendOnly || $canApprove || $needsEvidenceOpen || $canEscalate)
-            <div class="md:hidden fixed bottom-0 inset-x-0 z-20 bg-paper/95 border-t border-line px-4 py-3">
+            <div class="md:hidden fixed bottom-0 inset-x-0 z-20 bg-paper/95 border-t border-line px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))]">
                 @if ($canSendOnly)
                     <form method="POST" action="{{ route('cases.send', $case->case_number) }}">
                         @csrf

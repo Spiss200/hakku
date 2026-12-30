@@ -115,7 +115,7 @@
                 <span class="font-mono tabular-nums text-fg-subtle truncate">{{ $meta }}</span>
             @endif
             @if ($actionLabel && $actionHref)
-                <a href="{{ $actionHref }}" class="font-semibold text-brass hover:underline whitespace-nowrap shrink-0">
+                <a href="{{ $actionHref }}" class="min-h-[44px] min-w-[44px] -my-2 inline-flex items-center justify-end font-semibold text-brass hover:underline whitespace-nowrap shrink-0">
                     {{ $actionLabel }} →
                 </a>
             @endif

@@ -36,7 +36,7 @@
     <nav class="flex-1 px-3 py-5 space-y-5 overflow-y-auto" aria-label="Menu utama">
         @foreach ($navGroups as $group)
             <div class="space-y-1.5 {{ !$loop->first ? 'pt-5 border-t border-deep3/80' : '' }}">
-                <p class="px-3.5 text-label uppercase text-paper/45">
+                <p class="px-3.5 text-label uppercase text-paper/70">
                     {{ $group['heading'] }}
                 </p>
                 @foreach ($group['items'] as $item)
@@ -79,7 +79,7 @@
             </div>
             <div class="min-w-0">
                 <p class="text-sm font-medium text-paper truncate">{{ auth()->user()->name }}</p>
-                <p class="text-[11px] text-paper/60 truncate font-mono">{{ auth()->user()->email }}</p>
+                <p class="text-[11px] text-paper/75 truncate font-mono">{{ auth()->user()->email }}</p>
             </div>
         </div>
         <div class="flex items-center gap-2">

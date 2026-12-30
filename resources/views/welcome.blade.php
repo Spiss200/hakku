@@ -2,7 +2,7 @@
 <html lang="id">
     <head>
         <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <meta name="theme-color" content="#0C2129">
         <link rel="icon" type="image/svg+xml" href="/favicon.svg">
         <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
@@ -14,27 +14,27 @@
     <body class="font-sans bg-paper text-ink antialiased overflow-x-hidden">
         <div class="min-h-screen flex flex-col">
             <header class="sticky top-0 z-20 bg-paper/85 backdrop-blur-md border-b border-hairline">
-                <div class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[4.25rem] py-2.5 flex items-center justify-between gap-4">
-                    <a href="/" class="inline-flex items-center gap-3 min-h-[44px]">
+                <div class="w-full max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 min-h-[4.25rem] py-2.5 flex items-center justify-between gap-2 sm:gap-4">
+                    <a href="/" class="inline-flex items-center gap-2 sm:gap-3 min-h-[44px] shrink-0">
                         <x-brass-seal :compact="true" label="Segel HAKKU" />
                         <span>
-                            <span class="block font-display text-xl font-semibold tracking-tight text-ink leading-none">HAKKU</span>
+                            <span class="block font-display text-lg sm:text-xl font-semibold tracking-tight text-ink leading-none">HAKKU</span>
                             <span class="block text-label uppercase text-ink3 mt-0.5 hidden sm:block">Berkas Hak Konsumen</span>
                         </span>
                     </a>
 
                     @if (Route::has('login'))
-                        <nav class="flex items-center gap-2" aria-label="Navigasi utama">
+                        <nav class="flex items-center gap-1.5 sm:gap-2 shrink-0" aria-label="Navigasi utama">
                             @auth
-                                <a href="{{ url('/dashboard') }}" class="hakku-btn-primary active:scale-[0.98] inline-flex items-center min-h-[44px] px-5 py-2 rounded-ctrl bg-brass2 text-brassInk text-sm font-semibold hover:bg-brass3">
+                                <a href="{{ url('/dashboard') }}" class="hakku-btn-primary active:scale-[0.98] inline-flex items-center min-h-[44px] px-4 sm:px-5 py-2 rounded-ctrl bg-brass2 text-brassInk text-sm font-semibold hover:bg-brass3">
                                     Ringkasan
                                 </a>
                             @else
-                                <a href="{{ route('login') }}" class="active:scale-[0.98] inline-flex items-center min-h-[44px] px-4 py-2 rounded-ctrl border border-line bg-card text-sm font-medium text-ink hover:bg-paper2 transition-colors duration-150">
+                                <a href="{{ route('login') }}" class="active:scale-[0.98] inline-flex items-center min-h-[44px] px-3 sm:px-4 py-2 rounded-ctrl border border-line bg-card text-sm font-medium text-ink hover:bg-paper2 transition-colors duration-150">
                                     Masuk
                                 </a>
                                 @if (Route::has('register'))
-                                    <a href="{{ route('register') }}" class="hakku-btn-primary active:scale-[0.98] inline-flex items-center min-h-[44px] px-5 py-2 rounded-ctrl bg-brass2 text-brassInk text-sm font-semibold hover:bg-brass3">
+                                    <a href="{{ route('register') }}" class="hakku-btn-primary active:scale-[0.98] inline-flex items-center min-h-[44px] px-3.5 sm:px-5 py-2 rounded-ctrl bg-brass2 text-brassInk text-sm font-semibold hover:bg-brass3">
                                         Daftar
                                     </a>
                                 @endif

@@ -112,7 +112,7 @@
 
         <div class="min-w-0 flex-1">
             <a href="{{ route('cases.show', $case->case_number) }}" class="block focus:outline-none after:content-[''] after:absolute after:inset-0 after:rounded-card">
-                <h3 class="text-[15px] font-semibold leading-snug text-fg-default line-clamp-2 break-words">
+                <h3 class="text-[15px] font-semibold leading-snug text-fg-default line-clamp-2 [overflow-wrap:anywhere]">
                     {{ $case->title }}
                 </h3>
             </a>

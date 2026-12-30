@@ -64,7 +64,7 @@
 
     <div
         x-show="show"
-        class="mb-6 bg-card border border-line rounded-hakku overflow-hidden shadow-lift transform transition-all sm:w-full {{ $maxWidthClass }} sm:mx-auto relative"
+        class="mb-6 bg-card border border-line rounded-hakku overflow-hidden shadow-lift transform transition-transform transition-opacity sm:w-full {{ $maxWidthClass }} sm:mx-auto relative"
         x-transition:enter="ease-hakku-entrance duration-240"
         x-transition:enter-start="opacity-0 translate-y-2 scale-[0.96]"
         x-transition:enter-end="opacity-100 translate-y-0 scale-100"

@@ -405,7 +405,7 @@
         @endif
 
         {{-- Sticky Bottom Primary Action (mobile only; tombol header disembunyikan di mobile pada route cases.index) --}}
-        <div class="md:hidden fixed bottom-0 inset-x-0 z-20 bg-paper/95 backdrop-blur-sm border-t border-hairline px-4 py-3">
+        <div class="md:hidden fixed bottom-0 inset-x-0 z-20 bg-paper/95 backdrop-blur-sm border-t border-hairline px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))]">
             <a href="{{ route('cases.create') }}" class="hakku-btn-primary active:scale-[0.98] w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-ctrl bg-deep text-brass3 text-sm font-semibold shadow-soft">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m7-7H5"/></svg>
                 <span>Lapor masalah</span>

@@ -1,0 +1,67 @@
+<?php
+
+namespace Tests\Feature;
+
+use Tests\TestCase;
+
+class H19DesignAuditTest extends TestCase
+{
+    public function test_design_audit_skill_overrides_and_report_exist(): void
+    {
+        $this->assertFileExists(base_path('.agents/skills/design-audit/OVERRIDES.md'));
+        $this->assertFileExists(base_path('.agents/skills/design-audit/emil-design-eng/SKILL.md'));
+        $this->assertFileExists(base_path('docs/DESIGN_AUDIT.md'));
+        $this->assertFileExists(base_path('e2e/visual.spec.ts'));
+
+        $overrides = (string) file_get_contents(base_path('.agents/skills/design-audit/OVERRIDES.md'));
+        $this->assertStringContainsString('Bitter', $overrides);
+        $this->assertStringContainsString('Public Sans', $overrides);
+        $this->assertStringContainsString('Courier Prime', $overrides);
+    }
+
+    public function test_layouts_declare_viewport_fit_cover_without_disabling_zoom(): void
+    {
+        foreach ([
+            'resources/views/layouts/app.blade.php',
+            'resources/views/layouts/guest.blade.php',
+            'resources/views/welcome.blade.php',
+        ] as $path) {
+            $content = (string) file_get_contents(base_path($path));
+            $this->assertStringContainsString('viewport-fit=cover', $content, "{$path} must include viewport-fit=cover");
+            $this->assertStringNotContainsString('user-scalable=no', $content, "{$path} must never disable zoom");
+        }
+    }
+
+    public function test_explicit_transitions_and_mobile_native_hover_gating(): void
+    {
+        $modal = (string) file_get_contents(base_path('resources/views/components/modal.blade.php'));
+        $dashboard = (string) file_get_contents(base_path('resources/views/dashboard.blade.php'));
+        $drawer = (string) file_get_contents(base_path('resources/views/components/drawer.blade.php'));
+        $dropdown = (string) file_get_contents(base_path('resources/views/components/dropdown.blade.php'));
+        $css = (string) file_get_contents(base_path('resources/css/app.css'));
+        $tw = (string) file_get_contents(base_path('tailwind.config.js'));
+
+        $this->assertStringNotContainsString('transition-all', $modal);
+        $this->assertStringNotContainsString('transition-all', $dashboard);
+        $this->assertStringNotContainsString('ease-in ', $drawer);
+        $this->assertStringNotContainsString('ease-in ', $dropdown);
+        $this->assertStringContainsString('touch-action: manipulation', $css);
+        $this->assertStringContainsString('@media (hover: hover) and (pointer: fine)', $css);
+        $this->assertStringContainsString('hoverOnlyWhenSupported', $tw);
+    }
+
+    public function test_sidebar_labels_meet_contrast_floor_and_identity_fonts_intact(): void
+    {
+        $sidebar = (string) file_get_contents(base_path('resources/views/components/sidebar.blade.php'));
+        $this->assertStringNotContainsString('text-paper/45', $sidebar);
+        $this->assertStringContainsString('text-paper/70', $sidebar);
+
+        $tw = (string) file_get_contents(base_path('tailwind.config.js'));
+        $this->assertStringContainsString("'Bitter'", $tw);
+        $this->assertStringContainsString("'Public Sans'", $tw);
+        $this->assertStringContainsString("'Courier Prime'", $tw);
+        $this->assertStringNotContainsString('fraunces', strtolower($tw));
+        $this->assertStringNotContainsString('plus-jakarta', strtolower($tw));
+        $this->assertStringNotContainsString('jetbrains', strtolower($tw));
+    }
+}
