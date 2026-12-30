@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="title">Ringkasan</x-slot>
     <x-slot name="pageTitle">Ringkasan</x-slot>
-    <x-slot name="pageSubtitle">Pantau uang yang kembali, batas waktu balasan, dan surat yang siap kamu kirim.</x-slot>
+    <x-slot name="pageSubtitle">Ringkasan dana, batas waktu, dan surat siap kirim.</x-slot>
 
     @if ($cases->isEmpty())
         {{-- Empty state ramah dengan ilustrasi berkas SVG untuk akun baru (H12.4 + H14.5) --}}
@@ -205,11 +205,11 @@
                         @endif
                     </p>
                 </div>
-                <div class="flex items-center gap-2 text-xs shrink-0">
-                    <a href="{{ route('inbox.index') }}" class="min-h-[44px] px-3.5 rounded-ctrl border border-line bg-card text-ink2 hover:text-ink hover:bg-paper2 inline-flex items-center gap-1.5 font-medium transition-colors">
+                <div class="grid grid-cols-2 sm:flex sm:items-center gap-2 text-xs shrink-0 w-full sm:w-auto pt-1 sm:pt-0">
+                    <a href="{{ route('inbox.index') }}" class="min-h-[44px] px-3.5 rounded-ctrl border border-line bg-card text-ink2 hover:text-ink hover:bg-paper2 inline-flex items-center justify-center gap-1.5 font-medium transition-colors whitespace-nowrap">
                         Surat terkirim
                     </a>
-                    <a href="{{ route('corpus.index') }}" class="min-h-[44px] px-3.5 rounded-ctrl border border-line bg-card text-ink2 hover:text-ink hover:bg-paper2 inline-flex items-center gap-1.5 font-medium transition-colors">
+                    <a href="{{ route('corpus.index') }}" class="min-h-[44px] px-3.5 rounded-ctrl border border-line bg-card text-ink2 hover:text-ink hover:bg-paper2 inline-flex items-center justify-center gap-1.5 font-medium transition-colors whitespace-nowrap">
                         Dasar hukum
                     </a>
                 </div>
@@ -219,12 +219,12 @@
             <section class="grid grid-cols-1 lg:grid-cols-12 gap-bento items-start" aria-label="Ringkasan berkas utama">
                 {{-- KOLOM KIRI (5 col): Hero ink gelap + Batas waktu terdekat --}}
                 <div class="lg:col-span-5 space-y-bento min-w-0">
-                    <div class="surface-l3 surface-l3-sheen archival-frame p-6 sm:p-7 text-paper flex flex-col gap-5 min-w-0 hakku-reveal" style="animation-delay: 0ms;">
+                    <div class="surface-l3 surface-l3-sheen archival-frame p-5 sm:p-7 text-paper flex flex-col gap-4 sm:gap-5 min-w-0 hakku-reveal" style="animation-delay: 0ms;">
                         <span class="editorial-watermark" aria-hidden="true">H</span>
-                        <div class="space-y-3">
-                            <div class="flex items-start justify-between gap-3">
-                                <div>
-                                    <p class="text-label uppercase text-brass3">Uang kembali</p>
+                        <div class="space-y-2.5 sm:space-y-3">
+                            <div class="flex flex-col min-[390px]:flex-row min-[390px]:items-start justify-between gap-2.5">
+                                <div class="min-w-0">
+                                    <p class="text-label uppercase text-brass3 whitespace-nowrap">Uang kembali</p>
                                     <p class="text-xs text-paper/80 mt-1">
                                         @if (($stats['sample_recovered_amount'] ?? 0) > 0)
                                             Di luar Rp{{ number_format((int) $stats['sample_recovered_amount'], 0, ',', '.') }} (contoh)
@@ -233,7 +233,7 @@
                                         @endif
                                     </p>
                                 </div>
-                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-pill text-[11px] font-semibold font-mono tabular-nums whitespace-nowrap shrink-0 {{ $trendDirection === 'up' ? 'bg-emerald/30 text-paper border border-emerald/60' : ($trendDirection === 'down' ? 'bg-red/30 text-paper border border-red/60' : 'bg-deep3 text-brass3 border border-brass2/30') }}">
+                                <span class="self-start inline-flex items-center gap-1 px-2.5 py-1 rounded-pill text-[11px] font-semibold font-mono tabular-nums whitespace-nowrap shrink-0 {{ $trendDirection === 'up' ? 'bg-emerald/30 text-paper border border-emerald/60' : ($trendDirection === 'down' ? 'bg-red/30 text-paper border border-red/60' : 'bg-deep3 text-brass3 border border-brass2/30') }}">
                                     @if ($trendDirection === 'up')
                                         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
                                     @elseif ($trendDirection === 'down')
@@ -249,7 +249,7 @@
                                 x-data="hakkuCountUp({{ (int) $stats['recovered_amount'] }}, 'rupiah')"
                                 x-text="display || @js('Rp'.number_format((int) $stats['recovered_amount'], 0, ',', '.'))"
                                 data-count-target="{{ (int) $stats['recovered_amount'] }}"
-                                class="font-display text-display-sm sm:text-[52px] font-semibold text-brass3 tracking-tight tabular-nums leading-[1.04] pt-1 break-words"
+                                class="font-display text-[clamp(1.85rem,9.6vw,3.1rem)] sm:text-[50px] font-semibold text-brass3 tracking-tight tabular-nums leading-[1.08] pt-0.5 whitespace-nowrap"
                             >Rp{{ number_format((int) $stats['recovered_amount'], 0, ',', '.') }}</div>
                         </div>
 
@@ -278,9 +278,9 @@
                                         <line x1="{{ $sparkPadX }}" y1="18" x2="{{ $sparkW - $sparkPadX }}" y2="18" stroke="rgba(240,212,138,0.28)" stroke-width="1" stroke-dasharray="3 3" />
                                         <circle cx="{{ $sx }}" cy="13" r="4" fill="#F0D48A" stroke="#0C2129" stroke-width="1.5" />
                                     </svg>
-                                    <div class="grid grid-cols-2 gap-3 items-baseline text-[11px] font-mono tabular-nums">
-                                        <span class="font-sans text-paper/80">belum ada tren pembanding ({{ $singleBucket['label'] }})</span>
-                                        <span class="text-right text-brass3 whitespace-nowrap">maks Rp{{ number_format($sparkMaxRaw, 0, ',', '.') }}</span>
+                                    <div class="flex flex-col min-[420px]:flex-row min-[420px]:items-baseline min-[420px]:justify-between gap-1 text-[11px] font-mono tabular-nums">
+                                        <span class="font-sans text-paper/80 leading-snug">belum ada tren pembanding ({{ $singleBucket['label'] }})</span>
+                                        <span class="text-brass3 whitespace-nowrap">maks Rp{{ number_format($sparkMaxRaw, 0, ',', '.') }}</span>
                                     </div>
                                 </div>
                             @else
@@ -447,9 +447,9 @@
                     </div>
                 </div>
 
-                {{-- KOLOM KANAN (7 col): 3 KPI monokrom + Grafik dengan toggle Jumlah/Nominal + Berkas terbaru --}}
+                {{-- KOLOM KANAN (7 col): 3 KPI monokrom (1 kolom lega di mobile, 2+1 di >=640px) --}}
                 <div class="lg:col-span-7 space-y-bento min-w-0">
-                    <div class="grid grid-cols-2 gap-bento items-start">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-bento items-start">
                         <x-stat-card
                             label="Sedang berjalan"
                             :value="$stats['active_count']"
@@ -509,7 +509,7 @@
                             :actionHref="route('inbox.index')"
                             accent="emerald"
                             :mono="true"
-                            class="col-span-2 hakku-reveal"
+                            class="sm:col-span-2 hakku-reveal"
                             style="animation-delay: 180ms;"
                         />
                     </div>

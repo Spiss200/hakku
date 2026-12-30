@@ -306,7 +306,7 @@
                             </p>
                         </div>
                     </div>
-                    <div class="flex items-center gap-2 shrink-0">
+                    <div class="flex items-center gap-2 shrink-0 w-full sm:w-auto justify-between sm:justify-end pt-1 sm:pt-0 border-t sm:border-t-0 border-hairline">
                         <span class="px-2.5 py-0.5 rounded-pill font-mono text-[11px] font-semibold tabular-nums border {{ $hasPassingVerdict ? 'bg-success-muted text-success-fg border-success-fg/25' : 'bg-danger-muted text-danger-fg border-danger-fg/25' }}">
                             v{{ $latestComplaint->version }} · {{ $hasPassingVerdict ? 'Aman' : 'Perlu cek' }}
                         </span>

@@ -80,7 +80,7 @@
                                     <span class="text-label uppercase text-brassInk">Prototipe lomba · data contoh</span>
                                 </div>
 
-                                <h1 class="hakku-headline-reveal font-display text-4xl sm:text-[52px] font-semibold tracking-[-0.025em] text-ink letterpress leading-[1.06]">
+                                <h1 class="hakku-headline-reveal font-display text-[32px] min-[360px]:text-[36px] sm:text-[52px] font-semibold tracking-[-0.025em] text-ink letterpress leading-[1.08]">
                                     Urus pengaduan hak konsumen dengan lebih tenang <span class="italic font-medium text-verdigris">dan rapi.</span>
                                 </h1>
 
@@ -88,13 +88,13 @@
                                     HAKKU membantu kamu mengumpulkan bukti, menyusun surat pengaduan dengan rujukan dasar hukum, mengecek keamanannya secara mandiri, dan memastikan surat hanya dikirim setelah kamu menyetujuinya.
                                 </p>
 
-                                <div class="flex flex-wrap items-center gap-3 pt-1">
-                                    <a href="{{ route('login') }}" class="hakku-btn-primary active:scale-[0.98] inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-ctrl bg-deep text-brass3 text-sm font-semibold hover:bg-deep2 shadow-soft">
+                                <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 pt-1">
+                                    <a href="{{ route('login') }}" class="hakku-btn-primary active:scale-[0.98] w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-ctrl bg-deep text-brass3 text-sm font-semibold hover:bg-deep2 shadow-soft">
                                         <span>Masuk ke akun demo</span>
                                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6l6 6-6 6"/></svg>
                                     </a>
                                     @if (Route::has('register'))
-                                        <a href="{{ route('register') }}" class="active:scale-[0.98] inline-flex items-center justify-center min-h-[46px] px-6 py-3 rounded-ctrl border border-line bg-card text-ink text-sm font-semibold hover:bg-paper2 transition-colors duration-150">
+                                        <a href="{{ route('register') }}" class="active:scale-[0.98] w-full sm:w-auto inline-flex items-center justify-center min-h-[46px] px-6 py-3 rounded-ctrl border border-line bg-card text-ink text-sm font-semibold hover:bg-paper2 transition-colors duration-150">
                                             Daftar akun baru
                                         </a>
                                     @endif

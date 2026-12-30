@@ -44,22 +44,22 @@
                 ->filter(fn ($c): bool => $c->deadline_at !== null && $c->deadline_at->copy()->setTimezone($tz)->isPast())
                 ->count();
         @endphp
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <div class="surface-l1 surface-l1-hover hakku-reveal px-4 py-3.5" style="animation-delay: 0ms;">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+            <div class="surface-l1 surface-l1-hover hakku-reveal px-3.5 py-3 sm:px-4 sm:py-3.5 min-w-0 overflow-hidden" style="animation-delay: 0ms;">
                 <p class="text-label uppercase text-fg-subtle">Total berkas</p>
-                <p class="font-mono text-xl font-semibold text-fg-default tabular-nums mt-1">{{ $cases->count() }}</p>
+                <p class="font-mono text-lg sm:text-xl font-semibold text-fg-default tabular-nums mt-1">{{ $cases->count() }}</p>
             </div>
-            <div class="surface-l1 surface-l1-hover hakku-reveal px-4 py-3.5" style="animation-delay: 50ms;">
+            <div class="surface-l1 surface-l1-hover hakku-reveal px-3.5 py-3 sm:px-4 sm:py-3.5 min-w-0 overflow-hidden" style="animation-delay: 50ms;">
                 <p class="text-label uppercase text-verdigris">Nilai diajukan</p>
-                <p class="font-mono text-xl font-semibold text-fg-default tabular-nums mt-1">Rp{{ number_format($totalAmountIdx, 0, ',', '.') }}</p>
+                <p class="font-mono text-[clamp(0.84rem,4.1vw,1.25rem)] font-semibold text-fg-default tabular-nums tracking-tight whitespace-nowrap mt-1">Rp{{ number_format($totalAmountIdx, 0, ',', '.') }}</p>
             </div>
-            <div class="surface-l1 surface-l1-hover hakku-reveal px-4 py-3.5" style="animation-delay: 100ms;">
+            <div class="surface-l1 surface-l1-hover hakku-reveal px-3.5 py-3 sm:px-4 sm:py-3.5 min-w-0 overflow-hidden" style="animation-delay: 100ms;">
                 <p class="text-label uppercase text-brass">Perlu setuju</p>
-                <p class="font-mono text-xl font-semibold text-brass tabular-nums mt-1">{{ $approvalIdxCount }}</p>
+                <p class="font-mono text-lg sm:text-xl font-semibold text-brass tabular-nums mt-1">{{ $approvalIdxCount }}</p>
             </div>
-            <div class="surface-l1 surface-l1-hover hakku-reveal px-4 py-3.5" style="animation-delay: 150ms;">
+            <div class="surface-l1 surface-l1-hover hakku-reveal px-3.5 py-3 sm:px-4 sm:py-3.5 min-w-0 overflow-hidden" style="animation-delay: 150ms;">
                 <p class="text-label uppercase text-burgundy">Melewati batas</p>
-                <p class="font-mono text-xl font-semibold {{ $overdueIdxCount > 0 ? 'text-burgundy' : 'text-fg-default' }} tabular-nums mt-1">{{ $overdueIdxCount }}</p>
+                <p class="font-mono text-lg sm:text-xl font-semibold {{ $overdueIdxCount > 0 ? 'text-burgundy' : 'text-fg-default' }} tabular-nums mt-1">{{ $overdueIdxCount }}</p>
             </div>
         </div>
 
@@ -167,8 +167,8 @@
             </div>
 
             {{-- Status chips satu baris scroll horizontal penuh di bawah baris pencarian --}}
-            <div class="pt-2.5 border-t border-hairline min-w-0">
-                <div class="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0 lg:flex-wrap" aria-label="Filter status berkas">
+            <div class="pt-2.5 border-t border-hairline min-w-0 hakku-scroll-fade lg:[mask-image:none]">
+                <div class="flex items-center gap-2 overflow-x-auto pb-1 px-1 lg:px-0 lg:pb-0 lg:flex-wrap" aria-label="Filter status berkas">
                     <x-chip-filter class="min-h-[44px] lg:min-h-[34px] px-3.5 whitespace-nowrap shrink-0" :href="route('cases.index', array_merge($filters, ['status' => '']))" :active="$filters['status'] === ''">
                         Semua
                     </x-chip-filter>

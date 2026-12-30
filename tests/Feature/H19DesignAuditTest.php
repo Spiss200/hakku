@@ -107,4 +107,20 @@ class H19DesignAuditTest extends TestCase
         $this->assertStringContainsString('data-live-clock="true"', $dashboard);
         $this->assertStringContainsString("->format('H:i')", $dashboard);
     }
+
+    public function test_mobile_layout_and_enriched_topbar_prevent_crowding(): void
+    {
+        $topbar = (string) file_get_contents(base_path('resources/views/components/topbar.blade.php'));
+        $dashboard = (string) file_get_contents(base_path('resources/views/dashboard.blade.php'));
+        $casesIndex = (string) file_get_contents(base_path('resources/views/cases/index.blade.php'));
+        $ornament = (string) file_get_contents(base_path('resources/views/components/bg-ornament.blade.php'));
+
+        $this->assertStringContainsString('sr-only sm:not-sr-only', $topbar);
+        $this->assertStringContainsString('Batas waktu mendesak', $topbar);
+        $this->assertStringContainsString('Cari nomor atau judul…', $topbar);
+        $this->assertStringContainsString('whitespace-nowrap', $dashboard);
+        $this->assertStringContainsString('clamp(1.85rem,9.6vw,3.1rem)', $dashboard);
+        $this->assertStringContainsString('clamp(0.84rem,4.1vw,1.25rem)', $casesIndex);
+        $this->assertStringContainsString('opacity-[0.07] md:opacity-[0.26]', $ornament);
+    }
 }

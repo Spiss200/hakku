@@ -14,10 +14,10 @@
         <div class="hakku-orb hakku-orb-verdigris absolute bottom-[-10rem] left-[12%] w-[28rem] h-[28rem] rounded-pill opacity-60"></div>
     @endif
 
-    {{-- Rosette guilloche SVG raksasa super halus berputar sangat pelan --}}
+    {{-- Rosette guilloche SVG raksasa (halus di pojok pada mobile agar teks tetap super bersih!) --}}
     <svg
         viewBox="0 0 400 400"
-        class="hakku-guilloche-spin absolute {{ $variant === 'landing' ? '-right-24 top-28 w-[34rem] h-[34rem] opacity-[0.26]' : '-right-32 -bottom-32 w-[28rem] h-[28rem] opacity-[0.18]' }}"
+        class="hakku-guilloche-spin absolute {{ $variant === 'landing' ? '-right-32 -top-10 md:top-28 md:-right-24 w-[20rem] h-[20rem] md:w-[34rem] md:h-[34rem] opacity-[0.07] md:opacity-[0.26]' : '-right-28 -bottom-24 md:-right-32 md:-bottom-32 w-[18rem] h-[18rem] md:w-[28rem] md:h-[28rem] opacity-[0.06] md:opacity-[0.18]' }}"
         fill="none"
         stroke="#152830"
         stroke-width="0.65"

@@ -9,22 +9,22 @@
         $refundedInbox = $messages->where('reply_status', 'refunded')->count();
         $rejectedInbox = $messages->where('reply_status', 'rejected')->count();
     @endphp
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
-        <div class="surface-l1 surface-l1-hover hakku-reveal px-4 py-3.5" style="animation-delay: 0ms;">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 mb-5">
+        <div class="surface-l1 surface-l1-hover hakku-reveal px-3.5 py-3 sm:px-4 sm:py-3.5 min-w-0" style="animation-delay: 0ms;">
             <p class="text-label uppercase text-ink3">Total terkirim</p>
-            <p class="font-mono text-xl font-semibold text-ink tabular-nums mt-1">{{ $totalCount }}</p>
+            <p class="font-mono text-lg sm:text-xl font-semibold text-ink tabular-nums mt-1">{{ $totalCount }}</p>
         </div>
-        <div class="surface-l1 surface-l1-hover hakku-reveal px-4 py-3.5" style="animation-delay: 50ms;">
+        <div class="surface-l1 surface-l1-hover hakku-reveal px-3.5 py-3 sm:px-4 sm:py-3.5 min-w-0" style="animation-delay: 50ms;">
             <p class="text-label uppercase text-brass">Menunggu balasan</p>
-            <p class="font-mono text-xl font-semibold text-brass tabular-nums mt-1">{{ $waitingInbox }}</p>
+            <p class="font-mono text-lg sm:text-xl font-semibold text-brass tabular-nums mt-1">{{ $waitingInbox }}</p>
         </div>
-        <div class="surface-l1 surface-l1-hover hakku-reveal px-4 py-3.5" style="animation-delay: 100ms;">
+        <div class="surface-l1 surface-l1-hover hakku-reveal px-3.5 py-3 sm:px-4 sm:py-3.5 min-w-0" style="animation-delay: 100ms;">
             <p class="text-label uppercase text-verdigris">Dana kembali</p>
-            <p class="font-mono text-xl font-semibold text-verdigris tabular-nums mt-1">{{ $refundedInbox }}</p>
+            <p class="font-mono text-lg sm:text-xl font-semibold text-verdigris tabular-nums mt-1">{{ $refundedInbox }}</p>
         </div>
-        <div class="surface-l1 surface-l1-hover hakku-reveal px-4 py-3.5" style="animation-delay: 150ms;">
+        <div class="surface-l1 surface-l1-hover hakku-reveal px-3.5 py-3 sm:px-4 sm:py-3.5 min-w-0" style="animation-delay: 150ms;">
             <p class="text-label uppercase text-burgundy">Ditolak</p>
-            <p class="font-mono text-xl font-semibold {{ $rejectedInbox > 0 ? 'text-burgundy' : 'text-ink' }} tabular-nums mt-1">{{ $rejectedInbox }}</p>
+            <p class="font-mono text-lg sm:text-xl font-semibold {{ $rejectedInbox > 0 ? 'text-burgundy' : 'text-ink' }} tabular-nums mt-1">{{ $rejectedInbox }}</p>
         </div>
     </div>
 

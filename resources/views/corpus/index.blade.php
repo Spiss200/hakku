@@ -7,18 +7,18 @@
         $totalRulesCorpus = collect($rulePacks)->sum(fn ($p): int => count($p['rules'] ?? []));
         $totalProofsCorpus = collect($rulePacks)->sum(fn ($p): int => count($p['required_proofs'] ?? []));
     @endphp
-    <div class="grid grid-cols-3 gap-3 mb-5">
-        <div class="surface-l1 surface-l1-hover hakku-reveal px-4 py-3.5" style="animation-delay: 0ms;">
-            <p class="text-label uppercase text-verdigris">Jenis masalah</p>
-            <p class="font-mono text-xl font-semibold text-ink tabular-nums mt-1">{{ count($rulePacks) }}</p>
+    <div class="grid grid-cols-3 gap-2 sm:gap-3 mb-5">
+        <div class="surface-l1 surface-l1-hover hakku-reveal px-3 py-3 sm:px-4 sm:py-3.5 min-w-0" style="animation-delay: 0ms;">
+            <p class="text-[9.5px] sm:text-label font-extrabold uppercase tracking-[0.1em] sm:tracking-[0.14em] text-verdigris leading-tight">Jenis</p>
+            <p class="font-mono text-lg sm:text-xl font-semibold text-ink tabular-nums mt-1">{{ count($rulePacks) }}</p>
         </div>
-        <div class="surface-l1 surface-l1-hover hakku-reveal px-4 py-3.5" style="animation-delay: 60ms;">
-            <p class="text-label uppercase text-ink-blue">Total aturan</p>
-            <p class="font-mono text-xl font-semibold text-ink tabular-nums mt-1">{{ $totalRulesCorpus }}</p>
+        <div class="surface-l1 surface-l1-hover hakku-reveal px-3 py-3 sm:px-4 sm:py-3.5 min-w-0" style="animation-delay: 60ms;">
+            <p class="text-[9.5px] sm:text-label font-extrabold uppercase tracking-[0.1em] sm:tracking-[0.14em] text-ink-blue leading-tight">Aturan</p>
+            <p class="font-mono text-lg sm:text-xl font-semibold text-ink tabular-nums mt-1">{{ $totalRulesCorpus }}</p>
         </div>
-        <div class="surface-l1 surface-l1-hover hakku-reveal px-4 py-3.5" style="animation-delay: 120ms;">
-            <p class="text-label uppercase text-terracotta">Bukti wajib</p>
-            <p class="font-mono text-xl font-semibold text-ink tabular-nums mt-1">{{ $totalProofsCorpus }}</p>
+        <div class="surface-l1 surface-l1-hover hakku-reveal px-3 py-3 sm:px-4 sm:py-3.5 min-w-0" style="animation-delay: 120ms;">
+            <p class="text-[9.5px] sm:text-label font-extrabold uppercase tracking-[0.1em] sm:tracking-[0.14em] text-terracotta leading-tight">Bukti wajib</p>
+            <p class="font-mono text-lg sm:text-xl font-semibold text-ink tabular-nums mt-1">{{ $totalProofsCorpus }}</p>
         </div>
     </div>
 

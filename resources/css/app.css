@@ -390,6 +390,13 @@
         border-right: 1.5px solid rgba(169, 126, 34, 0.55);
     }
 
+    @media (max-width: 639px) {
+        .corner-ticks::before,
+        .corner-ticks::after {
+            display: none;
+        }
+    }
+
     /* Garis bawah tautan editorial (transform scaleX saja) */
     .hakku-link-underline {
         position: relative;
