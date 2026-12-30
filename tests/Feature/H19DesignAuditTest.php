@@ -2,10 +2,12 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class H19DesignAuditTest extends TestCase
 {
+    use RefreshDatabase;
     public function test_design_audit_skill_overrides_and_report_exist(): void
     {
         $this->assertFileExists(base_path('.agents/skills/design-audit/OVERRIDES.md'));
@@ -122,5 +124,20 @@ class H19DesignAuditTest extends TestCase
         $this->assertStringContainsString('clamp(1.85rem,9.6vw,3.1rem)', $dashboard);
         $this->assertStringContainsString('clamp(0.84rem,4.1vw,1.25rem)', $casesIndex);
         $this->assertStringContainsString('opacity-[0.07] md:opacity-[0.26]', $ornament);
+    }
+
+    public function test_corpus_page_renders_pancasila_scales_and_legal_glossary(): void
+    {
+        $user = \App\Models\User::factory()->create();
+
+        $this->actingAs($user)
+            ->get(route('corpus.index'))
+            ->assertOk()
+            ->assertSee('Pilar Keadilan')
+            ->assertSee('Pancasila')
+            ->assertSee('Keadilan Sosial bagi Seluruh Rakyat Indonesia')
+            ->assertSee('hakku-scales-beam', false)
+            ->assertSee('Istilah hukum yang sering muncul')
+            ->assertSee('Ringkasan, bukan kutipan verbatim');
     }
 }

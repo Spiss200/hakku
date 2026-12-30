@@ -212,6 +212,12 @@ test.describe('H19 Visual & Responsive Browser Audit', () => {
             await page.goto('/kasus/HK-2026-0001', { waitUntil: 'load' });
             await page.evaluate(() => document.fonts?.ready);
             await auditPage(page, 'cases-show', vp.name, vp.width);
+
+            if (vp.name === '1280') {
+                await page.goto('/korpus', { waitUntil: 'load' });
+                await page.evaluate(() => document.fonts?.ready);
+                await auditPage(page, 'corpus', vp.name, vp.width);
+            }
         });
     }
 });

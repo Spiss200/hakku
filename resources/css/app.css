@@ -572,6 +572,30 @@
         pointer-events: none;
     }
 
+    /* Ayunan lembut timbangan keadilan (Ruang Dasar Hukum) */
+    .hakku-scales-beam {
+        transform-box: fill-box;
+        transform-origin: center;
+        transform: rotate(0deg);
+    }
+
+    .hakku-scales-pan {
+        transform-box: fill-box;
+        transform-origin: top center;
+        transform: translateY(0);
+    }
+
+    /* Partikel debu emas / ornamen arsip mengambang pelan di background */
+    .hakku-mote {
+        transform: translate3d(0, 0, 0);
+        opacity: 0.35;
+    }
+
+    /* Transisi halus panah & counter-rotate cincin luar arsip hukum */
+    .hakku-guilloche-reverse {
+        transform-origin: center;
+    }
+
     /* U6 — Segel kuningan bundar motif stempel dokumen ("ditekan") */
     .brass-seal {
         background: radial-gradient(circle at 32% 30%, #F0D48A 0%, #D9B45B 55%, #A97E22 100%);
@@ -788,6 +812,34 @@
         animation: hakkuSlowSpin 96s linear infinite;
     }
 
+    .hakku-guilloche-reverse {
+        animation: hakkuSlowSpinReverse 120s linear infinite;
+    }
+
+    .hakku-scales-beam {
+        animation: hakkuScalesSway 7.5s ease-in-out infinite;
+    }
+
+    .hakku-scales-pan-left {
+        animation: hakkuPanLeft 7.5s ease-in-out infinite;
+    }
+
+    .hakku-scales-pan-right {
+        animation: hakkuPanRight 7.5s ease-in-out infinite;
+    }
+
+    .hakku-mote-a {
+        animation: hakkuMoteFloatA 9s ease-in-out infinite;
+    }
+
+    .hakku-mote-b {
+        animation: hakkuMoteFloatB 12s ease-in-out infinite;
+    }
+
+    .hakku-mote-c {
+        animation: hakkuMoteFloatA 14s ease-in-out infinite reverse;
+    }
+
     .hakku-seal-orbit::before {
         animation: hakkuSlowSpin 28s linear infinite;
     }
@@ -881,6 +933,64 @@
     }
     to {
         transform: rotate(360deg);
+    }
+}
+
+@keyframes hakkuSlowSpinReverse {
+    from {
+        transform: rotate(360deg);
+    }
+    to {
+        transform: rotate(0deg);
+    }
+}
+
+@keyframes hakkuScalesSway {
+    0%, 100% {
+        transform: rotate(-3.2deg);
+    }
+    50% {
+        transform: rotate(3.2deg);
+    }
+}
+
+@keyframes hakkuPanLeft {
+    0%, 100% {
+        transform: translateY(-2.5px);
+    }
+    50% {
+        transform: translateY(2.5px);
+    }
+}
+
+@keyframes hakkuPanRight {
+    0%, 100% {
+        transform: translateY(2.5px);
+    }
+    50% {
+        transform: translateY(-2.5px);
+    }
+}
+
+@keyframes hakkuMoteFloatA {
+    0%, 100% {
+        transform: translate3d(0, 0, 0);
+        opacity: 0.25;
+    }
+    50% {
+        transform: translate3d(6px, -14px, 0);
+        opacity: 0.6;
+    }
+}
+
+@keyframes hakkuMoteFloatB {
+    0%, 100% {
+        transform: translate3d(0, 0, 0);
+        opacity: 0.2;
+    }
+    50% {
+        transform: translate3d(-8px, -18px, 0);
+        opacity: 0.55;
     }
 }
 
@@ -1178,7 +1288,14 @@
     }
 
     .hakku-guilloche-spin,
-    .hakku-seal-orbit::before {
+    .hakku-guilloche-reverse,
+    .hakku-seal-orbit::before,
+    .hakku-scales-beam,
+    .hakku-scales-pan-left,
+    .hakku-scales-pan-right,
+    .hakku-mote-a,
+    .hakku-mote-b,
+    .hakku-mote-c {
         animation: none !important;
         transform: none !important;
     }

@@ -253,59 +253,130 @@
                             >Rp{{ number_format((int) $stats['recovered_amount'], 0, ',', '.') }}</div>
                         </div>
 
-                        {{-- Sparkline pemulihan 8 minggu --}}
-                        <div class="pt-3.5 border-t border-brass2/25 space-y-2">
+                        {{-- Grafik Pemulihan 8 Minggu (Unified 8-kolom bar + sparkline SVG — rapi & jujur!) --}}
+                        <div class="pt-3.5 border-t border-brass2/25 space-y-2.5">
                             <div class="flex items-center justify-between gap-2 text-[11px] text-paper/80">
                                 <span>Pemulihan 8 minggu</span>
                                 <span class="font-mono tabular-nums text-brass3 whitespace-nowrap">{{ $weekBuckets[0]['label'] }} – {{ $weekBuckets[7]['label'] }}</span>
                             </div>
 
-                            @if ($activeWeeks === 0)
-                                <div class="rounded-ctrl border border-dashed border-brass2/30 bg-deep/40 px-3 py-2.5 text-center">
-                                    <svg viewBox="0 0 {{ $sparkW }} 20" class="w-full h-5" role="img" aria-label="Sparkline area pemulihan dana 8 minggu terakhir — belum ada tren">
-                                        <line x1="{{ $sparkPadX }}" y1="10" x2="{{ $sparkW - $sparkPadX }}" y2="10" stroke="rgba(240,212,138,0.35)" stroke-width="1.4" stroke-dasharray="4 4" />
+                            @php
+                                $spChartW = 280;
+                                $spChartH = 68;
+                                $spPadX = 10;
+                                $spBaseY = 48;
+                                $spTopY = 10;
+                                $spPlotH = $spBaseY - $spTopY;
+                                $spSlotW = ($spChartW - $spPadX * 2) / max(1, count($weekBuckets));
+                                $spBarW = 14;
+                                $spAreaPts = [];
+                                $spLinePts = [];
+                                foreach ($weekBuckets as $bi => $bkt) {
+                                    $bcx = round($spPadX + ($bi * $spSlotW) + ($spSlotW / 2), 1);
+                                    $bcy = $bkt['amount'] > 0
+                                        ? round($spBaseY - max(10, ($bkt['amount'] / $sparkMax) * $spPlotH), 1)
+                                        : $spBaseY;
+                                    $spLinePts[] = "{$bcx},{$bcy}";
+                                    $spAreaPts[] = "{$bcx},{$bcy}";
+                                }
+                                $spFirstX = round($spPadX + ($spSlotW / 2), 1);
+                                $spLastX = round($spPadX + ((count($weekBuckets) - 1) * $spSlotW) + ($spSlotW / 2), 1);
+                                $spAreaPolygon = "{$spFirstX},{$spBaseY} ".implode(' ', $spAreaPts)." {$spLastX},{$spBaseY}";
+                            @endphp
+
+                            <div class="rounded-ctrl bg-deep/45 border border-brass2/20 px-3 pt-3 pb-2.5 space-y-2">
+                                @if ($activeWeeks === 0)
+                                    <svg viewBox="0 0 {{ $spChartW }} {{ $spChartH }}" class="w-full h-[68px] block" role="img" aria-label="Sparkline area pemulihan dana 8 minggu terakhir — belum ada tren">
+                                        <line x1="{{ $spPadX }}" y1="{{ $spBaseY }}" x2="{{ $spChartW - $spPadX }}" y2="{{ $spBaseY }}" stroke="rgba(240,212,138,0.28)" stroke-width="1" />
+                                        @foreach ($weekBuckets as $bi => $bkt)
+                                            @php
+                                                $bx = round($spPadX + ($bi * $spSlotW) + (($spSlotW - $spBarW) / 2), 1);
+                                                $bcx = round($bx + ($spBarW / 2), 1);
+                                            @endphp
+                                            <rect x="{{ $bx }}" y="{{ $spBaseY - 4 }}" width="{{ $spBarW }}" height="4" rx="2" fill="rgba(240,212,138,0.14)" />
+                                            @if ($bi === 0 || $bi === 3 || $bi === 7)
+                                                <text x="{{ $bcx }}" y="{{ $spChartH - 3 }}" text-anchor="middle" font-size="8.5" font-family="IBM Plex Mono, ui-monospace, monospace" fill="rgba(246,241,230,0.52)">{{ $bkt['label'] }}</text>
+                                            @endif
+                                        @endforeach
                                     </svg>
-                                    <p class="text-[11px] text-paper/80 mt-0.5">belum ada tren pembanding pada 8 minggu terakhir.</p>
-                                </div>
-                            @elseif ($activeWeeks === 1)
-                                @php
-                                    $singleIdx = collect($weekBuckets)->search(fn (array $b): bool => $b['amount'] > 0);
-                                    $singleBucket = $weekBuckets[$singleIdx];
-                                    [$sx, $sy] = explode(',', $sparkPoints[$singleIdx]);
-                                @endphp
-                                <div class="rounded-ctrl bg-deep/45 border border-brass2/20 px-3.5 py-2.5 space-y-1.5">
-                                    <svg viewBox="0 0 {{ $sparkW }} 26" class="w-full h-6 overflow-visible" role="img" aria-label="Sparkline area pemulihan dana 8 minggu terakhir — data 1 minggu">
-                                        <line x1="{{ $sparkPadX }}" y1="18" x2="{{ $sparkW - $sparkPadX }}" y2="18" stroke="rgba(240,212,138,0.28)" stroke-width="1" stroke-dasharray="3 3" />
-                                        <circle cx="{{ $sx }}" cy="13" r="4" fill="#F0D48A" stroke="#0C2129" stroke-width="1.5" />
+                                    <p class="text-[11px] text-paper/75 text-center leading-snug">belum ada tren pembanding pada 8 minggu terakhir.</p>
+                                @elseif ($activeWeeks === 1)
+                                    @php
+                                        $singleIdx = collect($weekBuckets)->search(fn (array $b): bool => $b['amount'] > 0);
+                                        $singleBucket = $weekBuckets[$singleIdx];
+                                        $sBarH = $spPlotH;
+                                        $sBarY = $spBaseY - $sBarH;
+                                    @endphp
+                                    <svg viewBox="0 0 {{ $spChartW }} {{ $spChartH }}" class="w-full h-[68px] block overflow-visible" role="img" aria-label="Sparkline area pemulihan dana 8 minggu terakhir — data 1 minggu">
+                                        <defs>
+                                            <linearGradient id="hakkuSingleBar" x1="0" y1="0" x2="0" y2="1">
+                                                <stop offset="0%" stop-color="#F0D48A" stop-opacity="0.98" />
+                                                <stop offset="100%" stop-color="#A97E22" stop-opacity="0.45" />
+                                            </linearGradient>
+                                        </defs>
+                                        {{-- Guide line puncak & baseline --}}
+                                        <line x1="{{ $spPadX }}" y1="{{ $sBarY }}" x2="{{ $spChartW - $spPadX }}" y2="{{ $sBarY }}" stroke="rgba(240,212,138,0.14)" stroke-width="1" stroke-dasharray="3 3" />
+                                        <line x1="{{ $spPadX }}" y1="{{ round(($spBaseY + $sBarY) / 2, 1) }}" x2="{{ $spChartW - $spPadX }}" y2="{{ round(($spBaseY + $sBarY) / 2, 1) }}" stroke="rgba(240,212,138,0.09)" stroke-width="1" stroke-dasharray="2 4" />
+                                        <line x1="{{ $spPadX }}" y1="{{ $spBaseY }}" x2="{{ $spChartW - $spPadX }}" y2="{{ $spBaseY }}" stroke="rgba(240,212,138,0.34)" stroke-width="1" />
+
+                                        @foreach ($weekBuckets as $bi => $bkt)
+                                            @php
+                                                $bx = round($spPadX + ($bi * $spSlotW) + (($spSlotW - $spBarW) / 2), 1);
+                                                $bcx = round($bx + ($spBarW / 2), 1);
+                                                $isHit = $bi === $singleIdx;
+                                            @endphp
+                                            @if ($isHit)
+                                                <rect x="{{ $bx }}" y="{{ $sBarY }}" width="{{ $spBarW }}" height="{{ $sBarH }}" rx="4" fill="url(#hakkuSingleBar)" class="hakku-bar-grow" />
+                                                <circle cx="{{ $bcx }}" cy="{{ $sBarY }}" r="3.6" fill="#FFFDF6" stroke="#A97E22" stroke-width="1.6" class="hakku-endpoint-pulse" />
+                                                <text x="{{ $bcx }}" y="{{ $spChartH - 3 }}" text-anchor="middle" font-size="8.5" font-weight="600" font-family="IBM Plex Mono, ui-monospace, monospace" fill="#F0D48A">{{ $bkt['label'] }}</text>
+                                            @else
+                                                <rect x="{{ $bx }}" y="{{ $spBaseY - 4 }}" width="{{ $spBarW }}" height="4" rx="2" fill="rgba(240,212,138,0.16)" />
+                                                @if (($bi === 0 && abs($bi - $singleIdx) > 1) || ($bi === 7 && abs($bi - $singleIdx) > 1))
+                                                    <text x="{{ $bcx }}" y="{{ $spChartH - 3 }}" text-anchor="middle" font-size="8" font-family="IBM Plex Mono, ui-monospace, monospace" fill="rgba(246,241,230,0.48)">{{ $bkt['label'] }}</text>
+                                                @endif
+                                            @endif
+                                        @endforeach
                                     </svg>
-                                    <div class="flex flex-col min-[420px]:flex-row min-[420px]:items-baseline min-[420px]:justify-between gap-1 text-[11px] font-mono tabular-nums">
-                                        <span class="font-sans text-paper/80 leading-snug">belum ada tren pembanding ({{ $singleBucket['label'] }})</span>
-                                        <span class="text-brass3 whitespace-nowrap">maks Rp{{ number_format($sparkMaxRaw, 0, ',', '.') }}</span>
+                                    <div class="flex flex-col min-[420px]:flex-row min-[420px]:items-baseline min-[420px]:justify-between gap-1 pt-1 border-t border-brass2/15 text-[11px] font-mono tabular-nums">
+                                        <span class="font-sans text-paper/75 leading-snug">belum ada tren pembanding ({{ $singleBucket['label'] }})</span>
+                                        <span class="text-brass3 whitespace-nowrap font-semibold">Rp{{ number_format($sparkMaxRaw, 0, ',', '.') }}</span>
                                     </div>
-                                </div>
-                            @else
-                                <svg viewBox="0 0 {{ $sparkW }} {{ $sparkH }}" class="w-full h-12 overflow-visible" role="img" aria-label="Sparkline area pemulihan dana 8 minggu terakhir">
-                                    <defs>
-                                        <linearGradient id="hakkuSparkFill" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="0%" stop-color="#D9B45B" stop-opacity="0.40" />
-                                            <stop offset="100%" stop-color="#D9B45B" stop-opacity="0.02" />
-                                        </linearGradient>
-                                    </defs>
-                                    <line x1="{{ $sparkPadX }}" y1="{{ $sparkH - $sparkPadY }}" x2="{{ $sparkW - $sparkPadX }}" y2="{{ $sparkH - $sparkPadY }}" stroke="rgba(240,212,138,0.28)" stroke-width="1" />
-                                    <polygon points="{{ $sparkArea }}" fill="url(#hakkuSparkFill)" />
-                                    <polyline pathLength="1" points="{{ $sparkPolyline }}" fill="none" stroke="#F0D48A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hakku-spark-draw" />
-                                    @foreach ($sparkPoints as $ptIdx => $pt)
-                                        @php [$cx, $cy] = explode(',', $pt); @endphp
-                                        @if ($weekBuckets[$ptIdx]['amount'] > 0 || $ptIdx === 7)
-                                            <circle cx="{{ $cx }}" cy="{{ $cy }}" r="{{ $ptIdx === 7 ? '3.8' : '2.2' }}" fill="#F0D48A" stroke="#0C2129" stroke-width="1.3" @if($ptIdx === 7) class="hakku-endpoint-pulse" @endif />
-                                        @endif
-                                    @endforeach
-                                </svg>
-                                <div class="grid grid-cols-2 gap-3 items-baseline text-[11px] font-mono tabular-nums">
-                                    <span class="text-paper/80 whitespace-nowrap">min Rp{{ number_format($sparkMin, 0, ',', '.') }}</span>
-                                    <span class="text-right text-brass3 whitespace-nowrap">maks Rp{{ number_format($sparkMaxRaw, 0, ',', '.') }}</span>
-                                </div>
-                            @endif
+                                @else
+                                    <svg viewBox="0 0 {{ $spChartW }} {{ $spChartH }}" class="w-full h-[68px] block overflow-visible" role="img" aria-label="Sparkline area pemulihan dana 8 minggu terakhir">
+                                        <defs>
+                                            <linearGradient id="hakkuSparkFill" x1="0" y1="0" x2="0" y2="1">
+                                                <stop offset="0%" stop-color="#D9B45B" stop-opacity="0.38" />
+                                                <stop offset="100%" stop-color="#D9B45B" stop-opacity="0.02" />
+                                            </linearGradient>
+                                        </defs>
+                                        <line x1="{{ $spPadX }}" y1="{{ $spBaseY }}" x2="{{ $spChartW - $spPadX }}" y2="{{ $spBaseY }}" stroke="rgba(240,212,138,0.32)" stroke-width="1" />
+                                        <polygon points="{{ $spAreaPolygon }}" fill="url(#hakkuSparkFill)" />
+                                        @foreach ($weekBuckets as $bi => $bkt)
+                                            @php
+                                                $bx = round($spPadX + ($bi * $spSlotW) + (($spSlotW - $spBarW) / 2), 1);
+                                                $bcx = round($bx + ($spBarW / 2), 1);
+                                                $bh = $bkt['amount'] > 0 ? max(8, ($bkt['amount'] / $sparkMax) * $spPlotH) : 3;
+                                                $by = round($spBaseY - $bh, 1);
+                                            @endphp
+                                            <rect x="{{ $bx }}" y="{{ $by }}" width="{{ $spBarW }}" height="{{ round($bh, 1) }}" rx="3" fill="{{ $bkt['amount'] > 0 ? 'rgba(240,212,138,0.28)' : 'rgba(240,212,138,0.12)' }}" />
+                                            @if ($bi === 0 || $bi === 3 || $bi === 7)
+                                                <text x="{{ $bcx }}" y="{{ $spChartH - 3 }}" text-anchor="middle" font-size="8.5" font-family="IBM Plex Mono, ui-monospace, monospace" fill="rgba(246,241,230,0.58)">{{ $bkt['label'] }}</text>
+                                            @endif
+                                        @endforeach
+                                        <polyline pathLength="1" points="{{ implode(' ', $spLinePts) }}" fill="none" stroke="#F0D48A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hakku-spark-draw" />
+                                        @foreach ($spLinePts as $ptIdx => $pt)
+                                            @php [$cx, $cy] = explode(',', $pt); @endphp
+                                            @if ($weekBuckets[$ptIdx]['amount'] > 0 || $ptIdx === 7)
+                                                <circle cx="{{ $cx }}" cy="{{ $cy }}" r="{{ $ptIdx === 7 ? '3.8' : '2.4' }}" fill="#FFFDF6" stroke="#A97E22" stroke-width="1.4" @if($ptIdx === 7) class="hakku-endpoint-pulse" @endif />
+                                            @endif
+                                        @endforeach
+                                    </svg>
+                                    <div class="grid grid-cols-2 gap-3 items-baseline pt-1 border-t border-brass2/15 text-[11px] font-mono tabular-nums">
+                                        <span class="text-paper/80 whitespace-nowrap">min Rp{{ number_format($sparkMin, 0, ',', '.') }}</span>
+                                        <span class="text-right text-brass3 whitespace-nowrap font-semibold">maks Rp{{ number_format($sparkMaxRaw, 0, ',', '.') }}</span>
+                                    </div>
+                                @endif
+                            </div>
                         </div>
 
                         {{-- Mini ledger 3 kolom di dalam hero --}}
