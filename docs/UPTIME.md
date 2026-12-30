@@ -13,7 +13,7 @@ grep -v ' 200$' /var/log/hakku-uptime.log | tail -20
 
 | Tanggal | Jam Baca (WIB) | Total Cek | Jumlah `200` | Non-`200` | Catatan |
 |---|---|---:|---:|---:|---|
-| 2026-12-30 | 21:29 | 93 | 93 | 0 | Log aktif hingga `2026-12-30 14:15` (waktu server UTC / `21:15 WIB`). Semua cek `200`. |
+| 2026-12-30 | 22:35 | 98 | 98 | 0 | Log aktif hingga `2026-12-30 15:30` (waktu server UTC / `22:30 WIB`). Semua cek `200`. |
 
 ## Log Pemeriksaan Manual
 
@@ -25,7 +25,7 @@ grep -v ' 200$' /var/log/hakku-uptime.log | tail -20
 
 ## Catatan Operasional
 
-- **Mode LLM produksi saat ini**: `LLM_PROVIDER=fallback` (tanpa kunci API; dikonfirmasi dari `/opt/hakku/.env` pada 30 Des 2026).
+- **Mode LLM produksi saat ini**: `LLM_PROVIDER=api` (`openai/gpt-oss-20b` via Groq `https://api.groq.com/openai/v1`), diaktifkan pada **30 Des 2026** setelah recreate `app`, `queue`, `scheduler` + rebuild cache Laravel. Terverifikasi pada `HK-2026-0001 v4` (`provider=api`, `openai/gpt-oss-20b (1708 ms)`, 9 langkah, `escalate_ready` pasca simulasi `Ditolak`). *(Catatan: `hakku:llm-ping` memakai `max_tokens=32` sehingga `content` kosong pada model reasoning `gpt-oss-20b`; dengan `max_tokens=512` `ApiDriver` mengembalikan `OK` dalam `520 ms`.)*
 - **Backup DB otomatis**: `/opt/backup/hakku.sh` → `/opt/backup/hakku-YYYY-MM-DD.sql.gz` (retensi 7 hari, cron `15 3 * * *` waktu server UTC / `10:15 WIB`).
 - **Uji restore terakhir**: `2026-12-29` dari `hakku-2026-12-29.sql.gz` (`63K`) → `RESTORE_OK`, `11` baris pada `dispute_cases`, DB uji `hakku_restoretest` langsung dihapus.
 - **Firewall host**: `ufw status` masih `inactive`; port `8000` container `hakku-app-1` sudah dibind ke `127.0.0.1:8000`.
