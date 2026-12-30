@@ -77,6 +77,29 @@
                     >
                 </div>
 
+                <div>
+                    <label for="transaction_date" class="block text-sm font-medium text-ink mb-1">Tanggal transaksi</label>
+                    <input
+                        id="transaction_date"
+                        name="transaction_date"
+                        type="date"
+                        value="{{ old('transaction_date') }}"
+                        class="w-full min-h-[44px] rounded-xl border-line bg-card2 font-mono text-sm text-ink focus:border-brass focus:ring-brass"
+                    >
+                    <p class="text-[11px] text-ink3 mt-1">Acuan 7 hari UU 8/1999 Pasal 19 ayat (3) dihitung dari tanggal ini.</p>
+                </div>
+
+                <div>
+                    <label for="complaint_date" class="block text-sm font-medium text-ink mb-1">Tanggal pengaduan</label>
+                    <input
+                        id="complaint_date"
+                        name="complaint_date"
+                        type="date"
+                        value="{{ old('complaint_date', now('Asia/Jakarta')->toDateString()) }}"
+                        class="w-full min-h-[44px] rounded-xl border-line bg-card2 font-mono text-sm text-ink focus:border-brass focus:ring-brass"
+                    >
+                </div>
+
                 <div class="sm:col-span-2">
                     <label for="summary" class="block text-sm font-medium text-ink mb-1">Ceritakan kronologinya *</label>
                     <textarea

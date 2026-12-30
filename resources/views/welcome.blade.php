@@ -468,29 +468,60 @@
                                     class="surface-l1 p-6 sm:p-8 space-y-6"
                                 >
                                     <div class="flex flex-col md:flex-row md:items-start justify-between gap-4 pb-5 border-b border-hairline">
+                                        @php
+                                            $wVerbatim = collect($pack['rules'] ?? [])->where('is_verbatim', true)->count();
+                                            $wSummary = count($pack['rules'] ?? []) - $wVerbatim;
+                                        @endphp
                                         <div class="space-y-1.5">
                                             <span class="font-mono text-[11px] font-semibold text-verdigris tabular-nums">
-                                                {{ count($pack['rules'] ?? []) }} aturan ringkasan · {{ count($pack['required_proofs'] ?? []) }} bukti wajib
+                                                {{ $wVerbatim }} kutipan resmi{{ $wSummary > 0 ? " · {$wSummary} ringkasan internal" : '' }} · {{ count($pack['required_proofs'] ?? []) }} bukti wajib
                                             </span>
                                             <h3 class="font-display text-2xl font-semibold text-ink">{{ $pack['name'] }}</h3>
                                             <p class="text-sm text-ink2 max-w-2xl">{{ $pack['description'] ?? '' }}</p>
                                         </div>
                                         <span class="self-start px-3 py-1 rounded-pill bg-amber/10 border border-amber/30 text-[11px] font-medium text-amber whitespace-nowrap">
-                                            Ringkasan, bukan nasihat hukum
+                                            Bukan nasihat hukum
                                         </span>
                                     </div>
 
                                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                                         <div class="lg:col-span-7 space-y-2.5">
-                                            <p class="text-label uppercase text-ink3">Contoh acuan dalam paket ini</p>
+                                            <p class="text-label uppercase text-ink3">Contoh acuan dalam paket ini (tekan untuk sumber resmi)</p>
                                             @foreach (array_slice($pack['rules'] ?? [], 0, 3) as $rule)
-                                                <div class="surface-l2 p-4 space-y-1">
+                                                @php
+                                                    $wrSources = [];
+                                                    foreach (['source_primary' => 'Sumber utama', 'source_check_1' => 'Pembanding 1', 'source_check_2' => 'Pembanding 2'] as $sk => $rLabel) {
+                                                        if (is_array($rule[$sk] ?? null)) {
+                                                            $wrSources[] = array_merge($rule[$sk], ['role_label' => $rLabel]);
+                                                        }
+                                                    }
+                                                    $wPayload = [
+                                                        'id' => (string) ($rule['id'] ?? ''),
+                                                        'regulation' => (string) ($rule['regulation'] ?? ''),
+                                                        'article' => (string) ($rule['article'] ?? ''),
+                                                        'ref' => (string) ($rule['ref'] ?? ''),
+                                                        'text' => (string) ($rule['text'] ?? ''),
+                                                        'highlight_phrase' => (string) ($rule['highlight_phrase'] ?? ''),
+                                                        'is_verbatim' => (bool) ($rule['is_verbatim'] ?? false),
+                                                        'accessed_at' => (string) ($rule['accessed_at'] ?? ''),
+                                                        'source_discrepancy' => (string) ($rule['source_discrepancy'] ?? ''),
+                                                        'sources' => $wrSources,
+                                                    ];
+                                                @endphp
+                                                <button
+                                                    type="button"
+                                                    @click="$dispatch('open-source-panel', @js($wPayload))"
+                                                    class="w-full text-left surface-l2 p-4 space-y-1.5 hover:border-brass/50 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-brass"
+                                                >
                                                     <div class="flex flex-wrap items-center gap-2">
                                                         <span class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-ink-blue/10 text-ink-blue">{{ $rule['id'] }}</span>
                                                         <span class="text-xs font-semibold text-ink">{{ $rule['ref'] }}</span>
+                                                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-pill border {{ ($rule['is_verbatim'] ?? false) ? 'bg-emerald/10 text-emerald border-emerald/30' : 'bg-amber/15 text-amber border-amber/30' }}">
+                                                            {{ ($rule['is_verbatim'] ?? false) ? 'Kutipan resmi' : 'Ringkasan internal' }}
+                                                        </span>
                                                     </div>
                                                     <p class="text-xs text-ink2 leading-relaxed">{{ $rule['text'] }}</p>
-                                                </div>
+                                                </button>
                                             @endforeach
                                         </div>
 
@@ -510,7 +541,7 @@
                                                     @foreach ($ladder as $li => $ls)
                                                         <li class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-ctrl bg-paper2/70 border border-line2 text-xs">
                                                             <span class="font-medium text-ink">{{ $li + 1 }}. {{ \App\Services\CaseStateMachine::stageLabel((string) ($ls['channel'] ?? '')) }}</span>
-                                                            <span class="font-mono tabular-nums font-semibold text-ink2">{{ (int) ($ls['sla_days'] ?? 0) }} hari</span>
+                                                            <span class="font-mono tabular-nums font-semibold text-ink2">{{ \App\Services\RulePackService::formatSlaStep($ls) }}</span>
                                                         </li>
                                                     @endforeach
                                                 </ol>
@@ -639,5 +670,6 @@
                 </p>
             </footer>
         </div>
+        <x-source-panel />
     </body>
 </html>

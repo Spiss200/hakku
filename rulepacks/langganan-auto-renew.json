@@ -11,44 +11,379 @@
     "rules": [
         {
             "id": "R1",
+            "regulation": "UU 8/1999",
+            "article": "Pasal 4 huruf c",
             "ref": "UU 8/1999 Pasal 4 huruf c",
-            "text": "Konsumen berhak memperoleh informasi yang benar, jelas, dan jujur mengenai syarat, harga, dan ketentuan perpanjangan otomatis layanan."
+            "text": "Hak konsumen adalah: hak atas informasi yang benar, jelas, dan jujur mengenai kondisi dan jaminan barang dan/atau jasa.",
+            "highlight_phrase": "informasi yang benar, jelas, dan jujur",
+            "is_verbatim": true,
+            "source_primary": {
+                "institution": "peraturan.go.id",
+                "url": "https://peraturan.go.id/files/uu8-1999.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://peraturan.go.id/files/uu8-1999.pdf#page=5",
+                "anchor_phrase": "hak atas informasi yang benar, jelas, dan jujur",
+                "page_hint": 5,
+                "link_verified": false
+            },
+            "source_check_1": {
+                "institution": "JDIH BPK",
+                "url": "https://peraturan.bpk.go.id/Download/33784/UU%20Nomor%208%20Tahun%201999.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://peraturan.bpk.go.id/Download/33784/UU%20Nomor%208%20Tahun%201999.pdf#page=5",
+                "anchor_phrase": "hak atas informasi yang benar, jelas, dan jujur",
+                "page_hint": 5,
+                "link_verified": false
+            },
+            "source_check_2": {
+                "institution": "JDIH Kemendag",
+                "url": "https://jdih.kemendag.go.id/uploads/peraturan/1999/1785664423_2238c771b62ef2fa.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://jdih.kemendag.go.id/uploads/peraturan/1999/1785664423_2238c771b62ef2fa.pdf#page=5",
+                "anchor_phrase": "hak atas informasi yang benar, jelas, dan jujur",
+                "page_hint": 5,
+                "link_verified": false
+            },
+            "source_discrepancy": "Ketiga PDF (SHA-256 identik) memuat salah ketik 'konsidi'; dinormalisasi menjadi 'kondisi' tanpa mengubah makna.",
+            "accessed_at": "2026-12-30",
+            "verified_by_human": false
         },
         {
             "id": "R2",
-            "ref": "UU 8/1999 Pasal 18",
-            "text": "Pelaku usaha dilarang mencantumkan klausula baku yang letaknya atau bentuknya sulit terlihat, sulit dibaca, sulit dimengerti, atau mengalihkan tanggung jawab secara sepihak."
+            "regulation": "UU 8/1999",
+            "article": "Pasal 18 ayat (2)",
+            "ref": "UU 8/1999 Pasal 18 ayat (2)",
+            "text": "Pelaku usaha dilarang mencantumkan klausula baku yang letak atau bentuknya sulit terlihat atau tidak dapat dibaca secara jelas, atau yang pengungkapannya sulit dimengerti.",
+            "highlight_phrase": "sulit terlihat atau tidak dapat dibaca secara jelas",
+            "is_verbatim": true,
+            "source_primary": {
+                "institution": "peraturan.go.id",
+                "url": "https://peraturan.go.id/files/uu8-1999.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://peraturan.go.id/files/uu8-1999.pdf#page=14",
+                "anchor_phrase": "sulit terlihat atau tidak dapat dibaca secara jelas",
+                "page_hint": 14,
+                "link_verified": false
+            },
+            "source_check_1": {
+                "institution": "JDIH BPK",
+                "url": "https://peraturan.bpk.go.id/Download/33784/UU%20Nomor%208%20Tahun%201999.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://peraturan.bpk.go.id/Download/33784/UU%20Nomor%208%20Tahun%201999.pdf#page=14",
+                "anchor_phrase": "sulit terlihat atau tidak dapat dibaca secara jelas",
+                "page_hint": 14,
+                "link_verified": false
+            },
+            "source_check_2": {
+                "institution": "JDIH Kemendag",
+                "url": "https://jdih.kemendag.go.id/uploads/peraturan/1999/1785664423_2238c771b62ef2fa.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://jdih.kemendag.go.id/uploads/peraturan/1999/1785664423_2238c771b62ef2fa.pdf#page=14",
+                "anchor_phrase": "sulit terlihat atau tidak dapat dibaca secara jelas",
+                "page_hint": 14,
+                "link_verified": false
+            },
+            "source_discrepancy": "Ketiga sumber identik (SHA-256 df253c489e78e66d); tidak ada selisih teks.",
+            "accessed_at": "2026-12-30",
+            "verified_by_human": false
         },
         {
             "id": "R3",
-            "ref": "PP 80/2019 tentang PMSE",
-            "text": "Transaksi elektronik dalam perdagangan daring wajib didasarkan pada persetujuan para pihak serta didukung informasi syarat dan ketentuan yang transparan dan mudah diakses."
+            "regulation": "PP 80/2019",
+            "article": "Pasal 53 ayat (2)",
+            "ref": "PP 80/2019 Pasal 53 ayat (2)",
+            "text": "Kontrak Elektronik dilarang mencantumkan klausula baku yang merugikan Konsumen sebagaimana diatur dalam Undang-Undang mengenai Perlindungan Konsumen.",
+            "highlight_phrase": "dilarang mencantumkan klausula baku yang merugikan Konsumen",
+            "is_verbatim": true,
+            "source_primary": {
+                "institution": "peraturan.go.id",
+                "url": "https://peraturan.go.id/files/pp80-2019bt.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://peraturan.go.id/files/pp80-2019bt.pdf#page=29",
+                "anchor_phrase": "dilarang mencantumkan klausula baku yang merugikan Konsumen",
+                "page_hint": 29,
+                "link_verified": false
+            },
+            "source_check_1": {
+                "institution": "JDIH BPK",
+                "url": "https://peraturan.bpk.go.id/Download/117172/PP%20Nomor%2080%20Tahun%202019.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://peraturan.bpk.go.id/Download/117172/PP%20Nomor%2080%20Tahun%202019.pdf#page=26",
+                "anchor_phrase": "dilarang mencantumkan klausula baku yang merugikan Konsumen",
+                "page_hint": 26,
+                "link_verified": false
+            },
+            "source_check_2": {
+                "institution": "JDIH Kemendag",
+                "url": "https://jdih.kemendag.go.id/uploads/peraturan/2019/1785664423_55dd5657d1726078.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://jdih.kemendag.go.id/uploads/peraturan/2019/1785664423_55dd5657d1726078.pdf#page=26",
+                "anchor_phrase": "dilarang mencantumkan klausula baku yang merugikan Konsumen",
+                "page_hint": 26,
+                "link_verified": false
+            },
+            "source_discrepancy": "Peraturan.go.id (ayat (2) di hlm. 29, ayat (1) di hlm. 28) vs BPK/Kemendag (Pasal 53 utuh di hlm. 26). Isi pasal identik.",
+            "accessed_at": "2026-12-30",
+            "verified_by_human": false
         },
         {
             "id": "R4",
-            "ref": "POJK 22/2023 tentang Pelindungan Konsumen dan Masyarakat di Sektor Jasa Keuangan",
-            "text": "Untuk pendebetan yang melibatkan instrumen keuangan atau dompet digital, konsumen berhak memperoleh mekanisme pengaduan yang efektif atas transaksi yang tidak disetujui."
+            "regulation": "POJK 22/2023",
+            "article": "Pasal 70 ayat (1)–(3)",
+            "ref": "POJK 22/2023 Pasal 70 ayat (1)–(3)",
+            "text": "Ringkasan internal: untuk pendebetan yang melibatkan instrumen atau layanan keuangan, PUJK wajib menerima, mencatat, dan mendokumentasikan setiap pengaduan konsumen (lisan maupun tertulis) di setiap kantornya.",
+            "highlight_phrase": "menerima, mencatat, dan mendokumentasikan setiap Pengaduan",
+            "is_verbatim": false,
+            "source_primary": {
+                "institution": "OJK",
+                "url": "https://www.ojk.go.id/id/regulasi/Documents/Pages/Pelindungan-Konsumen-dan-Masyarakat-di-Sektor-Jasa-Keuangan/POJK%2022%20Tahun%202023%20Pelindungan%20Konsumen%20dan%20Masyarakat%20di%20Sektor%20Jasa%20Keuangan.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://www.ojk.go.id/id/regulasi/Documents/Pages/Pelindungan-Konsumen-dan-Masyarakat-di-Sektor-Jasa-Keuangan/POJK%2022%20Tahun%202023%20Pelindungan%20Konsumen%20dan%20Masyarakat%20di%20Sektor%20Jasa%20Keuangan.pdf#page=50",
+                "anchor_phrase": "menerima, mencatat, dan mendokumentasikan",
+                "page_hint": 50,
+                "link_verified": false
+            },
+            "source_check_1": {
+                "institution": "FAQ Resmi OJK",
+                "url": "https://www.ojk.go.id/id/regulasi/Documents/Pages/Pelindungan-Konsumen-dan-Masyarakat-di-Sektor-Jasa-Keuangan/FAQ%20POJK%20Nomor%2022%20Tahun%202023%20PKM%20SJK.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://www.ojk.go.id/id/regulasi/Documents/Pages/Pelindungan-Konsumen-dan-Masyarakat-di-Sektor-Jasa-Keuangan/FAQ%20POJK%20Nomor%2022%20Tahun%202023%20PKM%20SJK.pdf",
+                "anchor_phrase": "",
+                "page_hint": null,
+                "link_verified": false
+            },
+            "source_check_2": {
+                "institution": "JDIH BPK",
+                "url": "https://peraturan.bpk.go.id/Download/362621/POJK%2022%20Tahun%202023%20Pelindungan%20Konsumen%20dan%20Masyarakat%20di%20Sektor%20Jasa%20Keuangan.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://peraturan.bpk.go.id/Download/362621/POJK%2022%20Tahun%202023%20Pelindungan%20Konsumen%20dan%20Masyarakat%20di%20Sektor%20Jasa%20Keuangan.pdf#page=50",
+                "anchor_phrase": "menerima, mencatat, dan mendokumentasikan",
+                "page_hint": 50,
+                "link_verified": false
+            },
+            "source_discrepancy": "Ditetapkan Ringkasan internal (is_verbatim=false) karena teks pasal hanya terverifikasi verbatim di 2 PDF (OJK & JDIH BPK, hlm. 50) dan tidak dikutip utuh di FAQ OJK.",
+            "accessed_at": "2026-12-30",
+            "verified_by_human": false
         },
         {
             "id": "R5",
+            "regulation": "UU 8/1999",
+            "article": "Pasal 4 huruf h",
             "ref": "UU 8/1999 Pasal 4 huruf h",
-            "text": "Konsumen berhak memperoleh pengembalian dana atau kompensasi apabila penagihan tidak sesuai persetujuan atau perjanjian yang jelas."
+            "text": "Hak konsumen adalah: hak untuk mendapatkan kompensasi, ganti rugi dan/atau penggantian, apabila barang dan/atau jasa yang diterima tidak sesuai dengan perjanjian atau tidak sebagaimana mestinya.",
+            "highlight_phrase": "kompensasi, ganti rugi dan/atau penggantian",
+            "is_verbatim": true,
+            "source_primary": {
+                "institution": "peraturan.go.id",
+                "url": "https://peraturan.go.id/files/uu8-1999.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://peraturan.go.id/files/uu8-1999.pdf#page=5",
+                "anchor_phrase": "kompensasi, ganti rugi dan/atau penggantian",
+                "page_hint": 5,
+                "link_verified": false
+            },
+            "source_check_1": {
+                "institution": "JDIH BPK",
+                "url": "https://peraturan.bpk.go.id/Download/33784/UU%20Nomor%208%20Tahun%201999.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://peraturan.bpk.go.id/Download/33784/UU%20Nomor%208%20Tahun%201999.pdf#page=5",
+                "anchor_phrase": "kompensasi, ganti rugi dan/atau penggantian",
+                "page_hint": 5,
+                "link_verified": false
+            },
+            "source_check_2": {
+                "institution": "JDIH Kemendag",
+                "url": "https://jdih.kemendag.go.id/uploads/peraturan/1999/1785664423_2238c771b62ef2fa.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://jdih.kemendag.go.id/uploads/peraturan/1999/1785664423_2238c771b62ef2fa.pdf#page=5",
+                "anchor_phrase": "kompensasi, ganti rugi dan/atau penggantian",
+                "page_hint": 5,
+                "link_verified": false
+            },
+            "source_discrepancy": "Ketiga sumber identik (SHA-256 df253c489e78e66d); tidak ada selisih teks.",
+            "accessed_at": "2026-12-30",
+            "verified_by_human": false
+        },
+        {
+            "id": "R6",
+            "regulation": "UU 8/1999",
+            "article": "Pasal 18 ayat (1) huruf f",
+            "ref": "UU 8/1999 Pasal 18 ayat (1) huruf f",
+            "text": "Pelaku usaha dalam menawarkan barang dan/atau jasa yang ditujukan untuk diperdagangkan dilarang membuat atau mencantumkan klausula baku pada setiap dokumen dan/atau perjanjian apabila: memberi hak kepada pelaku usaha untuk mengurangi manfaat jasa atau mengurangi harta kekayaan konsumen yang menjadi obyek jual beli jasa.",
+            "highlight_phrase": "mengurangi manfaat jasa atau mengurangi harta kekayaan konsumen",
+            "is_verbatim": true,
+            "source_primary": {
+                "institution": "peraturan.go.id",
+                "url": "https://peraturan.go.id/files/uu8-1999.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://peraturan.go.id/files/uu8-1999.pdf#page=13",
+                "anchor_phrase": "mengurangi harta kekayaan konsumen",
+                "page_hint": 13,
+                "link_verified": false
+            },
+            "source_check_1": {
+                "institution": "JDIH BPK",
+                "url": "https://peraturan.bpk.go.id/Download/33784/UU%20Nomor%208%20Tahun%201999.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://peraturan.bpk.go.id/Download/33784/UU%20Nomor%208%20Tahun%201999.pdf#page=13",
+                "anchor_phrase": "mengurangi harta kekayaan konsumen",
+                "page_hint": 13,
+                "link_verified": false
+            },
+            "source_check_2": {
+                "institution": "JDIH Kemendag",
+                "url": "https://jdih.kemendag.go.id/uploads/peraturan/1999/1785664423_2238c771b62ef2fa.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://jdih.kemendag.go.id/uploads/peraturan/1999/1785664423_2238c771b62ef2fa.pdf#page=13",
+                "anchor_phrase": "mengurangi harta kekayaan konsumen",
+                "page_hint": 13,
+                "link_verified": false
+            },
+            "source_discrepancy": "Ketiga sumber identik (SHA-256 df253c489e78e66d); sambung halaman 13–14 pada PDF.",
+            "accessed_at": "2026-12-30",
+            "verified_by_human": false
+        },
+        {
+            "id": "R7",
+            "regulation": "UU 8/1999",
+            "article": "Pasal 26",
+            "ref": "UU 8/1999 Pasal 26",
+            "text": "Pelaku usaha yang memperdagangkan jasa wajib memenuhi jaminan dan/atau garansi yang disepakati dan/atau yang diperjanjikan.",
+            "highlight_phrase": "wajib memenuhi jaminan dan/atau garansi yang disepakati",
+            "is_verbatim": true,
+            "source_primary": {
+                "institution": "peraturan.go.id",
+                "url": "https://peraturan.go.id/files/uu8-1999.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://peraturan.go.id/files/uu8-1999.pdf#page=17",
+                "anchor_phrase": "Pelaku usaha yang memperdagangkan jasa",
+                "page_hint": 17,
+                "link_verified": false
+            },
+            "source_check_1": {
+                "institution": "JDIH BPK",
+                "url": "https://peraturan.bpk.go.id/Download/33784/UU%20Nomor%208%20Tahun%201999.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://peraturan.bpk.go.id/Download/33784/UU%20Nomor%208%20Tahun%201999.pdf#page=17",
+                "anchor_phrase": "Pelaku usaha yang memperdagangkan jasa",
+                "page_hint": 17,
+                "link_verified": false
+            },
+            "source_check_2": {
+                "institution": "JDIH Kemendag",
+                "url": "https://jdih.kemendag.go.id/uploads/peraturan/1999/1785664423_2238c771b62ef2fa.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://jdih.kemendag.go.id/uploads/peraturan/1999/1785664423_2238c771b62ef2fa.pdf#page=17",
+                "anchor_phrase": "Pelaku usaha yang memperdagangkan jasa",
+                "page_hint": 17,
+                "link_verified": false
+            },
+            "source_discrepancy": "Ketiga sumber identik (SHA-256 df253c489e78e66d); tidak ada selisih teks.",
+            "accessed_at": "2026-12-30",
+            "verified_by_human": false
+        },
+        {
+            "id": "R8",
+            "regulation": "UU 8/1999",
+            "article": "Pasal 23",
+            "ref": "UU 8/1999 Pasal 23",
+            "text": "Pelaku usaha yang menolak dan/atau tidak memberi tanggapan dan/atau tidak memenuhi ganti rugi atas tuntutan konsumen sebagaimana dimaksud dalam Pasal 19 ayat (1), ayat (2), ayat (3), dan ayat (4), dapat digugat melalui badan penyelesaian sengketa konsumen atau mengajukan ke badan peradilan di tempat kedudukan konsumen.",
+            "highlight_phrase": "digugat melalui badan penyelesaian sengketa konsumen",
+            "is_verbatim": true,
+            "source_primary": {
+                "institution": "peraturan.go.id",
+                "url": "https://peraturan.go.id/files/uu8-1999.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://peraturan.go.id/files/uu8-1999.pdf#page=16",
+                "anchor_phrase": "badan penyelesaian sengketa konsumen",
+                "page_hint": 16,
+                "link_verified": false
+            },
+            "source_check_1": {
+                "institution": "JDIH BPK",
+                "url": "https://peraturan.bpk.go.id/Download/33784/UU%20Nomor%208%20Tahun%201999.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://peraturan.bpk.go.id/Download/33784/UU%20Nomor%208%20Tahun%201999.pdf#page=16",
+                "anchor_phrase": "badan penyelesaian sengketa konsumen",
+                "page_hint": 16,
+                "link_verified": false
+            },
+            "source_check_2": {
+                "institution": "JDIH Kemendag",
+                "url": "https://jdih.kemendag.go.id/uploads/peraturan/1999/1785664423_2238c771b62ef2fa.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://jdih.kemendag.go.id/uploads/peraturan/1999/1785664423_2238c771b62ef2fa.pdf#page=16",
+                "anchor_phrase": "badan penyelesaian sengketa konsumen",
+                "page_hint": 16,
+                "link_verified": false
+            },
+            "source_discrepancy": "Ketiga PDF (SHA-256 identik) memuat spasi salah ketik 'aya t(1)'; dinormalisasi menjadi 'ayat (1)'.",
+            "accessed_at": "2026-12-30",
+            "verified_by_human": false
+        },
+        {
+            "id": "R9",
+            "regulation": "UU 8/1999",
+            "article": "Pasal 55",
+            "ref": "UU 8/1999 Pasal 55",
+            "text": "Badan penyelesaian sengketa konsumen wajib mengeluarkan putusan paling lambat dalam waktu 21 (dua puluh satu) hari kerja setelah gugatan diterima.",
+            "highlight_phrase": "21 (dua puluh satu) hari kerja setelah gugatan diterima",
+            "is_verbatim": true,
+            "source_primary": {
+                "institution": "peraturan.go.id",
+                "url": "https://peraturan.go.id/files/uu8-1999.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://peraturan.go.id/files/uu8-1999.pdf#page=30",
+                "anchor_phrase": "21 (dua puluh satu) hari kerja setelah gugatan diterima",
+                "page_hint": 30,
+                "link_verified": false
+            },
+            "source_check_1": {
+                "institution": "JDIH BPK",
+                "url": "https://peraturan.bpk.go.id/Download/33784/UU%20Nomor%208%20Tahun%201999.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://peraturan.bpk.go.id/Download/33784/UU%20Nomor%208%20Tahun%201999.pdf#page=30",
+                "anchor_phrase": "21 (dua puluh satu) hari kerja setelah gugatan diterima",
+                "page_hint": 30,
+                "link_verified": false
+            },
+            "source_check_2": {
+                "institution": "JDIH Kemendag",
+                "url": "https://jdih.kemendag.go.id/uploads/peraturan/1999/1785664423_2238c771b62ef2fa.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://jdih.kemendag.go.id/uploads/peraturan/1999/1785664423_2238c771b62ef2fa.pdf#page=30",
+                "anchor_phrase": "21 (dua puluh satu) hari kerja setelah gugatan diterima",
+                "page_hint": 30,
+                "link_verified": false
+            },
+            "source_discrepancy": "Ketiga sumber identik (SHA-256 df253c489e78e66d); tidak ada selisih teks.",
+            "accessed_at": "2026-12-30",
+            "verified_by_human": false
         }
     ],
     "escalation_ladder": [
         {
             "channel": "merchant",
-            "sla_days": 7
+            "sla_days": 7,
+            "sla_unit": "calendar",
+            "sla_ref": "UU 8/1999 Pasal 19 ayat (3)",
+            "sla_note": "7 hari kalender sejak tanggal transaksi (bukan tanggal pengaduan)."
         },
         {
             "channel": "platform",
-            "sla_days": 14
+            "sla_days": 14,
+            "sla_unit": "calendar",
+            "sla_ref": "Kebijakan internal HAKKU",
+            "sla_note": "Estimasi penyelesaian di tingkat platform/penyelenggara."
         },
         {
             "channel": "bpsk",
-            "sla_days": 30
+            "sla_days": 21,
+            "sla_unit": "business",
+            "sla_ref": "UU 8/1999 Pasal 55",
+            "sla_note": "BPSK wajib mengeluarkan putusan paling lambat 21 hari kerja setelah gugatan diterima."
         }
     ],
-    "text_is_summary": true,
-    "verified_at": "2026-12-21"
+    "text_is_summary": false,
+    "verified_at": "2026-12-30"
 }

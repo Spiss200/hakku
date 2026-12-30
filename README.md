@@ -229,8 +229,14 @@ Seluruh nama merchant, nomor pesanan, rekening, dan kronologi di bawah adalah **
 - **Lisensi**: Dirilis di bawah lisensi [MIT](LICENSE).
 - **Atribusi**:
   - Framework & komponen: Laravel, Laravel Breeze, Tailwind CSS, Alpine.js, Vite, PostgreSQL, PHPUnit.
-  - Tipografi self-host via npm: `@fontsource/fraunces`, `@fontsource/plus-jakarta-sans`, `@fontsource/jetbrains-mono`.
-  - Rujukan publik regulasi perlindungan konsumen Indonesia (diringkas di `rulepacks/*.json`, bukan kutipan verbatim): UU No. 8 Tahun 1999 (Pasal 4, 18, 19, 25, 45), PP No. 80 Tahun 2019 (PMSE), POJK No. 22 Tahun 2023, dan PBI No. 23/6/PBI/2021.
+  - Tipografi self-host via npm: `@fontsource/newsreader`, `@fontsource/ibm-plex-sans`, `@fontsource/ibm-plex-mono`.
+  - Rujukan publik regulasi perlindungan konsumen Indonesia (disimpan statis di `rulepacks/*.json` beserta provenans per aturan di [`docs/LEGAL_SOURCES.md`](docs/LEGAL_SOURCES.md)):
+    - **UU No. 8 Tahun 1999** tentang Perlindungan Konsumen (Pasal 4, 18, 19, 23, 25, 26, 45, 55) — `peraturan.go.id`, JDIH BPK, JDIH Kemendag.
+    - **PP No. 80 Tahun 2019** tentang PMSE (Pasal 53, 69, 71) — `peraturan.go.id`, JDIH BPK, JDIH Kemendag.
+    - **POJK No. 22 Tahun 2023** tentang Pelindungan Konsumen dan Masyarakat di Sektor Jasa Keuangan (Pasal 70, 75, 82, 96) — OJK (Salinan & FAQ resmi), JDIH BPK.
+    - **PBI No. 23/6/PBI/2021** tentang Penyedia Jasa Pembayaran (Pasal 199) — Bank Indonesia, JDIH BPK.
+  - Aturan yang teks verbatimnya cocok di 3 sumber resmi berlabel **Kutipan resmi** (`is_verbatim=true`); aturan yang belum terverifikasi verbatim di 3 sumber tetap berlabel **Ringkasan internal** (`is_verbatim=false`). Sinkronisasi produksi yang idempoten: `php artisan hakku:sync-rulepacks`.
+  - **Acknowledgments**: Terima kasih kepada pengelola JDIH pemerintah RI (`peraturan.go.id`, JDIH BPK, JDIH Kemendag, OJK, Bank Indonesia) atas akses publik dokumen peraturan, serta seluruh pengembang pustaka open-source di atas.
 - **Deklarasi Penggunaan AI**:
   - **Saat pengembangan**: Asisten AI coding digunakan untuk membantu perancangan arsitektur modular, penulisan kode boilerplate Laravel/Blade/Tailwind, penyusunan test otomatis (unit/feature/E2E), skrip verifikasi, serta dokumentasi. Seluruh perubahan ditinjau, diuji, dan diverifikasi oleh tim pengembang melalui `php artisan test` dan `docs/verifikasi/RUN_ALL.sh`.
   - **Saat runtime aplikasi**: HAKKU mendukung LLM (`qwen3:4b` via Ollama atau endpoint API OpenAI-compatible) maupun mode deterministik `fallback` hanya untuk membantu penyusunan draf surat. Keputusan verifikasi berada pada `VerifierService` deterministik di luar agen, dan **keputusan kirim 100% berada pada pengguna manusia** melalui gerbang persetujuan eksplisit.

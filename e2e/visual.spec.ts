@@ -40,6 +40,8 @@ async function auditPage(page: Page, pageKey: string, viewportName: string, widt
 
         // Helpers
         const isVisible = (el: Element): boolean => {
+            const closedDetails = el.closest('details:not([open])');
+            if (closedDetails && !el.closest('summary')) return false;
             const style = window.getComputedStyle(el);
             if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
             const rect = el.getBoundingClientRect();

@@ -55,7 +55,9 @@ class UiRenderTest extends TestCase
             ->get(route('corpus.index'))
             ->assertOk()
             ->assertSee('Dasar hukum')
-            ->assertSee('Ringkasan, bukan kutipan verbatim');
+            ->assertSee('Kutipan resmi')
+            ->assertSee('Ringkasan internal')
+            ->assertSee('bukan nasihat hukum');
     }
 
     public function test_case_detail_renders_citation_chips_and_disabled_send_without_consent(): void

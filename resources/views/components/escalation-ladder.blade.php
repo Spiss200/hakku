@@ -25,6 +25,10 @@
                 $channel = (string) ($step['channel'] ?? $step['stage'] ?? '-');
                 $channelLabel = \App\Services\CaseStateMachine::stageLabel($channel);
                 $slaDays = (int) ($step['sla_days'] ?? 7);
+                $slaUnit = (string) ($step['sla_unit'] ?? 'calendar');
+                $slaLabel = \App\Services\CaseStateMachine::formatSla($slaDays, $slaUnit);
+                $slaRef = trim((string) ($step['sla_ref'] ?? ''));
+                $slaNote = trim((string) ($step['sla_note'] ?? ''));
                 $isActive = $i === $activeIndex;
                 $isPassed = $activeIndex > -1 && $i < $activeIndex;
                 $esc = $escByStage->get($channel);
@@ -36,7 +40,7 @@
                             {{ \App\Services\CaseStateMachine::stageHeading($channel, $i + 1) }}
                         </span>
                         <span class="font-mono text-[11px] {{ $isActive ? 'text-paper/80' : 'text-ink3' }} shrink-0">
-                            {{ $slaDays }} hari
+                            {{ $slaLabel }}
                         </span>
                     </div>
                     <p class="text-[11px] mt-1 {{ $isActive ? 'text-paper/85' : 'text-ink3' }}">
@@ -58,6 +62,11 @@
                             Jika belum selesai, lanjut ke {{ $channelLabel }}
                         @endif
                     </p>
+                    @if ($slaRef !== '')
+                        <p class="text-[10px] mt-1 font-mono {{ $isActive ? 'text-brass3/85' : 'text-ink3' }}" @if($slaNote !== '') title="{{ $slaNote }}" @endif>
+                            Dasar: {{ $slaRef }}
+                        </p>
+                    @endif
                 </div>
                 @if (!$loop->last)
                     <svg class="hidden sm:block w-4 h-4 text-ink3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">

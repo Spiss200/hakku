@@ -24,6 +24,7 @@ class StoreDisputeCaseRequest extends FormRequest
             'summary' => ['required', 'string', 'min:10', 'max:3000'],
             'order_ref' => ['nullable', 'string', 'max:80'],
             'transaction_date' => ['nullable', 'date'],
+            'complaint_date' => ['nullable', 'date'],
             'evidence_kind' => ['nullable', 'in:receipt,chat,photo,bank_statement,invoice'],
             'evidence_title' => ['nullable', 'string', 'max:150'],
             'evidence_text' => ['nullable', 'string', 'max:5000'],

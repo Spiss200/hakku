@@ -11,44 +11,340 @@
     "rules": [
         {
             "id": "R1",
+            "regulation": "UU 8/1999",
+            "article": "Pasal 4 huruf d",
             "ref": "UU 8/1999 Pasal 4 huruf d",
-            "text": "Konsumen berhak didengar pendapat dan keluhannya atas barang dan/atau jasa yang digunakan."
+            "text": "Hak konsumen adalah: hak untuk didengar pendapat dan keluhannya atas barang dan/atau jasa yang digunakan.",
+            "highlight_phrase": "didengar pendapat dan keluhannya",
+            "is_verbatim": true,
+            "source_primary": {
+                "institution": "peraturan.go.id",
+                "url": "https://peraturan.go.id/files/uu8-1999.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://peraturan.go.id/files/uu8-1999.pdf#page=5",
+                "anchor_phrase": "didengar pendapat dan keluhannya",
+                "page_hint": 5,
+                "link_verified": false
+            },
+            "source_check_1": {
+                "institution": "JDIH BPK",
+                "url": "https://peraturan.bpk.go.id/Download/33784/UU%20Nomor%208%20Tahun%201999.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://peraturan.bpk.go.id/Download/33784/UU%20Nomor%208%20Tahun%201999.pdf#page=5",
+                "anchor_phrase": "didengar pendapat dan keluhannya",
+                "page_hint": 5,
+                "link_verified": false
+            },
+            "source_check_2": {
+                "institution": "JDIH Kemendag",
+                "url": "https://jdih.kemendag.go.id/uploads/peraturan/1999/1785664423_2238c771b62ef2fa.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://jdih.kemendag.go.id/uploads/peraturan/1999/1785664423_2238c771b62ef2fa.pdf#page=5",
+                "anchor_phrase": "didengar pendapat dan keluhannya",
+                "page_hint": 5,
+                "link_verified": false
+            },
+            "source_discrepancy": "Ketiga sumber identik (SHA-256 df253c489e78e66d); tidak ada selisih teks.",
+            "accessed_at": "2026-12-30",
+            "verified_by_human": false
         },
         {
             "id": "R2",
-            "ref": "UU 8/1999 Pasal 19",
-            "text": "Pelaku usaha bertanggung jawab memberikan ganti rugi atau pengembalian nilai yang terpotong secara tidak semestinya atas kerugian konsumen."
+            "regulation": "UU 8/1999",
+            "article": "Pasal 19 ayat (1), ayat (2), dan ayat (3)",
+            "ref": "UU 8/1999 Pasal 19 ayat (1)–(3)",
+            "text": "(1) Pelaku usaha bertanggung jawab memberikan ganti rugi atas kerusakan, pencemaran, dan/atau kerugian konsumen akibat mengkonsumsi barang dan/atau jasa yang dihasilkan atau diperdagangkan. (2) Ganti rugi sebagaimana dimaksud pada ayat (1) dapat berupa pengembalian uang atau penggantian barang dan/atau jasa yang sejenis atau setara nilainya, atau perawatan kesehatan dan/atau pemberian santunan yang sesuai dengan ketentuan peraturan perundang-undangan yang berlaku. (3) Pemberian ganti rugi dilaksanakan dalam tenggang waktu 7 (tujuh) hari setelah tanggal transaksi.",
+            "highlight_phrase": "tenggang waktu 7 (tujuh) hari setelah tanggal transaksi",
+            "is_verbatim": true,
+            "source_primary": {
+                "institution": "peraturan.go.id",
+                "url": "https://peraturan.go.id/files/uu8-1999.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://peraturan.go.id/files/uu8-1999.pdf#page=14",
+                "anchor_phrase": "tenggang waktu 7 (tujuh) hari setelah tanggal transaksi",
+                "page_hint": 14,
+                "link_verified": false
+            },
+            "source_check_1": {
+                "institution": "JDIH BPK",
+                "url": "https://peraturan.bpk.go.id/Download/33784/UU%20Nomor%208%20Tahun%201999.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://peraturan.bpk.go.id/Download/33784/UU%20Nomor%208%20Tahun%201999.pdf#page=14",
+                "anchor_phrase": "tenggang waktu 7 (tujuh) hari setelah tanggal transaksi",
+                "page_hint": 14,
+                "link_verified": false
+            },
+            "source_check_2": {
+                "institution": "JDIH Kemendag",
+                "url": "https://jdih.kemendag.go.id/uploads/peraturan/1999/1785664423_2238c771b62ef2fa.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://jdih.kemendag.go.id/uploads/peraturan/1999/1785664423_2238c771b62ef2fa.pdf#page=14",
+                "anchor_phrase": "tenggang waktu 7 (tujuh) hari setelah tanggal transaksi",
+                "page_hint": 14,
+                "link_verified": false
+            },
+            "source_discrepancy": "Ketiga sumber identik (SHA-256 df253c489e78e66d); ayat (1)–(2) di halaman 14, ayat (3) di halaman 15.",
+            "accessed_at": "2026-12-30",
+            "verified_by_human": false
         },
         {
             "id": "R3",
-            "ref": "POJK 22/2023 tentang Pelindungan Konsumen dan Masyarakat di Sektor Jasa Keuangan",
-            "text": "Pelaku Usaha Jasa Keuangan wajib memiliki mekanisme layanan pengaduan yang jelas, transparan, dan menyelesaikan pengaduan konsumen dalam batas waktu penanganan yang ditetapkan regulator."
+            "regulation": "POJK 22/2023",
+            "article": "Pasal 75 ayat (1), ayat (2), dan ayat (4)",
+            "ref": "POJK 22/2023 Pasal 75 ayat (1)–(4)",
+            "text": "(1) PUJK wajib melakukan tindak lanjut dan melakukan penyelesaian Pengaduan secara tertulis paling lama 10 (sepuluh) hari kerja sejak dokumen sebagaimana dimaksud dalam Pasal 71 ayat (2) dan/atau ayat (3) diterima secara lengkap. (2) Dalam hal terdapat kondisi tertentu, PUJK dapat memperpanjang jangka waktu paling lama 10 (sepuluh) hari kerja sejak jangka waktu sebagaimana dimaksud pada ayat (1) berakhir. (4) Perpanjangan jangka waktu penyelesaian Pengaduan sebagaimana dimaksud pada ayat (2) wajib diberitahukan secara tertulis kepada Konsumen yang mengajukan Pengaduan sebelum jangka waktu sebagaimana dimaksud pada ayat (1) berakhir.",
+            "highlight_phrase": "paling lama 10 (sepuluh) hari kerja sejak dokumen",
+            "is_verbatim": true,
+            "source_primary": {
+                "institution": "OJK",
+                "url": "https://www.ojk.go.id/id/regulasi/Documents/Pages/Pelindungan-Konsumen-dan-Masyarakat-di-Sektor-Jasa-Keuangan/POJK%2022%20Tahun%202023%20Pelindungan%20Konsumen%20dan%20Masyarakat%20di%20Sektor%20Jasa%20Keuangan.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://www.ojk.go.id/id/regulasi/Documents/Pages/Pelindungan-Konsumen-dan-Masyarakat-di-Sektor-Jasa-Keuangan/POJK%2022%20Tahun%202023%20Pelindungan%20Konsumen%20dan%20Masyarakat%20di%20Sektor%20Jasa%20Keuangan.pdf#page=53",
+                "anchor_phrase": "paling lama 10 (sepuluh) hari kerja",
+                "page_hint": 53,
+                "link_verified": false
+            },
+            "source_check_1": {
+                "institution": "FAQ Resmi OJK",
+                "url": "https://www.ojk.go.id/id/regulasi/Documents/Pages/Pelindungan-Konsumen-dan-Masyarakat-di-Sektor-Jasa-Keuangan/FAQ%20POJK%20Nomor%2022%20Tahun%202023%20PKM%20SJK.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://www.ojk.go.id/id/regulasi/Documents/Pages/Pelindungan-Konsumen-dan-Masyarakat-di-Sektor-Jasa-Keuangan/FAQ%20POJK%20Nomor%2022%20Tahun%202023%20PKM%20SJK.pdf#page=8",
+                "anchor_phrase": "paling lama 10 (sepuluh) hari kerja",
+                "page_hint": 8,
+                "link_verified": false
+            },
+            "source_check_2": {
+                "institution": "JDIH BPK",
+                "url": "https://peraturan.bpk.go.id/Download/362621/POJK%2022%20Tahun%202023%20Pelindungan%20Konsumen%20dan%20Masyarakat%20di%20Sektor%20Jasa%20Keuangan.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://peraturan.bpk.go.id/Download/362621/POJK%2022%20Tahun%202023%20Pelindungan%20Konsumen%20dan%20Masyarakat%20di%20Sektor%20Jasa%20Keuangan.pdf#page=53",
+                "anchor_phrase": "paling lama 10 (sepuluh) hari kerja",
+                "page_hint": 53,
+                "link_verified": false
+            },
+            "source_discrepancy": "Salinan OJK & JDIH BPK identik (SHA-256 5615b01259062131). FAQ Resmi OJK Q21 (hlm. 8) mengonfirmasi substansi 10 + 10 hari kerja (total maks. 20 hari kerja bagi PUJK, bukan tenggat OJK).",
+            "accessed_at": "2026-12-30",
+            "verified_by_human": false
         },
         {
             "id": "R4",
-            "ref": "PBI 23/6/PBI/2021 tentang Penyedia Jasa Pembayaran",
-            "text": "Penyedia Jasa Pembayaran wajib menerapkan keandalan sistem, penanganan pengaduan, dan pemulihan atas kegagalan pemrosesan transaksi pembayaran sesuai standar Bank Indonesia."
+            "regulation": "PBI 23/6/PBI/2021",
+            "article": "Pasal 199 ayat (1) dan ayat (2)",
+            "ref": "PBI 23/6/PBI/2021 Pasal 199",
+            "text": "Ringkasan internal: apabila terjadi permintaan pengembalian dana (refund) atas pembatalan transaksi pembayaran menggunakan instrumen yang disimpan, Penyedia Jasa Pembayaran (PJP) wajib segera melaksanakan pengembalian dana dan memiliki prosedur untuk memastikan terlaksananya refund tersebut.",
+            "highlight_phrase": "wajib segera melaksanakan pengembalian dana",
+            "is_verbatim": false,
+            "source_primary": {
+                "institution": "Bank Indonesia (PDF)",
+                "url": "https://www.bi.go.id/id/publikasi/peraturan/Documents/PBI_230621.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://www.bi.go.id/id/publikasi/peraturan/Documents/PBI_230621.pdf#page=119",
+                "anchor_phrase": "pengembalian dana",
+                "page_hint": 119,
+                "link_verified": false
+            },
+            "source_check_1": {
+                "institution": "Bank Indonesia (Halaman Peraturan)",
+                "url": "https://www.bi.go.id/id/publikasi/peraturan/Pages/PBI_230621.aspx",
+                "doc_type": "html",
+                "deep_link": "https://www.bi.go.id/id/publikasi/peraturan/Pages/PBI_230621.aspx",
+                "anchor_phrase": "Penyedia Jasa Pembayaran",
+                "page_hint": null,
+                "link_verified": false
+            },
+            "source_check_2": {
+                "institution": "JDIH BPK",
+                "url": "https://peraturan.bpk.go.id/Download/213755/23.6.PBI.2021_penyedia%20jasa%20pembayaran.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://peraturan.bpk.go.id/Download/213755/23.6.PBI.2021_penyedia%20jasa%20pembayaran.pdf#page=119",
+                "anchor_phrase": "pengembalian dana",
+                "page_hint": 119,
+                "link_verified": false
+            },
+            "source_discrepancy": "Ditetapkan Ringkasan internal (is_verbatim=false) karena sumber ke-3 (halaman ikhtisar HTML Bank Indonesia) tidak memuat naskah pasal. Di antara 2 PDF: BI digital bersih ('refund', 'PJP'), sedangkan BPK pindaian OCR memuat '(reftrnd)' dan 'PJp'.",
+            "accessed_at": "2026-12-30",
+            "verified_by_human": false
         },
         {
             "id": "R5",
+            "regulation": "UU 8/1999",
+            "article": "Pasal 45 ayat (1) dan ayat (2)",
             "ref": "UU 8/1999 Pasal 45",
-            "text": "Apabila pengaduan tidak selesai di tingkat internal, konsumen berhak melanjutkan penyelesaian sengketa melalui lembaga penyelesaian sengketa resmi seperti LAPS SJK atau pengadilan."
+            "text": "(1) Setiap konsumen yang dirugikan dapat menggugat pelaku usaha melalui lembaga yang bertugas menyelesaikan sengketa antara konsumen dan pelaku usaha atau melalui peradilan yang berada di lingkungan peradilan umum. (2) Penyelesaian sengketa konsumen dapat ditempuh melalui pengadilan atau di luar pengadilan berdasarkan pilihan sukarela para pihak yang bersengketa.",
+            "highlight_phrase": "melalui pengadilan atau di luar pengadilan berdasarkan pilihan sukarela",
+            "is_verbatim": true,
+            "source_primary": {
+                "institution": "peraturan.go.id",
+                "url": "https://peraturan.go.id/files/uu8-1999.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://peraturan.go.id/files/uu8-1999.pdf#page=25",
+                "anchor_phrase": "lembaga yang bertugas menyelesaikan sengketa",
+                "page_hint": 25,
+                "link_verified": false
+            },
+            "source_check_1": {
+                "institution": "JDIH BPK",
+                "url": "https://peraturan.bpk.go.id/Download/33784/UU%20Nomor%208%20Tahun%201999.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://peraturan.bpk.go.id/Download/33784/UU%20Nomor%208%20Tahun%201999.pdf#page=25",
+                "anchor_phrase": "lembaga yang bertugas menyelesaikan sengketa",
+                "page_hint": 25,
+                "link_verified": false
+            },
+            "source_check_2": {
+                "institution": "JDIH Kemendag",
+                "url": "https://jdih.kemendag.go.id/uploads/peraturan/1999/1785664423_2238c771b62ef2fa.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://jdih.kemendag.go.id/uploads/peraturan/1999/1785664423_2238c771b62ef2fa.pdf#page=25",
+                "anchor_phrase": "lembaga yang bertugas menyelesaikan sengketa",
+                "page_hint": 25,
+                "link_verified": false
+            },
+            "source_discrepancy": "Ketiga PDF identik; catatan: pada ayat (4) terdapat salah ketik 'APabila' di dokumen asli.",
+            "accessed_at": "2026-12-30",
+            "verified_by_human": false
+        },
+        {
+            "id": "R6",
+            "regulation": "UU 8/1999",
+            "article": "Pasal 23",
+            "ref": "UU 8/1999 Pasal 23",
+            "text": "Pelaku usaha yang menolak dan/atau tidak memberi tanggapan dan/atau tidak memenuhi ganti rugi atas tuntutan konsumen sebagaimana dimaksud dalam Pasal 19 ayat (1), ayat (2), ayat (3), dan ayat (4), dapat digugat melalui badan penyelesaian sengketa konsumen atau mengajukan ke badan peradilan di tempat kedudukan konsumen.",
+            "highlight_phrase": "digugat melalui badan penyelesaian sengketa konsumen",
+            "is_verbatim": true,
+            "source_primary": {
+                "institution": "peraturan.go.id",
+                "url": "https://peraturan.go.id/files/uu8-1999.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://peraturan.go.id/files/uu8-1999.pdf#page=16",
+                "anchor_phrase": "badan penyelesaian sengketa konsumen",
+                "page_hint": 16,
+                "link_verified": false
+            },
+            "source_check_1": {
+                "institution": "JDIH BPK",
+                "url": "https://peraturan.bpk.go.id/Download/33784/UU%20Nomor%208%20Tahun%201999.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://peraturan.bpk.go.id/Download/33784/UU%20Nomor%208%20Tahun%201999.pdf#page=16",
+                "anchor_phrase": "badan penyelesaian sengketa konsumen",
+                "page_hint": 16,
+                "link_verified": false
+            },
+            "source_check_2": {
+                "institution": "JDIH Kemendag",
+                "url": "https://jdih.kemendag.go.id/uploads/peraturan/1999/1785664423_2238c771b62ef2fa.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://jdih.kemendag.go.id/uploads/peraturan/1999/1785664423_2238c771b62ef2fa.pdf#page=16",
+                "anchor_phrase": "badan penyelesaian sengketa konsumen",
+                "page_hint": 16,
+                "link_verified": false
+            },
+            "source_discrepancy": "Ketiga PDF (SHA-256 identik) memuat spasi salah ketik 'aya t(1)'; dinormalisasi menjadi 'ayat (1)'.",
+            "accessed_at": "2026-12-30",
+            "verified_by_human": false
+        },
+        {
+            "id": "R7",
+            "regulation": "POJK 22/2023",
+            "article": "Pasal 82 ayat (1)",
+            "ref": "POJK 22/2023 Pasal 82 ayat (1)",
+            "text": "Ringkasan internal: apabila tidak tercapai kesepakatan atas hasil penanganan pengaduan oleh PUJK, konsumen dapat menyampaikan pengaduan kepada OJK sesuai kewenangannya atau mengajukan sengketa ke LAPS Sektor Jasa Keuangan maupun pengadilan.",
+            "highlight_phrase": "LAPS Sektor Jasa Keuangan",
+            "is_verbatim": false,
+            "source_primary": {
+                "institution": "OJK",
+                "url": "https://www.ojk.go.id/id/regulasi/Documents/Pages/Pelindungan-Konsumen-dan-Masyarakat-di-Sektor-Jasa-Keuangan/POJK%2022%20Tahun%202023%20Pelindungan%20Konsumen%20dan%20Masyarakat%20di%20Sektor%20Jasa%20Keuangan.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://www.ojk.go.id/id/regulasi/Documents/Pages/Pelindungan-Konsumen-dan-Masyarakat-di-Sektor-Jasa-Keuangan/POJK%2022%20Tahun%202023%20Pelindungan%20Konsumen%20dan%20Masyarakat%20di%20Sektor%20Jasa%20Keuangan.pdf#page=59",
+                "anchor_phrase": "LAPS Sektor Jasa Keuangan",
+                "page_hint": 59,
+                "link_verified": false
+            },
+            "source_check_1": {
+                "institution": "FAQ Resmi OJK",
+                "url": "https://www.ojk.go.id/id/regulasi/Documents/Pages/Pelindungan-Konsumen-dan-Masyarakat-di-Sektor-Jasa-Keuangan/FAQ%20POJK%20Nomor%2022%20Tahun%202023%20PKM%20SJK.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://www.ojk.go.id/id/regulasi/Documents/Pages/Pelindungan-Konsumen-dan-Masyarakat-di-Sektor-Jasa-Keuangan/FAQ%20POJK%20Nomor%2022%20Tahun%202023%20PKM%20SJK.pdf",
+                "anchor_phrase": "",
+                "page_hint": null,
+                "link_verified": false
+            },
+            "source_check_2": {
+                "institution": "JDIH BPK",
+                "url": "https://peraturan.bpk.go.id/Download/362621/POJK%2022%20Tahun%202023%20Pelindungan%20Konsumen%20dan%20Masyarakat%20di%20Sektor%20Jasa%20Keuangan.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://peraturan.bpk.go.id/Download/362621/POJK%2022%20Tahun%202023%20Pelindungan%20Konsumen%20dan%20Masyarakat%20di%20Sektor%20Jasa%20Keuangan.pdf#page=59",
+                "anchor_phrase": "LAPS Sektor Jasa Keuangan",
+                "page_hint": 59,
+                "link_verified": false
+            },
+            "source_discrepancy": "Ditetapkan Ringkasan internal (is_verbatim=false) karena teks pasal hanya terverifikasi verbatim di 2 PDF (OJK & JDIH BPK, hlm. 59) dan tidak dikutip utuh di FAQ OJK.",
+            "accessed_at": "2026-12-30",
+            "verified_by_human": false
+        },
+        {
+            "id": "R8",
+            "regulation": "UU 8/1999",
+            "article": "Pasal 55",
+            "ref": "UU 8/1999 Pasal 55",
+            "text": "Badan penyelesaian sengketa konsumen wajib mengeluarkan putusan paling lambat dalam waktu 21 (dua puluh satu) hari kerja setelah gugatan diterima.",
+            "highlight_phrase": "21 (dua puluh satu) hari kerja setelah gugatan diterima",
+            "is_verbatim": true,
+            "source_primary": {
+                "institution": "peraturan.go.id",
+                "url": "https://peraturan.go.id/files/uu8-1999.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://peraturan.go.id/files/uu8-1999.pdf#page=30",
+                "anchor_phrase": "21 (dua puluh satu) hari kerja setelah gugatan diterima",
+                "page_hint": 30,
+                "link_verified": false
+            },
+            "source_check_1": {
+                "institution": "JDIH BPK",
+                "url": "https://peraturan.bpk.go.id/Download/33784/UU%20Nomor%208%20Tahun%201999.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://peraturan.bpk.go.id/Download/33784/UU%20Nomor%208%20Tahun%201999.pdf#page=30",
+                "anchor_phrase": "21 (dua puluh satu) hari kerja setelah gugatan diterima",
+                "page_hint": 30,
+                "link_verified": false
+            },
+            "source_check_2": {
+                "institution": "JDIH Kemendag",
+                "url": "https://jdih.kemendag.go.id/uploads/peraturan/1999/1785664423_2238c771b62ef2fa.pdf",
+                "doc_type": "pdf",
+                "deep_link": "https://jdih.kemendag.go.id/uploads/peraturan/1999/1785664423_2238c771b62ef2fa.pdf#page=30",
+                "anchor_phrase": "21 (dua puluh satu) hari kerja setelah gugatan diterima",
+                "page_hint": 30,
+                "link_verified": false
+            },
+            "source_discrepancy": "Ketiga sumber identik (SHA-256 df253c489e78e66d); tidak ada selisih teks.",
+            "accessed_at": "2026-12-30",
+            "verified_by_human": false
         }
     ],
     "escalation_ladder": [
         {
             "channel": "bank",
-            "sla_days": 10
+            "sla_days": 10,
+            "sla_unit": "business",
+            "sla_ref": "POJK 22/2023 Pasal 75 ayat (1)",
+            "sla_note": "Kewajiban PUJK/bank menyelesaikan pengaduan tertulis paling lama 10 hari kerja sejak dokumen lengkap (dapat diperpanjang +10 hari kerja pada kondisi tertentu)."
         },
         {
             "channel": "ojk",
-            "sla_days": 20
+            "sla_days": 20,
+            "sla_unit": "business",
+            "sla_ref": "POJK 22/2023 Pasal 75 ayat (1)–(2) & Pasal 96 ayat (5)",
+            "sla_note": "Total maks. 20 hari kerja adalah kewajiban PUJK menuntaskan pengaduan tertulis termasuk perpanjangan, BUKAN tenggat OJK."
         },
         {
             "channel": "laps",
-            "sla_days": 60
+            "sla_days": 60,
+            "sla_unit": "calendar",
+            "sla_ref": "Kebijakan internal HAKKU",
+            "sla_note": "Estimasi penyelesaian di LAPS SJK (bukan tenggat undang-undang tunggal)."
         }
     ],
-    "text_is_summary": true,
-    "verified_at": "2026-12-21"
+    "text_is_summary": false,
+    "verified_at": "2026-12-30"
 }

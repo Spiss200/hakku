@@ -27,6 +27,8 @@ class DisputeCaseSeeder extends Seeder
                 'status' => 'approval',
                 'merchant_name' => 'Toko Elektronika Nusantara (Fiktif)',
                 'claim_amount' => 4250000,
+                'transaction_date' => '2026-12-10',
+                'complaint_date' => '2026-12-15',
                 'current_stage' => 'merchant',
                 'deadline_at' => now()->addDays(3),
                 'summary' => 'Pesanan laptop rekondisi diterima dalam kondisi layar retak. Penjual menolak refund meski video unboxing dan chat keluhan sudah dikirim.',
@@ -37,7 +39,7 @@ class DisputeCaseSeeder extends Seeder
                 ],
                 'citations' => [
                     ['rule_id' => 'R3', 'ref' => 'UU 8/1999 Pasal 4 huruf h'],
-                    ['rule_id' => 'R4', 'ref' => 'UU 8/1999 Pasal 19'],
+                    ['rule_id' => 'R4', 'ref' => 'UU 8/1999 Pasal 19 ayat (1)–(3)'],
                 ],
                 'evidence' => [
                     ['kind' => 'receipt', 'title' => 'Invoice Pembelian #INV-FKT-90121', 'raw_text' => 'Invoice fiktif Rp4.250.000, email demo@hakku.test'],
@@ -60,6 +62,8 @@ class DisputeCaseSeeder extends Seeder
                 'status' => 'sent',
                 'merchant_name' => 'Bank Digital Sinar Dummy',
                 'claim_amount' => 145000,
+                'transaction_date' => '2026-12-14',
+                'complaint_date' => '2026-12-16',
                 'current_stage' => 'bank',
                 'deadline_at' => now()->addDays(5),
                 'summary' => 'Pembayaran QRIS sempat timeout lalu berhasil pada percobaan kedua, namun mutasi menunjukkan dua kali pendebetan Rp145.000.',
@@ -70,8 +74,8 @@ class DisputeCaseSeeder extends Seeder
                     'step' => 1,
                 ],
                 'citations' => [
-                    ['rule_id' => 'R3', 'ref' => 'POJK 22/2023 tentang Pelindungan Konsumen dan Masyarakat di Sektor Jasa Keuangan'],
-                    ['rule_id' => 'R4', 'ref' => 'PBI 23/6/PBI/2021 tentang Penyedia Jasa Pembayaran'],
+                    ['rule_id' => 'R3', 'ref' => 'POJK 22/2023 Pasal 75 ayat (1)–(4)'],
+                    ['rule_id' => 'R4', 'ref' => 'PBI 23/6/PBI/2021 Pasal 199'],
                 ],
                 'evidence' => [
                     ['kind' => 'bank_statement', 'title' => 'Mutasi Rekening Dummy (Masked)', 'raw_text' => 'Rekening ****1234 terdebet dua kali sebesar Rp145.000.'],
@@ -101,6 +105,8 @@ class DisputeCaseSeeder extends Seeder
                 'status' => 'drafting',
                 'merchant_name' => 'AwanKerja SaaS (Fiktif)',
                 'claim_amount' => 299000,
+                'transaction_date' => '2026-12-18',
+                'complaint_date' => '2026-12-20',
                 'current_stage' => 'merchant',
                 'deadline_at' => now()->addDays(4),
                 'summary' => 'Langganan tahunan diperpanjang otomatis setelah masa uji coba tanpa pengingat email sebelumnya.',
@@ -111,7 +117,7 @@ class DisputeCaseSeeder extends Seeder
                 ],
                 'citations' => [
                     ['rule_id' => 'R1', 'ref' => 'UU 8/1999 Pasal 4 huruf c'],
-                    ['rule_id' => 'R2', 'ref' => 'UU 8/1999 Pasal 18'],
+                    ['rule_id' => 'R2', 'ref' => 'UU 8/1999 Pasal 18 ayat (2)'],
                 ],
                 'evidence' => [
                     ['kind' => 'invoice', 'title' => 'Tagihan Auto-Renew SUB-FKT-77410', 'raw_text' => 'Biaya perpanjangan tahunan Rp299.000.'],
@@ -133,6 +139,8 @@ class DisputeCaseSeeder extends Seeder
                 'status' => 'escalate_ready',
                 'merchant_name' => 'Prima Home Appliance (Fiktif)',
                 'claim_amount' => 3100000,
+                'transaction_date' => '2026-04-02',
+                'complaint_date' => '2026-12-08',
                 'current_stage' => 'platform',
                 'deadline_at' => now()->subDay(),
                 'summary' => 'Kompresor kulkas mati pada bulan ke-8 masa garansi resmi 2 tahun, namun pusat servis menolak perbaikan gratis tanpa bukti uji teknis.',
@@ -143,7 +151,7 @@ class DisputeCaseSeeder extends Seeder
                     'step' => 2,
                 ],
                 'citations' => [
-                    ['rule_id' => 'R2', 'ref' => 'UU 8/1999 Pasal 25'],
+                    ['rule_id' => 'R2', 'ref' => 'UU 8/1999 Pasal 25 ayat (1)–(2)'],
                     ['rule_id' => 'R5', 'ref' => 'UU 8/1999 Pasal 45'],
                 ],
                 'evidence' => [
@@ -192,6 +200,8 @@ class DisputeCaseSeeder extends Seeder
                 'status' => 'need_evidence',
                 'merchant_name' => 'LangkahKaki Official Dummy',
                 'claim_amount' => 680000,
+                'transaction_date' => '2026-12-11',
+                'complaint_date' => '2026-12-21',
                 'current_stage' => 'merchant',
                 'deadline_at' => now()->addDays(6),
                 'summary' => 'Status resi belum bergerak selama 9 hari. Bukti chat terakhir dan tangkapan layar foto paket belum dilengkapi.',
@@ -201,7 +211,7 @@ class DisputeCaseSeeder extends Seeder
                     'issue' => 'Barang belum dikirim',
                 ],
                 'citations' => [
-                    ['rule_id' => 'R5', 'ref' => 'PP 80/2019 tentang PMSE'],
+                    ['rule_id' => 'R5', 'ref' => 'PP 80/2019 Pasal 71'],
                 ],
                 'evidence' => [
                     ['kind' => 'receipt', 'title' => 'Bukti Pembayaran ORD-FKT-55102', 'raw_text' => 'Total bayar Rp680.000 via virtual account dummy.'],
@@ -216,6 +226,8 @@ class DisputeCaseSeeder extends Seeder
                 'status' => 'won',
                 'merchant_name' => 'Bank Nusantara Jaya (Fiktif)',
                 'claim_amount' => 1250000,
+                'transaction_date' => '2026-12-05',
+                'complaint_date' => '2026-12-08',
                 'current_stage' => 'bank',
                 'deadline_at' => now()->subDays(4),
                 'resolved_at' => now()->subDays(2),
@@ -226,8 +238,8 @@ class DisputeCaseSeeder extends Seeder
                     'step' => 1,
                 ],
                 'citations' => [
-                    ['rule_id' => 'R2', 'ref' => 'UU 8/1999 Pasal 19'],
-                    ['rule_id' => 'R3', 'ref' => 'POJK 22/2023 tentang Pelindungan Konsumen dan Masyarakat di Sektor Jasa Keuangan'],
+                    ['rule_id' => 'R2', 'ref' => 'UU 8/1999 Pasal 19 ayat (1)–(3)'],
+                    ['rule_id' => 'R3', 'ref' => 'POJK 22/2023 Pasal 75 ayat (1)–(4)'],
                 ],
                 'evidence' => [
                     ['kind' => 'bank_statement', 'title' => 'Mutasi Pengurangan & Pengembalian', 'raw_text' => 'Debit Rp1.250.000 lalu kredit reversal Rp1.250.000.'],
@@ -257,6 +269,8 @@ class DisputeCaseSeeder extends Seeder
                 'status' => 'lost',
                 'merchant_name' => 'StreamLokal Plus (Fiktif)',
                 'claim_amount' => 119000,
+                'transaction_date' => '2026-11-28',
+                'complaint_date' => '2026-12-01',
                 'current_stage' => 'platform',
                 'deadline_at' => now()->subDays(10),
                 'resolved_at' => now()->subDays(6),
@@ -296,6 +310,8 @@ class DisputeCaseSeeder extends Seeder
                 'status' => 'need_evidence',
                 'merchant_name' => 'SuaraJernih Audio Dummy',
                 'claim_amount' => 890000,
+                'transaction_date' => '2026-08-20',
+                'complaint_date' => '2026-12-22',
                 'current_stage' => 'merchant',
                 'deadline_at' => now()->addDays(10),
                 'summary' => 'Baterai hanya bertahan 20 menit setelah pemakaian 4 bulan. Perlu menambahkan foto kartu garansi dan nota asli.',
@@ -304,7 +320,7 @@ class DisputeCaseSeeder extends Seeder
                     'issue' => 'Penurunan drastis kapasitas baterai dalam masa garansi',
                 ],
                 'citations' => [
-                    ['rule_id' => 'R2', 'ref' => 'UU 8/1999 Pasal 25'],
+                    ['rule_id' => 'R2', 'ref' => 'UU 8/1999 Pasal 25 ayat (1)–(2)'],
                 ],
                 'evidence' => [
                     ['kind' => 'receipt', 'title' => 'Struk Digital Pembelian', 'raw_text' => 'Headphone nirkabel Rp890.000 tanggal 20 Agu 2026.'],

@@ -206,6 +206,9 @@ class DisputeCaseController extends Controller
         if (! empty($data['transaction_date'])) {
             $facts['transaction_date'] = $data['transaction_date'];
         }
+        $complaintDate = ! empty($data['complaint_date'])
+            ? $data['complaint_date']
+            : now((string) config('app.timezone', 'Asia/Jakarta'))->toDateString();
 
         $case = DisputeCase::query()->create([
             'user_id' => $user->id,
@@ -216,6 +219,8 @@ class DisputeCaseController extends Controller
             'status' => 'need_evidence',
             'merchant_name' => $data['merchant_name'],
             'claim_amount' => (int) $data['claim_amount'],
+            'transaction_date' => $data['transaction_date'] ?? null,
+            'complaint_date' => $complaintDate,
             'currency' => 'IDR',
             'summary' => $data['summary'],
             'facts' => $facts,
@@ -276,15 +281,29 @@ class DisputeCaseController extends Controller
         $latestComplaint = $case->complaints->first();
         $rulePack = $case->rule_pack_slug ? $this->rulePackService->find($case->rule_pack_slug) : null;
 
-        // Peta sumber kutipan R.. dan bukti B.. untuk citation-chip di UI
+        // Peta sumber kutipan R.. dan bukti B.. untuk citation-chip & panel provenans H20.3
         $rulesMap = [];
         foreach ($rulePack['rules'] ?? [] as $rule) {
             $id = strtoupper((string) ($rule['id'] ?? ''));
             if ($id !== '') {
+                $sources = [];
+                foreach (['source_primary' => 'Sumber utama', 'source_check_1' => 'Pembanding 1', 'source_check_2' => 'Pembanding 2'] as $sKey => $roleLabel) {
+                    if (is_array($rule[$sKey] ?? null)) {
+                        $sources[] = array_merge($rule[$sKey], ['role_label' => $roleLabel]);
+                    }
+                }
+
                 $rulesMap[$id] = [
                     'id' => $id,
+                    'regulation' => (string) ($rule['regulation'] ?? ''),
+                    'article' => (string) ($rule['article'] ?? ''),
                     'ref' => (string) ($rule['ref'] ?? ''),
                     'text' => (string) ($rule['text'] ?? ''),
+                    'highlight_phrase' => (string) ($rule['highlight_phrase'] ?? ''),
+                    'is_verbatim' => (bool) ($rule['is_verbatim'] ?? false),
+                    'accessed_at' => (string) ($rule['accessed_at'] ?? ''),
+                    'source_discrepancy' => (string) ($rule['source_discrepancy'] ?? ''),
+                    'sources' => $sources,
                 ];
             }
         }
@@ -314,6 +333,8 @@ class DisputeCaseController extends Controller
         $activeLadderStep = collect($rulePack['escalation_ladder'] ?? [])
             ->firstWhere('channel', $case->current_stage);
         $activeSlaDays = (int) ($activeLadderStep['sla_days'] ?? config('hakku.sla.default_days', 7));
+        $activeSlaUnit = (string) ($activeLadderStep['sla_unit'] ?? 'calendar');
+        $activeSlaLabel = CaseStateMachine::formatSla($activeSlaDays, $activeSlaUnit);
 
         return view('cases.show', [
             'case' => $case,
@@ -324,8 +345,60 @@ class DisputeCaseController extends Controller
             'hasPassingVerdict' => $hasPassingVerdict,
             'hasHumanApproval' => $hasHumanApproval,
             'activeSlaDays' => $activeSlaDays,
+            'activeSlaUnit' => $activeSlaUnit,
+            'activeSlaLabel' => $activeSlaLabel,
             'statusLabels' => CaseStateMachine::LABELS,
             'allowedTransitions' => $this->stateMachine->allowedFrom($case->status),
+        ]);
+    }
+
+    /**
+     * H20.5 — Tampilan surat siap cetak A4 (hanya pemilik; 403 untuk bukan pemilik).
+     */
+    public function print(Request $request, string $caseNumber, int $version): View
+    {
+        $case = $this->findCase($caseNumber);
+        Gate::authorize('view', $case);
+
+        $case->load(['evidence' => fn ($q) => $q->orderBy('id'), 'complaints']);
+        $complaint = $case->complaints->firstWhere('version', $version);
+        abort_if(! $complaint, 404, 'Versi surat pengaduan tidak ditemukan.');
+
+        $rulePack = $case->rule_pack_slug ? $this->rulePackService->find($case->rule_pack_slug) : null;
+        $rulesById = [];
+        foreach ($rulePack['rules'] ?? [] as $rule) {
+            $rid = strtoupper((string) ($rule['id'] ?? ''));
+            if ($rid !== '') {
+                $rulesById[$rid] = $rule;
+            }
+        }
+
+        $citedRules = [];
+        $seen = [];
+        foreach ((array) ($complaint->citations ?? []) as $cit) {
+            $rid = strtoupper((string) ($cit['rule_id'] ?? ''));
+            if ($rid !== '' && isset($rulesById[$rid]) && ! isset($seen[$rid])) {
+                $seen[$rid] = true;
+                $citedRules[] = $rulesById[$rid];
+            }
+        }
+        // Tangkap juga chip [R..] di badan surat bila belum ada di array citations
+        if (preg_match_all('/\[(R\d+)\]/i', (string) $complaint->body, $matches)) {
+            foreach ($matches[1] as $m) {
+                $rid = strtoupper($m);
+                if (isset($rulesById[$rid]) && ! isset($seen[$rid])) {
+                    $seen[$rid] = true;
+                    $citedRules[] = $rulesById[$rid];
+                }
+            }
+        }
+
+        return view('cases.print', [
+            'case' => $case,
+            'complaint' => $complaint,
+            'rulePack' => $rulePack,
+            'citedRules' => $citedRules,
+            'evidences' => $case->evidence,
         ]);
     }
 

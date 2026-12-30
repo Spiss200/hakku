@@ -21,6 +21,8 @@ class DisputeCase extends Model
         'status',
         'merchant_name',
         'claim_amount',
+        'transaction_date',
+        'complaint_date',
         'currency',
         'summary',
         'facts',
@@ -36,6 +38,8 @@ class DisputeCase extends Model
     {
         return [
             'claim_amount' => 'integer',
+            'transaction_date' => 'date',
+            'complaint_date' => 'date',
             'facts' => 'array',
             'citations' => 'array',
             'tool_log' => 'array',
