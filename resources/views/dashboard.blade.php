@@ -171,8 +171,18 @@
             {{-- Editorial Greeting & Quick Context Bar --}}
             <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-4 border-b border-hairline">
                 <div class="space-y-1">
-                    <p class="font-mono text-[11px] uppercase tracking-[0.12em] text-ink3 tabular-nums">
-                        {{ $nowRef->translatedFormat('l, d F Y') }} · WIB
+                    <p class="font-mono text-[11px] uppercase tracking-[0.12em] text-ink3 tabular-nums flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                        <span>{{ $nowRef->translatedFormat('l, d F Y') }}</span>
+                        <span aria-hidden="true">·</span>
+                        <span
+                            class="inline-flex items-center gap-1.5 text-ink2 font-semibold"
+                            x-data="hakkuLiveClock(@js($nowRef->format('H:i')), @js($tz))"
+                            data-live-clock="true"
+                        >
+                            <span class="w-1.5 h-1.5 rounded-pill bg-verdigris shrink-0" aria-hidden="true"></span>
+                            <time x-text="time">{{ $nowRef->format('H:i') }}</time>
+                            <span class="text-ink3 font-normal">WIB</span>
+                        </span>
                     </p>
                     <h2 class="font-display text-2xl sm:text-[28px] font-semibold text-ink leading-tight">
                         {{ $greeting }}, {{ $firstName }}.

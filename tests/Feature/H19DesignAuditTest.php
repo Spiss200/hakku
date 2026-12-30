@@ -96,4 +96,15 @@ class H19DesignAuditTest extends TestCase
             ->assertSee('Yang sering ditanyakan')
             ->assertSee('Jeda pita teks berjalan');
     }
+
+    public function test_dashboard_live_wib_clock_uses_minute_synced_alpine_helper(): void
+    {
+        $appJs = (string) file_get_contents(base_path('resources/js/app.js'));
+        $dashboard = (string) file_get_contents(base_path('resources/views/dashboard.blade.php'));
+
+        $this->assertStringContainsString('hakkuLiveClock', $appJs);
+        $this->assertStringContainsString('visibilitychange', $appJs);
+        $this->assertStringContainsString('data-live-clock="true"', $dashboard);
+        $this->assertStringContainsString("->format('H:i')", $dashboard);
+    }
 }

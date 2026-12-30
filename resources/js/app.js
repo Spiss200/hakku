@@ -93,6 +93,63 @@ Alpine.data('hakkuSpotlight', () => ({
     },
 }));
 
+// Jam live WIB optimal (jam:menit saja, sinkron tepat di batas menit tanpa loop per detik)
+Alpine.data('hakkuLiveClock', (initialText, timeZone = 'Asia/Jakarta') => ({
+    time: initialText,
+    timer: null,
+    onVisibility: null,
+    formatter: null,
+    formatNow() {
+        try {
+            if (!this.formatter) {
+                this.formatter = new Intl.DateTimeFormat('en-GB', {
+                    timeZone,
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: false,
+                });
+            }
+            const parts = this.formatter.formatToParts(new Date());
+            const hh = parts.find((p) => p.type === 'hour')?.value ?? '00';
+            const mm = parts.find((p) => p.type === 'minute')?.value ?? '00';
+            return `${hh === '24' ? '00' : hh}:${mm}`;
+        } catch (e) {
+            const d = new Date();
+            return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        }
+    },
+    scheduleNext() {
+        if (this.timer) clearTimeout(this.timer);
+        const now = new Date();
+        const msToNextMinute = (60 - now.getSeconds()) * 1000 - now.getMilliseconds() + 60;
+        this.timer = setTimeout(() => {
+            this.time = this.formatNow();
+            this.scheduleNext();
+        }, Math.max(1000, msToNextMinute));
+    },
+    init() {
+        this.time = this.formatNow();
+        this.scheduleNext();
+        this.onVisibility = () => {
+            if (!document.hidden) {
+                this.time = this.formatNow();
+                this.scheduleNext();
+            }
+        };
+        document.addEventListener('visibilitychange', this.onVisibility);
+    },
+    destroy() {
+        if (this.timer) {
+            clearTimeout(this.timer);
+            this.timer = null;
+        }
+        if (this.onVisibility) {
+            document.removeEventListener('visibilitychange', this.onVisibility);
+            this.onVisibility = null;
+        }
+    },
+}));
+
 window.Alpine = Alpine;
 
 Alpine.start();
