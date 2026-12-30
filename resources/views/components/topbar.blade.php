@@ -22,7 +22,17 @@
     }
 @endphp
 
-<header class="sticky top-0 z-20 bg-paper/85 backdrop-blur-md border-b border-hairline">
+<header
+    data-topbar="true"
+    x-data="{ scrolled: false }"
+    x-init="
+        const onScroll = () => { scrolled = window.scrollY > 8 };
+        onScroll();
+        window.addEventListener('scroll', onScroll, { passive: true });
+    "
+    :class="scrolled ? 'topbar-scrolled' : ''"
+    class="sticky top-0 z-40 bg-paper/85 backdrop-blur-md border-b border-line transition-shadow duration-200"
+>
     <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 min-h-[4rem] sm:min-h-[4.25rem] py-2 sm:py-2.5 flex items-center justify-between gap-2 sm:gap-3">
         <div class="flex items-center gap-2 sm:gap-3 min-w-0">
             {{-- Toggle Drawer Mobile (<1024px) --}}
