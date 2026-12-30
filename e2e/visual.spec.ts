@@ -137,6 +137,7 @@ async function auditPage(page: Page, pageKey: string, viewportName: string, widt
                 if (!isVisible(el)) return false;
                 if (el.children.length > 0) return false;
                 if (el.closest('.brass-seal')) return false; // gold radial-gradient seal bg, not dark ink
+                if (el.getAttribute('aria-hidden') === 'true' || el.classList.contains('editorial-watermark')) return false; // decorative watermark
                 const txt = (el.textContent ?? '').trim();
                 return txt.length > 0;
             });

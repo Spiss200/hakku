@@ -51,7 +51,7 @@
                         default => 'bg-brass3/40 text-brassInk border-brass/35',
                     };
                 @endphp
-                <article class="surface-l1 p-5 border-l-[3px] {{ ($slaDue && $slaDue->isPast() && $msg->reply_status === 'waiting') ? 'border-l-red' : 'border-l-brass/60' }} hover:border-brass/50 transition-colors duration-150 space-y-3">
+                <article class="surface-l1 surface-l1-hover p-5 sm:p-6 border-l-[3px] {{ ($slaDue && $slaDue->isPast() && $msg->reply_status === 'waiting') ? 'border-l-red' : 'border-l-brass/70' }} space-y-3.5">
                     <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-3">
                         <div class="min-w-0 space-y-1">
                             <div class="flex flex-wrap items-center gap-2">

@@ -34,62 +34,51 @@
         @keydown.escape.window="filterOpen = false"
         class="space-y-5 pb-24 md:pb-0"
     >
-        {{-- H18.4 — Satu baris chips status (scroll horizontal + fade edge) & pencarian + tombol Filter --}}
-        <div class="surface-l1 p-3 sm:p-4 flex flex-col lg:flex-row lg:items-center gap-3">
-            {{-- Status chips satu baris scroll horizontal --}}
-            <div class="flex-1 min-w-0 hakku-scroll-fade">
-                <div class="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0 px-1" aria-label="Filter status berkas">
-                    <x-chip-filter class="min-h-[44px] px-3.5 whitespace-nowrap shrink-0" :href="route('cases.index', array_merge($filters, ['status' => '']))" :active="$filters['status'] === ''">
-                        Semua
-                    </x-chip-filter>
-                    @foreach ($statusLabels as $key => $label)
-                        <x-chip-filter
-                            class="min-h-[44px] px-3.5 whitespace-nowrap shrink-0"
-                            :href="route('cases.index', array_merge($filters, ['status' => $key]))"
-                            :active="$filters['status'] === $key"
-                        >
-                            {{ $label }}
-                        </x-chip-filter>
-                    @endforeach
-                </div>
-            </div>
-
-            {{-- Search + tombol Filter (menyembunyikan Jenis masalah & Urutkan ke popover/bottom sheet) --}}
-            <div class="flex items-center gap-2 shrink-0 lg:w-[340px]">
-                <form method="GET" action="{{ route('cases.index') }}" class="flex-1 min-w-0">
+        {{-- Baris filter & pencarian 2 tingkat yang bersih (tanpa chip terpotong di samping search) --}}
+        <div class="surface-l1 p-3.5 sm:p-4 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <form method="GET" action="{{ route('cases.index') }}" class="flex-1 min-w-0 max-w-md">
                     <input type="hidden" name="status" value="{{ $filters['status'] }}">
                     <input type="hidden" name="category" value="{{ $filters['category'] }}">
                     <input type="hidden" name="sort" value="{{ $filters['sort'] }}">
                     <label for="search-q" class="sr-only">Cari cepat (nomor, judul, penjual)</label>
-                    <input
-                        id="search-q"
-                        type="search"
-                        name="q"
-                        x-model="q"
-                        value="{{ $filters['q'] }}"
-                        placeholder="Cari nomor, judul, penjual..."
-                        class="w-full min-h-[44px] rounded-ctrl border-border-default bg-bg-inset text-base md:text-sm text-fg-default focus:border-brass focus:ring-brass"
-                    >
+                    <div class="relative">
+                        <svg class="w-4 h-4 text-fg-subtle absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/>
+                        </svg>
+                        <input
+                            id="search-q"
+                            type="search"
+                            name="q"
+                            x-model="q"
+                            value="{{ $filters['q'] }}"
+                            placeholder="Cari nomor, judul, atau penjual..."
+                            class="w-full min-h-[44px] pl-9 pr-3 rounded-ctrl border-border-default bg-bg-inset text-base md:text-sm text-fg-default focus:border-brass focus:ring-brass"
+                        >
+                    </div>
                 </form>
 
-                <div class="relative shrink-0" @click.outside="if (window.innerWidth >= 768) filterOpen = false">
-                    <button
-                        type="button"
-                        @click="filterOpen = !filterOpen"
-                        :aria-expanded="filterOpen.toString()"
-                        aria-controls="cases-filter-panel"
-                        class="active:scale-[0.98] min-h-[44px] px-3.5 inline-flex items-center gap-2 rounded-ctrl border border-border-default bg-bg-subtle text-sm font-semibold text-fg-default hover:bg-paper2 transition-colors duration-150 whitespace-nowrap"
-                    >
-                        <svg class="w-4 h-4 shrink-0 text-fg-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M4 6h16M7 12h10M10 18h4"/>
-                        </svg>
-                        <span>Filter</span>
-                        @if ($activeFilterCount > 0)
-                            <span class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-pill bg-accent-bg text-accent-fg font-mono text-[11px] font-bold tabular-nums" data-filter-badge="{{ $activeFilterCount }}">
-                                {{ $activeFilterCount }}
-                            </span>
-                        @endif
-                    </button>
+                <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+                    <span class="font-mono text-xs text-fg-subtle tabular-nums">{{ $cases->count() }} berkas</span>
+
+                    <div class="relative shrink-0" @click.outside="if (window.innerWidth >= 768) filterOpen = false">
+                        <button
+                            type="button"
+                            @click="filterOpen = !filterOpen"
+                            :aria-expanded="filterOpen.toString()"
+                            aria-controls="cases-filter-panel"
+                            class="active:scale-[0.98] min-h-[44px] px-3.5 inline-flex items-center gap-2 rounded-ctrl border border-border-default bg-bg-subtle text-sm font-semibold text-fg-default hover:bg-paper2 transition-colors duration-150 whitespace-nowrap"
+                        >
+                            <svg class="w-4 h-4 shrink-0 text-fg-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M4 6h16M7 12h10M10 18h4"/>
+                            </svg>
+                            <span>Filter</span>
+                            @if ($activeFilterCount > 0)
+                                <span class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-pill bg-accent-bg text-accent-fg font-mono text-[11px] font-bold tabular-nums" data-filter-badge="{{ $activeFilterCount }}">
+                                    {{ $activeFilterCount }}
+                                </span>
+                            @endif
+                        </button>
 
                     {{-- Popover desktop (>=768px) --}}
                     <div
@@ -144,6 +133,25 @@
                             </div>
                         </form>
                     </div>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Status chips satu baris scroll horizontal penuh di bawah baris pencarian --}}
+            <div class="pt-2.5 border-t border-hairline min-w-0">
+                <div class="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0 lg:flex-wrap" aria-label="Filter status berkas">
+                    <x-chip-filter class="min-h-[44px] lg:min-h-[34px] px-3.5 whitespace-nowrap shrink-0" :href="route('cases.index', array_merge($filters, ['status' => '']))" :active="$filters['status'] === ''">
+                        Semua
+                    </x-chip-filter>
+                    @foreach ($statusLabels as $key => $label)
+                        <x-chip-filter
+                            class="min-h-[44px] lg:min-h-[34px] px-3.5 whitespace-nowrap shrink-0"
+                            :href="route('cases.index', array_merge($filters, ['status' => $key]))"
+                            :active="$filters['status'] === $key"
+                        >
+                            {{ $label }}
+                        </x-chip-filter>
+                    @endforeach
                 </div>
             </div>
         </div>
@@ -258,13 +266,13 @@
                 @endforeach
             </div>
 
-            {{-- Desktop Cases Table (>= 768px, sticky header & compact density >= 1024px) --}}
+            {{-- Desktop Cases Table (>= 768px, seluruh 7 kolom muat utuh di 1280px tanpa terpotong!) --}}
             <div class="hidden md:block surface-l1 overflow-hidden density-compact">
-                <div class="overflow-x-auto max-h-[70vh]">
-                    <table class="min-w-full text-sm text-left">
+                <div class="overflow-x-auto max-h-[70vh]" tabindex="0" role="region" aria-label="Tabel daftar masalah saya">
+                    <table class="w-full text-sm text-left table-auto">
                         <thead class="sticky top-0 z-10 bg-bg-inset border-b border-border-default text-label uppercase text-fg-subtle font-sans">
                             <tr>
-                                <th class="px-4 py-3 density-cell w-10">
+                                <th class="pl-3.5 pr-2 py-3 density-cell w-9">
                                     <input
                                         type="checkbox"
                                         @change="toggleAll($event.target.checked)"
@@ -273,12 +281,12 @@
                                         class="w-4 h-4 rounded border-border-default text-deep focus:ring-brass"
                                     >
                                 </th>
-                                <th class="px-4 py-3 density-cell">Masalah</th>
-                                <th class="px-4 py-3 density-cell">Status berkas</th>
-                                <th class="px-4 py-3 density-cell">Jalur eskalasi</th>
-                                <th class="px-4 py-3 density-cell text-right">Jumlah diminta</th>
-                                <th class="px-4 py-3 density-cell">Batas waktu</th>
-                                <th class="px-4 py-3 density-cell text-right">Aksi</th>
+                                <th class="px-3 py-3 density-cell">Masalah</th>
+                                <th class="px-3 py-3 density-cell whitespace-nowrap">Status berkas</th>
+                                <th class="px-3 py-3 density-cell">Jalur</th>
+                                <th class="px-3 py-3 density-cell text-right whitespace-nowrap">Jumlah</th>
+                                <th class="px-3 py-3 density-cell whitespace-nowrap">Batas waktu</th>
+                                <th class="pl-2 pr-3.5 py-3 density-cell text-right w-[108px]">Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -304,7 +312,7 @@
                                     x-show="matches(@js($searchBlob))"
                                     x-bind:class="selected.includes(@js($case->case_number)) ? 'bg-brass3/20' : 'hover:bg-card2'"
                                 >
-                                    <td class="px-4 py-3.5 density-cell align-top border-l-[3px] {{ $isOverdue ? 'border-l-danger-fg' : 'border-l-transparent' }}">
+                                    <td class="pl-3.5 pr-2 py-3 density-cell align-top border-l-[3px] {{ $isOverdue ? 'border-l-danger-fg' : 'border-l-transparent' }}">
                                         <input
                                             type="checkbox"
                                             value="{{ $case->case_number }}"
@@ -313,36 +321,40 @@
                                             class="w-4 h-4 rounded border-border-default text-deep focus:ring-brass mt-1"
                                         >
                                     </td>
-                                    <td class="px-4 py-3.5 density-cell align-top min-w-[230px]">
-                                        <a href="{{ route('cases.show', $case->case_number) }}" class="group block">
-                                            <span class="font-mono text-xs font-semibold text-brass tabular-nums group-hover:underline">{{ $case->case_number }}</span>
-                                            <span class="block font-medium text-fg-default mt-0.5 group-hover:text-deep2">{{ $case->title }}</span>
-                                            <span class="block text-xs text-fg-subtle mt-0.5">
-                                                {{ $case->merchant_name ?: '-' }} · <span class="font-mono tabular-nums">{{ $case->evidence->count() }} bukti</span>
+                                    <td class="px-3 py-3 density-cell align-top max-w-[270px]">
+                                        <a href="{{ route('cases.show', $case->case_number) }}" class="group block min-w-0">
+                                            <span class="font-mono text-[11px] font-bold text-brass tabular-nums group-hover:underline">{{ $case->case_number }}</span>
+                                            <span class="block font-semibold text-fg-default leading-snug mt-0.5 group-hover:text-deep2">{{ $case->title }}</span>
+                                            <span class="flex items-center gap-1 text-xs text-fg-subtle mt-0.5 min-w-0">
+                                                <span class="truncate">{{ $case->merchant_name ?: '-' }}</span>
+                                                <span class="shrink-0">· <span class="font-mono tabular-nums">{{ $case->evidence->count() }} bukti</span></span>
                                             </span>
                                         </a>
                                     </td>
-                                    <td class="px-4 py-3.5 density-cell align-top">
+                                    <td class="px-3 py-3 density-cell align-top whitespace-nowrap">
                                         <x-badge-status :status="$case->status" />
                                         <span class="block text-[11px] font-mono tabular-nums text-fg-subtle mt-1">
                                             Status berkas {{ $statusIdx }}/7
                                         </span>
                                     </td>
-                                    <td class="px-4 py-3.5 density-cell align-top text-xs text-fg-muted max-w-[190px]">
+                                    <td class="px-3 py-3 density-cell align-top text-xs text-fg-muted leading-snug max-w-[140px]">
                                         {{ $escText }}
                                     </td>
-                                    <td class="px-4 py-3.5 density-cell align-top text-right font-mono font-medium text-fg-default tabular-nums whitespace-nowrap">
+                                    <td class="px-3 py-3 density-cell align-top text-right font-mono text-[13px] font-semibold text-fg-default tabular-nums whitespace-nowrap">
                                         Rp{{ number_format((int) $case->claim_amount, 0, ',', '.') }}
                                     </td>
-                                    <td class="px-4 py-3.5 density-cell align-top font-mono text-xs tabular-nums whitespace-nowrap {{ $isOverdue ? 'text-danger-fg font-semibold' : 'text-fg-muted' }}">
-                                        {{ $dl ? $dl->translatedFormat('d M Y') : '-' }}{{ $isOverdue ? ' (Sudah lewat)' : '' }}
+                                    <td class="px-3 py-3 density-cell align-top font-mono text-xs tabular-nums whitespace-nowrap {{ $isOverdue ? 'text-danger-fg font-semibold' : 'text-fg-muted' }}">
+                                        {{ $dl ? $dl->translatedFormat('d M Y') : '-' }}
+                                        @if ($isOverdue)
+                                            <span class="block text-[10px] font-sans font-semibold text-danger-fg mt-0.5">(Sudah lewat)</span>
+                                        @endif
                                     </td>
-                                    <td class="px-4 py-3.5 density-cell align-top text-right whitespace-nowrap">
-                                        <div class="inline-flex items-center gap-1.5">
+                                    <td class="pl-2 pr-3.5 py-3 density-cell align-top text-right whitespace-nowrap">
+                                        <div class="inline-flex items-center gap-1">
                                             <div class="inline-flex items-center" data-primary-cta-group="true">
                                                 <a
                                                     href="{{ route('cases.show', $case->case_number) }}"
-                                                    class="density-control active:scale-[0.98] inline-flex items-center justify-center min-h-[44px] px-3.5 py-2 rounded-ctrl bg-deep text-brass3 text-xs font-semibold hover:bg-deep2 transition-colors duration-150"
+                                                    class="density-control active:scale-[0.98] inline-flex items-center justify-center min-h-[44px] px-3 py-1.5 rounded-ctrl bg-deep text-brass3 text-xs font-semibold hover:bg-deep2 transition-colors duration-150"
                                                 >
                                                     Buka
                                                 </a>

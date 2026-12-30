@@ -18,9 +18,10 @@
     <body class="font-sans bg-paper text-ink antialiased overflow-x-hidden">
         <div class="min-h-screen flex flex-col justify-between">
             <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-10 flex items-center">
-                <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-bento lg:gap-8 items-center">
-                    {{-- Panel kiri: ink gelap (header ringkas di mobile & viewport pendek <700px) --}}
-                    <section class="lg:col-span-5 surface-l3 surface-l3-ambient auth-hero-compact p-5 sm:p-8 text-paper flex flex-col justify-between gap-5 hakku-reveal">
+                <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-bento lg:gap-6 items-stretch">
+                    {{-- Panel kiri: ink gelap sama tinggi dengan form kanan (archival frame + watermark H) --}}
+                    <section class="lg:col-span-5 surface-l3 surface-l3-ambient archival-frame auth-hero-compact p-6 sm:p-9 text-paper flex flex-col justify-between gap-6 hakku-reveal">
+                        <span class="editorial-watermark" aria-hidden="true">H</span>
                         <div class="space-y-4">
                             <a href="/" class="inline-flex items-center gap-3 group min-h-[44px]">
                                 <x-brass-seal :compact="true" label="Segel HAKKU" />
@@ -63,9 +64,9 @@
                         </p>
                     </section>
 
-                    {{-- Panel kanan: kartu kertas hangat untuk form --}}
+                    {{-- Panel kanan: kartu kertas hangat sama tinggi untuk form --}}
                     <section class="lg:col-span-7 flex flex-col items-center lg:items-stretch">
-                        <div class="w-full max-w-lg lg:max-w-none surface-l1 p-6 sm:p-8 lg:p-10 hakku-reveal" style="animation-delay: 60ms;">
+                        <div class="w-full flex-1 flex flex-col justify-center max-w-lg lg:max-w-none surface-l1 p-6 sm:p-9 lg:p-11 hakku-reveal" style="animation-delay: 60ms;">
                             {{ $slot }}
                         </div>
                     </section>

@@ -15,7 +15,7 @@
 
 <span
     x-data="{ show: false }"
-    class="relative inline-block align-baseline mx-0.5"
+    class="relative inline-block align-baseline"
     @mouseenter="show = true"
     @mouseleave="show = false"
     @keydown.escape="show = false"

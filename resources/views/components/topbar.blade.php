@@ -3,7 +3,7 @@
     'subtitle' => null,
 ])
 
-<header class="sticky top-0 z-20 bg-paper/95 border-b border-hairline">
+<header class="sticky top-0 z-20 bg-paper/85 backdrop-blur-md border-b border-hairline">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[4.25rem] py-2.5 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
             <button

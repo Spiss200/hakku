@@ -11,16 +11,15 @@
     <div class="space-y-6">
         @foreach ($rulePacks as $pack)
             <section class="surface-l1 overflow-hidden">
-                <header class="px-5 py-4 bg-card2 border-b border-hairline flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-amber/15 text-amber border border-amber/30">
-                                Ringkasan, bukan kutipan verbatim
-                            </span>
-                        </div>
-                        <h2 class="font-display text-xl font-semibold text-ink mt-1.5">{{ $pack['name'] }}</h2>
-                        <p class="text-sm text-ink2 mt-0.5">{{ $pack['description'] ?? '' }}</p>
+                <header class="px-5 sm:px-6 py-5 bg-gradient-to-b from-card2 to-card space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-amber/15 text-amber border border-amber/30">
+                            Ringkasan, bukan kutipan verbatim
+                        </span>
                     </div>
+                    <h2 class="font-display text-xl sm:text-[22px] font-semibold text-ink">{{ $pack['name'] }}</h2>
+                    <p class="text-sm text-ink2 max-w-3xl">{{ $pack['description'] ?? '' }}</p>
+                    <div class="hairline-brass-double pt-1" aria-hidden="true"></div>
                 </header>
 
                 <div class="p-5 grid grid-cols-1 lg:grid-cols-3 gap-6">
