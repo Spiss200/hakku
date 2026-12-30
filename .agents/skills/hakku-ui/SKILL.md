@@ -18,11 +18,12 @@ Dilarang: gradien ungu, glassmorphism generik, library chart eksternal, CDN runt
   - *Catatan Tailwind v3:* warna di atas berupa hex datar (bukan shade map `100..900`), gunakan opacity modifier seperti `bg-emerald/30` bukan `text-emerald-100`.
 - **Radius**: `card` / `hakku` = `16px`, `ctrl` = `11px`, `pill` = `999px`.
 - **Spasi**: `bento` = `20px`, `section` = `32px`. Padding kartu `p-4 sm:p-6` (`16px` mobile, `24px` desktop).
-- **Tipografi (H16.0 — otentik berkas & surat resmi)**:
-  - `font-display` (`Bitter`, fallback `'Zilla Slab', 'Roboto Slab', Georgia, serif`): judul halaman, judul seksi, angka display besar (`text-display` `56px/1.05`, `text-display-sm` `48px/1.05`, `text-h1` `34px/1.1`, `text-h2` `22px/1.25`).
-  - `font-sans` (`Public Sans`, fallback `'IBM Plex Sans', system-ui, sans-serif`): seluruh body, label, tombol, form, navigasi (`text-body` `14.5px/1.6`, `text-label` `10.5px/1.2`, uppercase, `tracking-[0.14em]`, `font-extrabold`).
-  - `font-mono` (`Courier Prime`, fallback `'IBM Plex Mono', 'Courier New', monospace`): nomor kasus, tanggal, **semua nominal rupiah**, **badan surat pengaduan**, dan **teks stempel/segel**.
-  - Catatan margin (bila ditambahkan di H16.6) memakai `Courier Prime` italic + rotasi halus + panah SVG (bukan font tulisan tangan / Caveat).
+- **Tipografi (keputusan tim H19 — menggantikan Bitter + Public Sans + Courier Prime)**:
+  - `font-display` (`Newsreader`, fallback `'Source Serif 4', Georgia, serif`): judul halaman, judul seksi, angka display besar (`text-display` `56px/1.05`, `text-display-sm` `48px/1.05`, `text-h1` `34px/1.1`, `text-h2` `22px/1.25`).
+  - `font-sans` (`IBM Plex Sans`, fallback `system-ui, -apple-system, sans-serif`): seluruh body, label, tombol, form, navigasi (`text-body` `14.5px/1.6`, `text-label` `10.5px/1.2`, uppercase, `tracking-[0.14em]`, `font-extrabold`).
+  - `font-mono` (`IBM Plex Mono`, fallback `ui-monospace, 'Courier New', monospace`): nomor kasus, tanggal, **semua nominal rupiah**, **badan surat pengaduan**, dan **teks stempel/segel**.
+  - Alasan penggantian: keterbacaan label kecil pada `320–390px` dan konsistensi angka tabular pada nominal rupiah.
+  - Catatan margin (bila ditambahkan) memakai `IBM Plex Mono` italic + rotasi halus + panah SVG (bukan font tulisan tangan / Caveat).
   - **Wajib**: `font-variant-numeric: tabular-nums` pada seluruh angka, kolom uang, tanggal, dan `.font-mono`.
 
 ## 2. Lapisan Permukaan (`resources/css/app.css`)
@@ -74,7 +75,7 @@ Dilarang: gradien ungu, glassmorphism generik, library chart eksternal, CDN runt
 - **Footer Disclaimer**: 1 baris ringkas + ikon `ⓘ` Alpine (`aria-expanded`) yang membuka teks lengkap.
 
 ## 8. Standar H19 (Audit Desain, Mobile-Native, & Peramban Nyata)
-- **Skill Auditor**: `.agents/skills/design-audit/` (MIT, Emil Kowalski) hanya untuk mengkritik; seluruh saran yang melanggar Kunci Identitas (font **Bitter/Public Sans/Courier Prime**, palet **ink teal/kuningan/kertas**, segel kuningan, panel `"Lihat detail teknis"`, bebas library animasi/komponen baru) ditolak per `OVERRIDES.md`.
+- **Skill Auditor**: `.agents/skills/design-audit/` (MIT, Emil Kowalski) hanya untuk mengkritik; seluruh saran yang melanggar Kunci Identitas (font **Newsreader/IBM Plex Sans/IBM Plex Mono**, palet **ink teal/kuningan/kertas**, segel kuningan, panel `"Lihat detail teknis"`, bebas library animasi/komponen baru) ditolak per `OVERRIDES.md`.
 - **Transisi Eksplisit**: hindari `transition-all` dan `ease-in` untuk exit UI; gunakan properti eksplisit (`transition-transform transition-opacity`, `transition-colors transition-transform`) dan `ease-hakku-exit` / `ease-out`.
 - **Mobile-Native**: `touch-action: manipulation` & `-webkit-tap-highlight-color: transparent` pada kontrol interaktif; `user-select: none` hanya pada `button, [role="button"]`; `future.hoverOnlyWhenSupported: true` di `tailwind.config.js` dan hover transform CSS dibungkus `@media (hover: hover) and (pointer: fine)`.
 - **Safe Area & Kontras Ink**: `viewport-fit=cover` (tanpa mematikan zoom) + `env(safe-area-inset-bottom)` pada sticky bottom bar mobile; label grup sidebar minimal `text-paper/70` agar nyaman di atas `#0C2129` (AA).

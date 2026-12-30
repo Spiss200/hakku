@@ -21,7 +21,7 @@
 - [ ] Di desktop (`>= 1024px`), tabel memakai kepadatan rapat (`density-compact`, kontrol 32px) dengan header `thead` lengket (sticky) dan angka nominal/tanggal sejajar (`tabular-nums`).
 - [ ] Di ponsel (**320 / 360 / 390px**), setiap item tampil sebagai **kartu ResourceList** 5 baris:
   - [ ] Baris 1: ikon jenis berkas (20px) + judul masalah 15px semibold **maks. 2 baris** (`line-clamp-2`, bukan terpotong 1 baris).
-  - [ ] Baris 2: nomor kasus (`Courier Prime` 11px) · nama pihak.
+  - [ ] Baris 2: nomor kasus (`IBM Plex Mono` 11px) · nama pihak.
   - [ ] Baris 3: rail progres mini 7 tahap + label `"Tahap {n} dari 7"`.
   - [ ] Baris 4: chip tenggat berikon jam (`"Lewat {n} hari"` / `"Sisa {n} hari"` + tanggal) dan teks `"(Sudah lewat)"` bila lewat.
   - [ ] Baris 5: nominal (`tabular-nums`, kiri) + **tombol aksi eksplisit** terlihat (`"Tinjau"`, `"Setujui"`, `"Lengkapi bukti"`, `"Buka"`) di kanan.
@@ -30,7 +30,7 @@
 
 ## 3. Detail Masalah (`/kasus/{caseNumber}`)
 - [ ] Rail progres horizontal **7 tahap** tampil di atas; tahap aktif ditonjolkan dengan warna ink gelap & angka kuningan, tahap selesai bertanda centang hijau.
-- [ ] Header menampilkan maksimal **2 badge** (status + tahap), judul Bitter dengan letterpress halus, dan 1 tombol aksi utama.
+- [ ] Header menampilkan maksimal **2 badge** (status + tahap), judul Newsreader dengan letterpress halus, dan 1 tombol aksi utama.
 - [ ] Pada surat yang lulus pemeriksaan, **segel kuningan** bundar tampil bersama `"Sudah dicek — aman dikirim"`.
 - [ ] Di ponsel (`< 768px`), aksi utama menempel di bawah layar tanpa menutupi isi terakhir.
 - [ ] Modal **Setujui & Kirim**: tombol kirim tetap nonaktif sampai checkbox *"Saya sudah membaca surat ini. AI yang menyusun, saya yang menyetujui dan mengirim."* dicentang.
@@ -40,7 +40,7 @@
 - [ ] **320px / 360px / 768px / 1280px**: tidak ada overflow horizontal pada landing maupun form auth.
 - [ ] Desktop (`>= 1024px`): layout **dua panel** — kiri ink gelap (brand HAKKU, segel kuningan, kalimat nilai, 3 langkah), kanan kartu kertas untuk form.
 - [ ] Mobile (`320/360/390px`): panel ink menjadi header ringkas di atas, form satu kolom rapi.
-- [ ] Judul memakai font display Bitter, label small-caps jelas, input tinggi `>= 46px` (`font-size >= 16px` di ponsel), tombol utama berwarna kuningan (`bg-brass2`).
+- [ ] Judul memakai font display Newsreader, label small-caps jelas, input tinggi `>= 46px` (`font-size >= 16px` di ponsel), tombol utama berwarna kuningan (`bg-brass2`).
 - [ ] Semua label tetap Bahasa Indonesia (tanpa sisa label Inggris).
 - [ ] Favicon SVG/PNG, `apple-touch-icon`, `manifest.webmanifest`, dan judul tab `{Halaman} — HAKKU` tampil benar di browser.
 
