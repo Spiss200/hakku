@@ -147,8 +147,10 @@ Pengukuran dilakukan **30 Des 2026** di dalam container `app` VPS (`HK-2026-0001
 - `#4`: `LOLOS_1X` | `api` | `1093 ms` | `clean=true` | `strict=true` | `cit=[R1+ref,R3+ref,R4+ref,R7+ref]`
 - `#5`: `FALLBACK_USED` | `fallback` | `226 ms` | `clean=true` | `strict=true` *(akibat `HTTP 429`)*
 
-**Keputusan sementara (aturan Bintang poin 5):**
-- Karena pengujian beruntun 5x pada free tier Groq tidak 5/5 lewat API akibat rate limit `HTTP 429` (`qwen/qwen3.8-27b`: OTPM `1.000` tok/mnt; `openai/gpt-oss-20b`: TPM `8.000` tok/mnt), produksi **TETAP `LLM_PROVIDER=fallback`** sampai Bintang memutuskan apakah tetap `fallback` atau memakai `api` (dengan fallback otomatis saat `429`).
+**Status produksi (30 Des 2026, diperbarui):**
+- Produksi **`https://hakku.my.id`** **SUDAH di-flip** ke **`LLM_PROVIDER=api`**, `HAKKU_API_BASE_URL=https://api.groq.com/openai/v1`, **`HAKKU_API_MODEL=openai/gpt-oss-20b`**, lalu `app`, `queue`, dan `scheduler` di-recreate (`up -d --force-recreate`) dan seluruh cache Laravel diperbarui (`optimize:clear`, `config:cache`, `route:cache`, `view:cache`, `restart queue scheduler`).
+- **Verifikasi alur nyata `HK-2026-0001` (`v4`, demo):** selesai dalam 9 langkah (`1752 ms`), panel `"Lihat detail teknis"` menampilkan **`Provider penyusun: api`** dan **`Model / latensi: openai/gpt-oss-20b (1708 ms)`**, lolos verifier, approval manusia ter-lock sampai checkbox dicentang, terkirim (simulasi), dan simulasi balasan `Ditolak` berhasil mengembalikan status ke **`escalate_ready`** (`bpsk`).
+- **Catatan temuan `hakku:llm-ping --provider=api` pada `openai/gpt-oss-20b`:** perintah `HakkuLlmPingCommand.php` mengirim `max_tokens: 32`. Karena `openai/gpt-oss-20b` adalah model reasoning, seluruh 32 token habis untuk penalaran sehingga `content` kosong (`GAGAL: content kosong.`). Saat diuji dengan `ApiDriver::chat(..., ['max_tokens' => 512])`, respons normal: `provider=api | model=openai/gpt-oss-20b | ms=520 | prompt=88 | eval=66 | clean=YA | content=OK`. (Tidak ada perubahan kode `app/` karena kode dibekukan.)
 
 ### JSON Mentah `/models` (tanpa API key)
 
