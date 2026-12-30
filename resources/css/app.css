@@ -13,6 +13,21 @@
     --hakku-ease-exit: cubic-bezier(0.4, 0, 1, 1);
 }
 
+/* Cross-document View Transitions antar halaman (progressive enhancement) */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+        navigation: auto;
+    }
+}
+
+::view-transition-old(root) {
+    animation: hakkuVtOut 180ms var(--hakku-ease-exit) both;
+}
+
+::view-transition-new(root) {
+    animation: hakkuVtIn 260ms var(--hakku-ease-entrance) both;
+}
+
 @layer base {
     html {
         background-color: #F6F1E6;
@@ -22,18 +37,42 @@
 
     body {
         @apply font-sans bg-paper text-ink text-body antialiased overflow-x-hidden;
-        /* L0 (U11): kertas hangat + grain serat lokal yang sedikit lebih terasa (tanpa CDN) */
+        /* L0 Global: kertas hangat + serat cotton-rag + pola kontur guilloche-topografis SVG inline (0 CDN) */
+        background-color: #F6F1E6;
         background-image:
-            radial-gradient(rgba(21, 40, 48, 0.055) 0.95px, transparent 0.95px),
-            radial-gradient(rgba(169, 126, 34, 0.042) 0.85px, transparent 0.85px),
-            radial-gradient(rgba(21, 40, 48, 0.025) 0.7px, transparent 0.7px),
-            linear-gradient(180deg, rgba(255, 253, 246, 0.5) 0%, rgba(239, 231, 214, 0.32) 100%);
-        background-size: 18px 18px, 26px 26px, 11px 11px, 100% 100%;
-        background-position: 0 0, 9px 13px, 4px 7px, 0 0;
+            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' viewBox='0 0 320 320'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M-20 72 C 60 36, 120 108, 200 72 S 300 36, 340 72' stroke='%23152830' stroke-width='0.6' stroke-opacity='0.045'/%3E%3Cpath d='M-20 152 C 60 116, 120 188, 200 152 S 300 116, 340 152' stroke='%23A97E22' stroke-width='0.6' stroke-opacity='0.055'/%3E%3Cpath d='M-20 232 C 60 196, 120 268, 200 232 S 300 196, 340 232' stroke='%232D6E64' stroke-width='0.6' stroke-opacity='0.045'/%3E%3Ccircle cx='160' cy='160' r='56' stroke='%23152830' stroke-width='0.45' stroke-opacity='0.032' stroke-dasharray='2 6'/%3E%3Ccircle cx='160' cy='160' r='112' stroke='%23A97E22' stroke-width='0.45' stroke-opacity='0.028' stroke-dasharray='3 9'/%3E%3C/g%3E%3C/svg%3E"),
+            radial-gradient(rgba(21, 40, 48, 0.05) 0.9px, transparent 0.9px),
+            radial-gradient(rgba(169, 126, 34, 0.038) 0.8px, transparent 0.8px),
+            radial-gradient(ellipse at 50% 0%, rgba(255, 253, 246, 0.65) 0%, rgba(234, 224, 200, 0.28) 100%);
+        background-size: 320px 320px, 20px 20px, 28px 28px, 100% 100%;
+        background-position: 0 0, 0 0, 10px 14px, 0 0;
     }
 
     .font-mono {
         font-variant-numeric: tabular-nums;
+    }
+
+    h1, h2, h3 {
+        text-wrap: balance;
+    }
+
+    p {
+        text-wrap: pretty;
+    }
+
+    /* H19.3 (A3, A4) — Mobile-native interaction layer: tap responsif tanpa highlight abu-abu */
+    button,
+    a,
+    [role="button"],
+    summary {
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    button,
+    [role="button"] {
+        user-select: none;
+        -webkit-user-select: none;
     }
 
     :focus-visible {
@@ -81,13 +120,15 @@
             border-color var(--hakku-dur-180) var(--hakku-ease-standard);
     }
 
-    .surface-l1-hover:hover {
-        border-color: rgba(169, 126, 34, 0.34);
-        box-shadow:
-            inset 0 1px 0 rgba(255, 253, 246, 0.96),
-            0 14px 30px -14px rgba(12, 33, 41, 0.18),
-            0 3px 8px rgba(12, 33, 41, 0.06);
-        transform: translateY(-2px);
+    @media (hover: hover) and (pointer: fine) {
+        .surface-l1-hover:hover {
+            border-color: rgba(169, 126, 34, 0.34);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 253, 246, 0.96),
+                0 14px 30px -14px rgba(12, 33, 41, 0.18),
+                0 3px 8px rgba(12, 33, 41, 0.06);
+            transform: translateY(-2px);
+        }
     }
 
     .surface-l2 {
@@ -143,9 +184,11 @@
             opacity var(--hakku-dur-180) var(--hakku-ease-standard);
     }
 
-    .hakku-btn-primary:hover:not(:disabled) {
-        transform: translateY(-1px);
-        box-shadow: 0 10px 24px -10px rgba(169, 126, 34, 0.48), 0 2px 6px rgba(42, 31, 8, 0.12);
+    @media (hover: hover) and (pointer: fine) {
+        .hakku-btn-primary:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 24px -10px rgba(169, 126, 34, 0.48), 0 2px 6px rgba(42, 31, 8, 0.12);
+        }
     }
 
     .hakku-btn-primary:active:not(:disabled) {
@@ -189,6 +232,368 @@
     .brass-rule {
         height: 1px;
         background: linear-gradient(90deg, rgba(169, 126, 34, 0.52) 0%, rgba(216, 205, 182, 0.65) 55%, rgba(216, 205, 182, 0) 100%);
+    }
+
+    /* Editorial double-rule hairline untuk kop surat & pembatas utama */
+    .hairline-brass-double {
+        height: 5px;
+        border-top: 1px solid rgba(169, 126, 34, 0.55);
+        border-bottom: 1px solid rgba(169, 126, 34, 0.28);
+    }
+
+    /* Bingkai arsip ganda halus di dalam panel ink gelap (.surface-l3) */
+    .archival-frame {
+        position: relative;
+    }
+
+    .archival-frame::after {
+        content: '';
+        position: absolute;
+        inset: 10px;
+        border: 1px solid rgba(240, 212, 138, 0.14);
+        border-radius: 10px;
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    /* Watermark monogram raksasa super halus di sudut panel ink */
+    .editorial-watermark {
+        position: absolute;
+        right: -0.06em;
+        bottom: -0.22em;
+        font-family: 'Newsreader', Georgia, serif;
+        font-size: 13.5rem;
+        font-weight: 600;
+        line-height: 1;
+        color: rgba(240, 212, 138, 0.045);
+        pointer-events: none;
+        user-select: none;
+        z-index: 0;
+    }
+
+    /* Lembar surat resmi berlapis (stacked archival paper) */
+    .dossier-paper {
+        position: relative;
+        background-color: #FFFDF6;
+        background-image: linear-gradient(180deg, rgba(255, 253, 246, 1) 0%, rgba(251, 247, 236, 0.55) 100%);
+        border: 1px solid rgba(21, 40, 48, 0.11);
+        border-radius: 14px;
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.95),
+            0 1px 2px rgba(12, 33, 41, 0.05),
+            0 18px 40px -18px rgba(12, 33, 41, 0.2);
+        transition:
+            transform var(--hakku-dur-420) var(--hakku-ease-standard),
+            box-shadow var(--hakku-dur-420) var(--hakku-ease-standard);
+    }
+
+    .dossier-stack {
+        position: relative;
+    }
+
+    .dossier-stack::before {
+        content: '';
+        position: absolute;
+        inset: 6px -6px -8px 8px;
+        background-color: #EAE0C8;
+        border: 1px solid rgba(21, 40, 48, 0.08);
+        border-radius: 14px;
+        transform: rotate(1.6deg);
+        box-shadow: 0 18px 34px -20px rgba(12, 33, 41, 0.24);
+        z-index: 0;
+        pointer-events: none;
+        transition: transform var(--hakku-dur-420) var(--hakku-ease-standard);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        .dossier-stack:hover::before {
+            transform: rotate(2.6deg) translate3d(3px, 2px, 0);
+        }
+        .dossier-stack:hover > .dossier-paper {
+            transform: translateY(-3px) rotate(-0.35deg);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.98),
+                0 4px 12px rgba(12, 33, 41, 0.07),
+                0 26px 52px -20px rgba(12, 33, 41, 0.26);
+        }
+    }
+
+    .dossier-stack > * {
+        position: relative;
+        z-index: 1;
+    }
+
+    /* Sapuan warna kertas artistik halus (kuningan + verdigris + terracotta) — tanpa neon */
+    .hakku-ambient-wash {
+        position: relative;
+        isolation: isolate;
+    }
+
+    .hakku-ambient-wash::before {
+        content: '';
+        position: absolute;
+        inset: -3rem 0 auto 0;
+        height: 40rem;
+        pointer-events: none;
+        z-index: -1;
+        background:
+            radial-gradient(ellipse 46% 38% at 14% 22%, rgba(217, 180, 91, 0.16) 0%, transparent 72%),
+            radial-gradient(ellipse 42% 36% at 84% 18%, rgba(45, 110, 100, 0.12) 0%, transparent 70%),
+            radial-gradient(ellipse 36% 28% at 62% 72%, rgba(184, 82, 59, 0.08) 0%, transparent 70%);
+    }
+
+    /* Grid drafting arsip sangat halus untuk hero */
+    .hakku-drafting-grid {
+        background-image:
+            linear-gradient(to right, rgba(21, 40, 48, 0.035) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(21, 40, 48, 0.035) 1px, transparent 1px);
+        background-size: 40px 40px;
+        mask-image: radial-gradient(ellipse 85% 80% at 50% 35%, #000 35%, transparent 100%);
+        -webkit-mask-image: radial-gradient(ellipse 85% 80% at 50% 35%, #000 35%, transparent 100%);
+    }
+
+    /* Segel lilin burgundy artistik (pendamping segel kuningan) */
+    .wax-seal-burgundy {
+        background: radial-gradient(circle at 32% 28%, #A2414A 0%, #7D2E35 58%, #541B21 100%);
+        box-shadow:
+            inset 0 0 0 2px rgba(240, 212, 138, 0.34),
+            inset 0 2px 6px rgba(255, 220, 220, 0.2),
+            0 8px 18px -6px rgba(84, 27, 33, 0.5);
+    }
+
+    /* Tanda sudut registrasi arsip ala percetakan fine-press */
+    .corner-ticks {
+        position: relative;
+    }
+
+    .corner-ticks::before,
+    .corner-ticks::after {
+        content: '';
+        position: absolute;
+        width: 12px;
+        height: 12px;
+        pointer-events: none;
+        border-color: rgba(169, 126, 34, 0.48);
+    }
+
+    .corner-ticks::before {
+        top: -5px;
+        left: -5px;
+        border-top: 1.5px solid rgba(169, 126, 34, 0.55);
+        border-left: 1.5px solid rgba(169, 126, 34, 0.55);
+    }
+
+    .corner-ticks::after {
+        bottom: -5px;
+        right: -5px;
+        border-bottom: 1.5px solid rgba(169, 126, 34, 0.55);
+        border-right: 1.5px solid rgba(169, 126, 34, 0.55);
+    }
+
+    @media (max-width: 639px) {
+        .corner-ticks::before,
+        .corner-ticks::after {
+            display: none;
+        }
+    }
+
+    /* Garis bawah tautan editorial (transform scaleX saja) */
+    .hakku-link-underline {
+        position: relative;
+    }
+
+    .hakku-link-underline::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -2px;
+        height: 1px;
+        background-color: currentColor;
+        transform-origin: left center;
+        transform: scaleX(0);
+        transition: transform var(--hakku-dur-240) var(--hakku-ease-standard);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        .hakku-link-underline:hover::after,
+        .hakku-link-underline:focus-visible::after {
+            transform: scaleX(1);
+        }
+    }
+
+    /* Spotlight halus pada kartu unggulan (mouse desktop saja) */
+    .hakku-spotlight {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .hakku-spotlight::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0;
+        background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), rgba(217, 180, 91, 0.14), transparent 65%);
+        transition: opacity var(--hakku-dur-240) var(--hakku-ease-standard);
+        z-index: 0;
+    }
+
+    .hakku-spotlight > * {
+        position: relative;
+        z-index: 1;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        .hakku-spotlight:hover::before {
+            opacity: 1;
+        }
+    }
+
+    /* Trust marquee editorial lambat (WCAG pause button + hover pause) */
+    .hakku-marquee-viewport {
+        overflow: hidden;
+        mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+        -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+    }
+
+    .hakku-marquee-track {
+        display: flex;
+        width: max-content;
+        gap: 2.25rem;
+        transform: translate3d(0, 0, 0);
+    }
+
+    .hakku-marquee-track[data-paused="true"] {
+        animation-play-state: paused !important;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        .hakku-marquee-viewport:hover .hakku-marquee-track {
+            animation-play-state: paused;
+        }
+    }
+
+    /* Scroll-reveal: default statis terlihat 100% agar tidak pernah tersembunyi */
+    .hakku-scroll-reveal {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+
+    .hakku-scroll-reveal.is-waiting {
+        opacity: 0.01;
+        transform: translate3d(0, 26px, 0) scale(0.985);
+    }
+
+    .hakku-scroll-reveal.is-revealed {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+        transition:
+            opacity 640ms var(--hakku-ease-entrance),
+            transform 640ms var(--hakku-ease-entrance);
+    }
+
+    /* Float sangat halus khusus kartu hero showcase */
+    .hakku-gentle-float {
+        transform: translate3d(0, 0, 0);
+    }
+
+    /* Garis progres baca kuningan di tepi paling atas layar */
+    .hakku-scroll-progress {
+        position: fixed;
+        inset: 0 0 auto 0;
+        height: 2.5px;
+        z-index: 60;
+        pointer-events: none;
+        transform-origin: left center;
+        transform: scaleX(0);
+        background: linear-gradient(90deg, #2D6E64 0%, #D9B45B 55%, #B8523B 100%);
+    }
+
+    /* Ambient watercolor orbs (pure radial-gradient tanpa expensive blur filter — 60fps di ponsel!) */
+    .hakku-orb {
+        opacity: 0.9;
+    }
+
+    .hakku-orb-brass {
+        background: radial-gradient(circle, rgba(217, 180, 91, 0.24) 0%, rgba(217, 180, 91, 0.08) 42%, rgba(217, 180, 91, 0) 72%);
+    }
+
+    .hakku-orb-verdigris {
+        background: radial-gradient(circle, rgba(45, 110, 100, 0.2) 0%, rgba(45, 110, 100, 0.06) 42%, rgba(45, 110, 100, 0) 72%);
+    }
+
+    .hakku-orb-terracotta {
+        background: radial-gradient(circle, rgba(184, 82, 59, 0.16) 0%, rgba(184, 82, 59, 0.05) 40%, rgba(184, 82, 59, 0) 72%);
+    }
+
+    /* Guilloche rosette raksasa berputar pelan */
+    .hakku-guilloche-spin {
+        transform-origin: center;
+    }
+
+    /* Kilau diagonal emas lembut pada kartu hero ink gelap (.surface-l3) */
+    .surface-l3-sheen::after {
+        content: '';
+        position: absolute;
+        inset: -20%;
+        pointer-events: none;
+        z-index: 0;
+        background: linear-gradient(115deg, transparent 36%, rgba(240, 212, 138, 0.14) 48%, rgba(255, 253, 246, 0.18) 50%, rgba(240, 212, 138, 0.08) 54%, transparent 66%);
+        transform: translate3d(-110%, 0, 0);
+        opacity: 0;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        .surface-l3-sheen:hover::after {
+            opacity: 1;
+            transform: translate3d(110%, 0, 0);
+            transition: transform 900ms var(--hakku-ease-standard), opacity 300ms var(--hakku-ease-standard);
+        }
+    }
+
+    /* Masked letterpress headline reveal (wowzer entrance) */
+    .hakku-headline-reveal {
+        clip-path: inset(0 0 0 0);
+        transform: translate3d(0, 0, 0);
+    }
+
+    /* Cincin orbit dashed di sekeliling segel utama */
+    .hakku-seal-orbit {
+        position: relative;
+    }
+
+    .hakku-seal-orbit::before {
+        content: '';
+        position: absolute;
+        inset: -6px;
+        border-radius: 999px;
+        border: 1px dashed rgba(169, 126, 34, 0.52);
+        pointer-events: none;
+    }
+
+    /* Ayunan lembut timbangan keadilan (Ruang Dasar Hukum) */
+    .hakku-scales-beam {
+        transform-box: fill-box;
+        transform-origin: center;
+        transform: rotate(0deg);
+    }
+
+    .hakku-scales-pan {
+        transform-box: fill-box;
+        transform-origin: top center;
+        transform: translateY(0);
+    }
+
+    /* Partikel debu emas / ornamen arsip mengambang pelan di background */
+    .hakku-mote {
+        transform: translate3d(0, 0, 0);
+        opacity: 0.35;
+    }
+
+    /* Transisi halus panah & counter-rotate cincin luar arsip hukum */
+    .hakku-guilloche-reverse {
+        transform-origin: center;
     }
 
     /* U6 — Segel kuningan bundar motif stempel dokumen ("ditekan") */
@@ -249,7 +654,14 @@
             filter var(--hakku-dur-120) var(--hakku-ease-standard);
     }
 
-    g:hover > .hakku-bar-grow,
+    @media (hover: hover) and (pointer: fine) {
+        g:hover > .hakku-bar-grow {
+            transform: translateY(-2px);
+            opacity: 1;
+            filter: brightness(1.08);
+        }
+    }
+
     g:focus-visible > .hakku-bar-grow,
     g:focus > .hakku-bar-grow {
         transform: translateY(-2px);
@@ -278,11 +690,11 @@
         pointer-events: none;
     }
 
-    /* H18.8 — Active feedback + fade edge scroll horizontal + short viewport auth */
+    /* H18.8 — Active feedback + fade edge scroll horizontal (kanan saja agar item pertama tajam) */
     .hakku-scroll-fade {
         position: relative;
-        -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 20px), transparent 100%);
-        mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 20px), transparent 100%);
+        -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 28px), transparent 100%);
+        mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 28px), transparent 100%);
     }
 
     .hakku-progress-ring {
@@ -373,7 +785,7 @@
     }
 
     .hakku-progress-ring-arc {
-        animation: hakkuRingDraw var(--hakku-dur-700) var(--hakku-ease-entrance) backwards;
+        animation: hakkuRingFade var(--hakku-dur-420) var(--hakku-ease-standard) none;
     }
 
     .hakku-skeleton-bar::after {
@@ -387,16 +799,283 @@
     .surface-l3-ambient::before {
         animation: hakkuAmbientDrift 20s var(--hakku-ease-standard) 1 both;
     }
+
+    .hakku-marquee-track {
+        animation: hakkuMarqueeScroll 38s linear infinite;
+    }
+
+    .hakku-gentle-float {
+        animation: hakkuGentleFloat 6.5s ease-in-out infinite;
+    }
+
+    .hakku-guilloche-spin {
+        animation: hakkuSlowSpin 96s linear infinite;
+    }
+
+    .hakku-guilloche-reverse {
+        animation: hakkuSlowSpinReverse 120s linear infinite;
+    }
+
+    .hakku-scales-beam {
+        animation: hakkuScalesSway 7.5s ease-in-out infinite;
+    }
+
+    .hakku-scales-pan-left {
+        animation: hakkuPanLeft 7.5s ease-in-out infinite;
+    }
+
+    .hakku-scales-pan-right {
+        animation: hakkuPanRight 7.5s ease-in-out infinite;
+    }
+
+    .hakku-mote-a {
+        animation: hakkuMoteFloatA 9s ease-in-out infinite;
+    }
+
+    .hakku-mote-b {
+        animation: hakkuMoteFloatB 12s ease-in-out infinite;
+    }
+
+    .hakku-mote-c {
+        animation: hakkuMoteFloatA 14s ease-in-out infinite reverse;
+    }
+
+    .hakku-seal-orbit::before {
+        animation: hakkuSlowSpin 28s linear infinite;
+    }
+
+    .hakku-orb-brass {
+        animation: hakkuOrbDriftA 18s ease-in-out infinite;
+    }
+
+    .hakku-orb-verdigris {
+        animation: hakkuOrbDriftB 22s ease-in-out infinite;
+    }
+
+    .hakku-orb-terracotta {
+        animation: hakkuOrbDriftA 25s ease-in-out infinite reverse;
+    }
+
+    .hakku-headline-reveal {
+        animation: hakkuHeadlineMask 780ms var(--hakku-ease-entrance) backwards;
+    }
+
+    .surface-l3-sheen::after {
+        animation: hakkuSheenPass 1800ms var(--hakku-ease-standard) 450ms 1 both;
+    }
+
+    @supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+        .hakku-scroll-progress {
+            animation: hakkuScrollScale linear both;
+            animation-timeline: scroll(root block);
+            animation-range: 0% 100%;
+        }
+    }
+
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+        .hakku-scroll-reveal-native {
+            animation: hakkuScrollEntry auto linear both;
+            animation-timeline: view();
+            animation-range: entry 0% entry 72%;
+        }
+
+        .hakku-parallax-slow {
+            animation: hakkuParallaxSoft linear both;
+            animation-timeline: view();
+            animation-range: cover 0% cover 100%;
+        }
+    }
+}
+
+@keyframes hakkuVtOut {
+    from {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+    to {
+        opacity: 0;
+        transform: translate3d(-12px, 0, 0);
+    }
+}
+
+@keyframes hakkuVtIn {
+    from {
+        opacity: 0;
+        transform: translate3d(16px, 0, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes hakkuScrollScale {
+    from {
+        transform: scaleX(0);
+    }
+    to {
+        transform: scaleX(1);
+    }
+}
+
+@keyframes hakkuParallaxSoft {
+    from {
+        transform: translate3d(0, -18px, 0);
+    }
+    to {
+        transform: translate3d(0, 24px, 0);
+    }
+}
+
+@keyframes hakkuSlowSpin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes hakkuSlowSpinReverse {
+    from {
+        transform: rotate(360deg);
+    }
+    to {
+        transform: rotate(0deg);
+    }
+}
+
+@keyframes hakkuScalesSway {
+    0%, 100% {
+        transform: rotate(-3.2deg);
+    }
+    50% {
+        transform: rotate(3.2deg);
+    }
+}
+
+@keyframes hakkuPanLeft {
+    0%, 100% {
+        transform: translateY(-2.5px);
+    }
+    50% {
+        transform: translateY(2.5px);
+    }
+}
+
+@keyframes hakkuPanRight {
+    0%, 100% {
+        transform: translateY(2.5px);
+    }
+    50% {
+        transform: translateY(-2.5px);
+    }
+}
+
+@keyframes hakkuMoteFloatA {
+    0%, 100% {
+        transform: translate3d(0, 0, 0);
+        opacity: 0.25;
+    }
+    50% {
+        transform: translate3d(6px, -14px, 0);
+        opacity: 0.6;
+    }
+}
+
+@keyframes hakkuMoteFloatB {
+    0%, 100% {
+        transform: translate3d(0, 0, 0);
+        opacity: 0.2;
+    }
+    50% {
+        transform: translate3d(-8px, -18px, 0);
+        opacity: 0.55;
+    }
+}
+
+@keyframes hakkuOrbDriftA {
+    0%, 100% {
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    50% {
+        transform: translate3d(32px, 24px, 0) scale(1.08);
+    }
+}
+
+@keyframes hakkuOrbDriftB {
+    0%, 100% {
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    50% {
+        transform: translate3d(-28px, 18px, 0) scale(1.06);
+    }
+}
+
+@keyframes hakkuHeadlineMask {
+    from {
+        opacity: 0;
+        clip-path: inset(0 0 100% 0);
+        transform: translate3d(0, 18px, 0);
+    }
+    to {
+        opacity: 1;
+        clip-path: inset(0 0 0 0);
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes hakkuSheenPass {
+    0% {
+        opacity: 0;
+        transform: translate3d(-110%, 0, 0);
+    }
+    25% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+        transform: translate3d(110%, 0, 0);
+    }
 }
 
 @keyframes hakkuFadeUp {
     from {
         opacity: 0.01;
-        transform: translateY(6px);
+        transform: translate3d(0, 16px, 0) scale(0.985);
     }
     to {
         opacity: 1;
-        transform: translateY(0);
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+@keyframes hakkuScrollEntry {
+    from {
+        opacity: 0.25;
+        transform: translate3d(0, 22px, 0) scale(0.985);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+@keyframes hakkuMarqueeScroll {
+    from {
+        transform: translate3d(0, 0, 0);
+    }
+    to {
+        transform: translate3d(-50%, 0, 0);
+    }
+}
+
+@keyframes hakkuGentleFloat {
+    0%, 100% {
+        transform: translate3d(0, 0, 0);
+    }
+    50% {
+        transform: translate3d(0, -6px, 0);
     }
 }
 
@@ -477,10 +1156,9 @@
     }
 }
 
-@keyframes hakkuRingDraw {
+@keyframes hakkuRingFade {
     from {
-        opacity: 0.4;
-        stroke-dashoffset: 100;
+        opacity: 0.45;
     }
     to {
         opacity: 1;
@@ -519,6 +1197,30 @@
 
 [x-cloak] {
     display: none !important;
+}
+
+/* Collapsible desktop sidebar transition & icon-rail tooltip */
+.hakku-sidebar-desktop {
+    transition: width var(--hakku-dur-240) var(--hakku-ease-standard);
+}
+
+.hakku-main-desktop {
+    transition: padding-left var(--hakku-dur-240) var(--hakku-ease-standard);
+}
+
+.hakku-rail-tooltip {
+    opacity: 0;
+    transform: translateX(-4px);
+    pointer-events: none;
+    transition:
+        opacity var(--hakku-dur-120) var(--hakku-ease-standard),
+        transform var(--hakku-dur-120) var(--hakku-ease-standard);
+}
+
+.hakku-nav-link:hover .hakku-rail-tooltip,
+.hakku-nav-link:focus-visible .hakku-rail-tooltip {
+    opacity: 1;
+    transform: translateX(0);
 }
 
 /* Custom warm scrollbar */
@@ -571,6 +1273,43 @@
 
     .hakku-rail-active::after,
     .hakku-skeleton-bar::after {
+        animation: none !important;
+        opacity: 0 !important;
+    }
+
+    .hakku-marquee-track,
+    .hakku-gentle-float,
+    .hakku-orb-brass,
+    .hakku-orb-verdigris,
+    .hakku-orb-terracotta,
+    .hakku-parallax-slow {
+        animation: none !important;
+        transform: none !important;
+    }
+
+    .hakku-guilloche-spin,
+    .hakku-guilloche-reverse,
+    .hakku-seal-orbit::before,
+    .hakku-scales-beam,
+    .hakku-scales-pan-left,
+    .hakku-scales-pan-right,
+    .hakku-mote-a,
+    .hakku-mote-b,
+    .hakku-mote-c {
+        animation: none !important;
+        transform: none !important;
+    }
+
+    .hakku-scroll-reveal-native,
+    .hakku-headline-reveal {
+        animation: none !important;
+        transform: none !important;
+        clip-path: none !important;
+        opacity: 1 !important;
+    }
+
+    .surface-l3-sheen::after,
+    .hakku-scroll-progress {
         animation: none !important;
         opacity: 0 !important;
     }

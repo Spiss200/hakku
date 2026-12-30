@@ -3,6 +3,31 @@
     <x-slot name="pageTitle">Surat terkirim</x-slot>
     <x-slot name="pageSubtitle">Daftar surat yang tercatat keluar di mode simulasi beserta status balasannya.</x-slot>
 
+    {{-- Ringkasan singkat surat terkirim --}}
+    @php
+        $waitingInbox = $messages->where('reply_status', 'waiting')->count();
+        $refundedInbox = $messages->where('reply_status', 'refunded')->count();
+        $rejectedInbox = $messages->where('reply_status', 'rejected')->count();
+    @endphp
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 mb-5">
+        <div class="surface-l1 surface-l1-hover hakku-reveal px-3.5 py-3 sm:px-4 sm:py-3.5 min-w-0" style="animation-delay: 0ms;">
+            <p class="text-label uppercase text-ink3">Total terkirim</p>
+            <p class="font-mono text-lg sm:text-xl font-semibold text-ink tabular-nums mt-1">{{ $totalCount }}</p>
+        </div>
+        <div class="surface-l1 surface-l1-hover hakku-reveal px-3.5 py-3 sm:px-4 sm:py-3.5 min-w-0" style="animation-delay: 50ms;">
+            <p class="text-label uppercase text-brass">Menunggu balasan</p>
+            <p class="font-mono text-lg sm:text-xl font-semibold text-brass tabular-nums mt-1">{{ $waitingInbox }}</p>
+        </div>
+        <div class="surface-l1 surface-l1-hover hakku-reveal px-3.5 py-3 sm:px-4 sm:py-3.5 min-w-0" style="animation-delay: 100ms;">
+            <p class="text-label uppercase text-verdigris">Dana kembali</p>
+            <p class="font-mono text-lg sm:text-xl font-semibold text-verdigris tabular-nums mt-1">{{ $refundedInbox }}</p>
+        </div>
+        <div class="surface-l1 surface-l1-hover hakku-reveal px-3.5 py-3 sm:px-4 sm:py-3.5 min-w-0" style="animation-delay: 150ms;">
+            <p class="text-label uppercase text-burgundy">Ditolak</p>
+            <p class="font-mono text-lg sm:text-xl font-semibold {{ $rejectedInbox > 0 ? 'text-burgundy' : 'text-ink' }} tabular-nums mt-1">{{ $rejectedInbox }}</p>
+        </div>
+    </div>
+
     {{-- Banner SIMULASI --}}
     <div class="mb-5 p-4 rounded-hakku bg-amber/10 border border-amber/35 text-sm text-ink flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <p>
@@ -51,7 +76,7 @@
                         default => 'bg-brass3/40 text-brassInk border-brass/35',
                     };
                 @endphp
-                <article class="surface-l1 p-5 border-l-[3px] {{ ($slaDue && $slaDue->isPast() && $msg->reply_status === 'waiting') ? 'border-l-red' : 'border-l-brass/60' }} hover:border-brass/50 transition-colors duration-150 space-y-3">
+                <article class="surface-l1 surface-l1-hover p-5 sm:p-6 space-y-3.5">
                     <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-3">
                         <div class="min-w-0 space-y-1">
                             <div class="flex flex-wrap items-center gap-2">

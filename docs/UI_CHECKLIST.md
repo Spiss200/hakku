@@ -21,7 +21,7 @@
 - [ ] Di desktop (`>= 1024px`), tabel memakai kepadatan rapat (`density-compact`, kontrol 32px) dengan header `thead` lengket (sticky) dan angka nominal/tanggal sejajar (`tabular-nums`).
 - [ ] Di ponsel (**320 / 360 / 390px**), setiap item tampil sebagai **kartu ResourceList** 5 baris:
   - [ ] Baris 1: ikon jenis berkas (20px) + judul masalah 15px semibold **maks. 2 baris** (`line-clamp-2`, bukan terpotong 1 baris).
-  - [ ] Baris 2: nomor kasus (`Courier Prime` 11px) · nama pihak.
+  - [ ] Baris 2: nomor kasus (`IBM Plex Mono` 11px) · nama pihak.
   - [ ] Baris 3: rail progres mini 7 tahap + label `"Tahap {n} dari 7"`.
   - [ ] Baris 4: chip tenggat berikon jam (`"Lewat {n} hari"` / `"Sisa {n} hari"` + tanggal) dan teks `"(Sudah lewat)"` bila lewat.
   - [ ] Baris 5: nominal (`tabular-nums`, kiri) + **tombol aksi eksplisit** terlihat (`"Tinjau"`, `"Setujui"`, `"Lengkapi bukti"`, `"Buka"`) di kanan.
@@ -30,7 +30,7 @@
 
 ## 3. Detail Masalah (`/kasus/{caseNumber}`)
 - [ ] Rail progres horizontal **7 tahap** tampil di atas; tahap aktif ditonjolkan dengan warna ink gelap & angka kuningan, tahap selesai bertanda centang hijau.
-- [ ] Header menampilkan maksimal **2 badge** (status + tahap), judul Bitter dengan letterpress halus, dan 1 tombol aksi utama.
+- [ ] Header menampilkan maksimal **2 badge** (status + tahap), judul Newsreader dengan letterpress halus, dan 1 tombol aksi utama.
 - [ ] Pada surat yang lulus pemeriksaan, **segel kuningan** bundar tampil bersama `"Sudah dicek — aman dikirim"`.
 - [ ] Di ponsel (`< 768px`), aksi utama menempel di bawah layar tanpa menutupi isi terakhir.
 - [ ] Modal **Setujui & Kirim**: tombol kirim tetap nonaktif sampai checkbox *"Saya sudah membaca surat ini. AI yang menyusun, saya yang menyetujui dan mengirim."* dicentang.
@@ -40,7 +40,7 @@
 - [ ] **320px / 360px / 768px / 1280px**: tidak ada overflow horizontal pada landing maupun form auth.
 - [ ] Desktop (`>= 1024px`): layout **dua panel** — kiri ink gelap (brand HAKKU, segel kuningan, kalimat nilai, 3 langkah), kanan kartu kertas untuk form.
 - [ ] Mobile (`320/360/390px`): panel ink menjadi header ringkas di atas, form satu kolom rapi.
-- [ ] Judul memakai font display Bitter, label small-caps jelas, input tinggi `>= 46px` (`font-size >= 16px` di ponsel), tombol utama berwarna kuningan (`bg-brass2`).
+- [ ] Judul memakai font display Newsreader, label small-caps jelas, input tinggi `>= 46px` (`font-size >= 16px` di ponsel), tombol utama berwarna kuningan (`bg-brass2`).
 - [ ] Semua label tetap Bahasa Indonesia (tanpa sisa label Inggris).
 - [ ] Favicon SVG/PNG, `apple-touch-icon`, `manifest.webmanifest`, dan judul tab `{Halaman} — HAKKU` tampil benar di browser.
 
@@ -75,3 +75,9 @@
 - [ ] **Dashboard `/dashboard`**: bawah kartu hero `"Uang kembali"` 2 kolom bersih; sparkline bergradasi kuningan tipis (tetap jujur `"belum ada tren pembanding"` bila `< 2` minggu); badge tenggat 1 baris + tanggal di sampingnya; KPI mobile 2 kolom (`Sedang berjalan` + `Batas ≤ 3 hari`) lalu `Surat siap kirim` penuh dengan **progress ring SVG**; preview 1–2 baris `"Riwayat kerja AI terbaru"` beserta waktu nyata.
 - [ ] **Detail kasus (`/kasus/{caseNumber}`)**: 5 kartu menu (grid 2 kolom desktop, 1 kolom mobile) berikon garis `stroke 1.6` + badge data nyata; `"Lihat detail teknis"` tampil lebih kalem/sekunder tapi tetap bisa dibuka; stepper tidak terpotong `"N..."`.
 - [ ] **Landing, login, sidebar drawer, footer**: landing punya 1 kartu pratinjau di above-the-fold + navbar sticky frosted + garis vertikal penghubung `1→2→3`; login ringkas di viewport pendek `<700px` tinggi, toggle lihat sandi di 4 halaman auth, tombol `"Isi akun demo"` mengisi `demo@hakku.test`; sidebar drawer mobile slide-in + backdrop blur; footer 1 baris + ikon `ⓘ` yang bisa dibuka.
+
+## 8. Pemeriksaan Peramban Nyata & Audit Desain (H19)
+- [ ] **Skill auditor & overrides**: `.agents/skills/design-audit/` terpasang berdampingan dengan `hakku-ui`, dibatasi `.agents/skills/design-audit/OVERRIDES.md`, dan hasil audit tertulis di `docs/DESIGN_AUDIT.md`.
+- [ ] **Playwright Chromium nyata (`npm run test:e2e`)**: LULUS pada 5 halaman (`welcome`, `login`, `dashboard`, `cases/index`, `cases/show`) di lebar **320, 360, 390, 768, 1280** dan viewport pendek **390x640** tanpa overflow horizontal, elipsis label status/tenggat, overlap interaktif, target sentuh `<44px` (`<=390px`), atau kontras ink `<AA`.
+- [ ] **Screenshot 30 berkas**: tersimpan di `docs/screenshots/{halaman}-{lebar}.png` untuk tinjauan manusia akhir.
+- [ ] **Platform mobile & transisi eksplisit**: `viewport-fit=cover` + `env(safe-area-inset-bottom)` aktif (zoom tetap bebas), `touch-action: manipulation`, hover transform terbungkus `@media (hover: hover) and (pointer: fine)`, tanpa `transition-all` atau `ease-in` exit.

@@ -3,6 +3,9 @@ import forms from '@tailwindcss/forms';
 
 /** @type {import('tailwindcss').Config} */
 export default {
+    future: {
+        hoverOnlyWhenSupported: true,
+    },
     content: [
         './vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php',
         './storage/framework/views/*.php',
@@ -34,6 +37,12 @@ export default {
                 indigo: '#2F54C9',
                 amber: '#B26A05',
                 plum: '#8E4585',
+                // Aksen artistik editorial (selaras kertas hangat, ink teal, & kuningan)
+                terracotta: '#B8523B',
+                verdigris: '#2D6E64',
+                burgundy: '#7D2E35',
+                parchment: '#EAE0C8',
+                'ink-blue': '#365578',
                 // H17.2 — Token fungsional (adopsi Primer; memetakan palet yang sudah ada)
                 fg: {
                     default: '#152830',
@@ -70,9 +79,9 @@ export default {
                 },
             },
             fontFamily: {
-                display: ['Bitter', 'Zilla Slab', 'Roboto Slab', 'Georgia', 'serif'],
-                sans: ['Public Sans', 'IBM Plex Sans', 'system-ui', 'sans-serif'],
-                mono: ['Courier Prime', 'IBM Plex Mono', 'Courier New', 'monospace'],
+                display: ['Newsreader', 'Source Serif 4', 'Georgia', 'serif'],
+                sans: ['IBM Plex Sans', 'system-ui', '-apple-system', 'sans-serif'],
+                mono: ['IBM Plex Mono', 'ui-monospace', 'Courier New', 'monospace'],
             },
             fontSize: {
                 display: ['3.5rem', { lineHeight: '1.05', letterSpacing: '-0.02em', fontWeight: '600' }],

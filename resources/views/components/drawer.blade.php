@@ -24,7 +24,7 @@
             x-transition:enter="transform transition ease-out duration-200"
             x-transition:enter-start="translate-x-full"
             x-transition:enter-end="translate-x-0"
-            x-transition:leave="transform transition ease-in duration-150"
+            x-transition:leave="transform transition ease-hakku-exit duration-150"
             x-transition:leave-start="translate-x-0"
             x-transition:leave-end="translate-x-full"
             class="w-screen max-w-2xl bg-card border-l border-line shadow-lift flex flex-col"

@@ -26,3 +26,6 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 .~lock.*#
+/database/e2e.sqlite
+/test-results
+/playwright-report
