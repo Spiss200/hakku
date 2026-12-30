@@ -80,4 +80,20 @@ class H19DesignAuditTest extends TestCase
         $this->assertStringContainsString('Nominal Rp', $dashboard);
         $this->assertStringNotContainsString('border-l-[3px]', $statCard);
     }
+
+    public function test_landing_showcase_marquee_pause_and_artistic_palette_exist(): void
+    {
+        $tw = (string) file_get_contents(base_path('tailwind.config.js'));
+        $this->assertStringContainsString('terracotta', $tw);
+        $this->assertStringContainsString('verdigris', $tw);
+        $this->assertStringContainsString('burgundy', $tw);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Simulasi interaktif')
+            ->assertSee('Penjelajah dasar hukum')
+            ->assertSee('Bukan sekadar obrolan AI biasa')
+            ->assertSee('Yang sering ditanyakan')
+            ->assertSee('Jeda pita teks berjalan');
+    }
 }

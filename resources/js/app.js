@@ -83,6 +83,46 @@ Alpine.data('hakkuDraftProgress', () => ({
     },
 }));
 
+// Pointer spotlight halus pada kartu (khusus pointer presisi / desktop)
+Alpine.data('hakkuSpotlight', () => ({
+    onMove(event) {
+        if (!window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+        const rect = this.$el.getBoundingClientRect();
+        this.$el.style.setProperty('--mx', `${Math.round(event.clientX - rect.left)}px`);
+        this.$el.style.setProperty('--my', `${Math.round(event.clientY - rect.top)}px`);
+    },
+}));
+
 window.Alpine = Alpine;
 
 Alpine.start();
+
+// Progressive scroll-reveal fallback untuk browser tanpa CSS view() timeline
+(() => {
+    const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced || !('IntersectionObserver' in window)) return;
+
+    const nodes = document.querySelectorAll('.hakku-scroll-reveal');
+    if (nodes.length === 0) return;
+
+    const observer = new IntersectionObserver(
+        (entries) => {
+            for (const entry of entries) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.remove('is-waiting');
+                    entry.target.classList.add('is-revealed');
+                    observer.unobserve(entry.target);
+                }
+            }
+        },
+        { threshold: 0.12, rootMargin: '0px 0px -32px 0px' }
+    );
+
+    nodes.forEach((node) => {
+        const rect = node.getBoundingClientRect();
+        if (rect.top > window.innerHeight * 0.92) {
+            node.classList.add('is-waiting');
+            observer.observe(node);
+        }
+    });
+})();

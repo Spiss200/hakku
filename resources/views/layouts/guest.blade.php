@@ -16,7 +16,7 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="font-sans bg-paper text-ink antialiased overflow-x-hidden">
-        <div class="min-h-screen flex flex-col justify-between">
+        <div class="min-h-screen flex flex-col justify-between hakku-ambient-wash">
             <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-10 flex items-center">
                 <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-bento lg:gap-6 items-stretch">
                     {{-- Panel kiri: ink gelap sama tinggi dengan form kanan (archival frame + watermark H) --}}

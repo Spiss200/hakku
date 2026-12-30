@@ -8,16 +8,16 @@
         $totalProofsCorpus = collect($rulePacks)->sum(fn ($p): int => count($p['required_proofs'] ?? []));
     @endphp
     <div class="grid grid-cols-3 gap-3 mb-5">
-        <div class="surface-l1 px-4 py-3.5">
-            <p class="text-label uppercase text-ink3">Jenis masalah</p>
+        <div class="surface-l1 surface-l1-hover hakku-reveal px-4 py-3.5" style="animation-delay: 0ms;">
+            <p class="text-label uppercase text-verdigris">Jenis masalah</p>
             <p class="font-mono text-xl font-semibold text-ink tabular-nums mt-1">{{ count($rulePacks) }}</p>
         </div>
-        <div class="surface-l1 px-4 py-3.5">
-            <p class="text-label uppercase text-ink3">Total aturan</p>
+        <div class="surface-l1 surface-l1-hover hakku-reveal px-4 py-3.5" style="animation-delay: 60ms;">
+            <p class="text-label uppercase text-ink-blue">Total aturan</p>
             <p class="font-mono text-xl font-semibold text-ink tabular-nums mt-1">{{ $totalRulesCorpus }}</p>
         </div>
-        <div class="surface-l1 px-4 py-3.5">
-            <p class="text-label uppercase text-ink3">Bukti wajib</p>
+        <div class="surface-l1 surface-l1-hover hakku-reveal px-4 py-3.5" style="animation-delay: 120ms;">
+            <p class="text-label uppercase text-terracotta">Bukti wajib</p>
             <p class="font-mono text-xl font-semibold text-ink tabular-nums mt-1">{{ $totalProofsCorpus }}</p>
         </div>
     </div>

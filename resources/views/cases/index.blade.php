@@ -45,21 +45,21 @@
                 ->count();
         @endphp
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <div class="surface-l1 px-4 py-3.5">
+            <div class="surface-l1 surface-l1-hover hakku-reveal px-4 py-3.5" style="animation-delay: 0ms;">
                 <p class="text-label uppercase text-fg-subtle">Total berkas</p>
                 <p class="font-mono text-xl font-semibold text-fg-default tabular-nums mt-1">{{ $cases->count() }}</p>
             </div>
-            <div class="surface-l1 px-4 py-3.5">
-                <p class="text-label uppercase text-fg-subtle">Nilai diajukan</p>
+            <div class="surface-l1 surface-l1-hover hakku-reveal px-4 py-3.5" style="animation-delay: 50ms;">
+                <p class="text-label uppercase text-verdigris">Nilai diajukan</p>
                 <p class="font-mono text-xl font-semibold text-fg-default tabular-nums mt-1">Rp{{ number_format($totalAmountIdx, 0, ',', '.') }}</p>
             </div>
-            <div class="surface-l1 px-4 py-3.5">
-                <p class="text-label uppercase text-fg-subtle">Perlu setuju</p>
+            <div class="surface-l1 surface-l1-hover hakku-reveal px-4 py-3.5" style="animation-delay: 100ms;">
+                <p class="text-label uppercase text-brass">Perlu setuju</p>
                 <p class="font-mono text-xl font-semibold text-brass tabular-nums mt-1">{{ $approvalIdxCount }}</p>
             </div>
-            <div class="surface-l1 px-4 py-3.5">
-                <p class="text-label uppercase text-fg-subtle">Melewati batas</p>
-                <p class="font-mono text-xl font-semibold {{ $overdueIdxCount > 0 ? 'text-danger-fg' : 'text-fg-default' }} tabular-nums mt-1">{{ $overdueIdxCount }}</p>
+            <div class="surface-l1 surface-l1-hover hakku-reveal px-4 py-3.5" style="animation-delay: 150ms;">
+                <p class="text-label uppercase text-burgundy">Melewati batas</p>
+                <p class="font-mono text-xl font-semibold {{ $overdueIdxCount > 0 ? 'text-burgundy' : 'text-fg-default' }} tabular-nums mt-1">{{ $overdueIdxCount }}</p>
             </div>
         </div>
 

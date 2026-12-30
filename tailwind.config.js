@@ -37,6 +37,12 @@ export default {
                 indigo: '#2F54C9',
                 amber: '#B26A05',
                 plum: '#8E4585',
+                // Aksen artistik editorial (selaras kertas hangat, ink teal, & kuningan)
+                terracotta: '#B8523B',
+                verdigris: '#2D6E64',
+                burgundy: '#7D2E35',
+                parchment: '#EAE0C8',
+                'ink-blue': '#365578',
                 // H17.2 — Token fungsional (adopsi Primer; memetakan palet yang sudah ada)
                 fg: {
                     default: '#152830',

@@ -188,6 +188,9 @@ test.describe('H19 Visual & Responsive Browser Audit', () => {
             await page.goto('/');
             await page.waitForLoadState('networkidle');
             await auditPage(page, 'welcome', vp.name, vp.width);
+            if (vp.name === '1280') {
+                await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'welcome-full-1280.png'), fullPage: true });
+            }
 
             await page.goto('/login');
             await page.waitForLoadState('networkidle');

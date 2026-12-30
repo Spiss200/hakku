@@ -10,21 +10,21 @@
         $rejectedInbox = $messages->where('reply_status', 'rejected')->count();
     @endphp
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
-        <div class="surface-l1 px-4 py-3.5">
+        <div class="surface-l1 surface-l1-hover hakku-reveal px-4 py-3.5" style="animation-delay: 0ms;">
             <p class="text-label uppercase text-ink3">Total terkirim</p>
             <p class="font-mono text-xl font-semibold text-ink tabular-nums mt-1">{{ $totalCount }}</p>
         </div>
-        <div class="surface-l1 px-4 py-3.5">
-            <p class="text-label uppercase text-ink3">Menunggu balasan</p>
+        <div class="surface-l1 surface-l1-hover hakku-reveal px-4 py-3.5" style="animation-delay: 50ms;">
+            <p class="text-label uppercase text-brass">Menunggu balasan</p>
             <p class="font-mono text-xl font-semibold text-brass tabular-nums mt-1">{{ $waitingInbox }}</p>
         </div>
-        <div class="surface-l1 px-4 py-3.5">
-            <p class="text-label uppercase text-ink3">Dana kembali</p>
-            <p class="font-mono text-xl font-semibold text-emerald tabular-nums mt-1">{{ $refundedInbox }}</p>
+        <div class="surface-l1 surface-l1-hover hakku-reveal px-4 py-3.5" style="animation-delay: 100ms;">
+            <p class="text-label uppercase text-verdigris">Dana kembali</p>
+            <p class="font-mono text-xl font-semibold text-verdigris tabular-nums mt-1">{{ $refundedInbox }}</p>
         </div>
-        <div class="surface-l1 px-4 py-3.5">
-            <p class="text-label uppercase text-ink3">Ditolak</p>
-            <p class="font-mono text-xl font-semibold {{ $rejectedInbox > 0 ? 'text-red' : 'text-ink' }} tabular-nums mt-1">{{ $rejectedInbox }}</p>
+        <div class="surface-l1 surface-l1-hover hakku-reveal px-4 py-3.5" style="animation-delay: 150ms;">
+            <p class="text-label uppercase text-burgundy">Ditolak</p>
+            <p class="font-mono text-xl font-semibold {{ $rejectedInbox > 0 ? 'text-burgundy' : 'text-ink' }} tabular-nums mt-1">{{ $rejectedInbox }}</p>
         </div>
     </div>
 

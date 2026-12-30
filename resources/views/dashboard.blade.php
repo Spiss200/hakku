@@ -109,13 +109,13 @@
 
             // Palet grafik editorial monokrom tenang (tanpa pelangi AI!)
             $chartMeta = [
-                'need_evidence' => ['label' => 'Bukti', 'full' => 'Bukti belum lengkap', 'color' => '#3D5560'],
-                'drafting' => ['label' => 'Disusun', 'full' => 'Sedang menyusun surat', 'color' => '#264752'],
+                'need_evidence' => ['label' => 'Bukti', 'full' => 'Bukti belum lengkap', 'color' => '#B8523B'],
+                'drafting' => ['label' => 'Disusun', 'full' => 'Sedang menyusun surat', 'color' => '#365578'],
                 'approval' => ['label' => 'Setuju', 'full' => 'Perlu persetujuanmu', 'color' => '#A97E22'],
                 'sent' => ['label' => 'Terkirim', 'full' => 'Terkirim', 'color' => '#123642'],
-                'escalate_ready' => ['label' => 'Naik', 'full' => 'Siap naik tingkat', 'color' => '#7C6231'],
-                'won' => ['label' => 'Kembali', 'full' => 'Selesai — dana kembali', 'color' => '#177E5B'],
-                'lost' => ['label' => 'Tutup', 'full' => 'Ditutup — tidak berhasil', 'color' => '#B03A2E'],
+                'escalate_ready' => ['label' => 'Naik', 'full' => 'Siap naik tingkat', 'color' => '#7D2E35'],
+                'won' => ['label' => 'Kembali', 'full' => 'Selesai — dana kembali', 'color' => '#2D6E64'],
+                'lost' => ['label' => 'Tutup', 'full' => 'Ditutup — tidak berhasil', 'color' => '#6B7F88'],
             ];
             $chartCounts = [];
             $chartAmounts = [];
@@ -162,7 +162,7 @@
                 'won' => 6,
                 'lost' => 7,
             ];
-            $categoryColors = ['#0C2129', '#A97E22', '#264752', '#6B7F88'];
+            $categoryColors = ['#0C2129', '#A97E22', '#2D6E64', '#B8523B'];
             $totalClaimAmt = (int) ($stats['total_claim_amount'] ?? $cases->sum('claim_amount'));
             $approvalWaitingCount = (int) ($statusCounts['approval'] ?? 0);
         @endphp
@@ -388,7 +388,7 @@
                     </div>
 
                     {{-- Panel baru: Sebaran nilai per jenis masalah (100% dari DB) --}}
-                    <div class="surface-l1 surface-l1-hover p-4 sm:p-6 min-w-0 space-y-4">
+                    <div class="surface-l1 surface-l1-hover p-4 sm:p-6 min-w-0 space-y-4 hakku-scroll-reveal">
                         <div class="flex items-start justify-between gap-2">
                             <div>
                                 <p class="text-label uppercase text-ink3">Komposisi</p>
@@ -785,7 +785,7 @@
                     </div>
 
                     {{-- Panel baru: Berkas terbaru & progres (mini ledger table) --}}
-                    <div class="surface-l1 surface-l1-hover overflow-hidden min-w-0">
+                    <div class="surface-l1 surface-l1-hover overflow-hidden min-w-0 hakku-scroll-reveal">
                         <div class="px-4 sm:px-6 py-4 flex items-center justify-between gap-2 border-b border-hairline">
                             <div>
                                 <p class="text-label uppercase text-ink3">Aktivitas berkas</p>
