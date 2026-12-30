@@ -337,4 +337,105 @@ test.describe('H19 Real E2E User Flow & Navigation Safety', () => {
             expect(scrollYReset).toBe(0);
         }
     });
+
+    test('Escalation ladder panel does not overflow or overlap at 320, 390, 768, 1280, and 2560', async ({ page }) => {
+        await loginDemo(page);
+
+        for (const vp of [
+            { width: 320, height: 740 },
+            { width: 390, height: 844 },
+            { width: 768, height: 1024 },
+            { width: 1280, height: 800 },
+            { width: 2560, height: 1080 },
+        ]) {
+            await page.setViewportSize(vp);
+            await page.goto('/kasus/HK-2026-0001', { waitUntil: 'load' });
+            await page.evaluate(() => document.fonts?.ready);
+
+            const details = page.locator('details').filter({ hasText: 'Jalur pengaduan & batas waktu' }).first();
+            const summary = details.locator('summary').first();
+            await summary.scrollIntoViewIfNeeded();
+            const isOpen = await details.getAttribute('open');
+            if (isOpen === null) {
+                await summary.click();
+            }
+
+            const ladder = details.locator('[data-escalation-ladder="true"]');
+            await expect(ladder).toBeVisible();
+            await ladder.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' as ScrollBehavior }));
+            await page.waitForTimeout(150);
+
+            const issues = await page.evaluate(() => {
+                const errs: string[] = [];
+                if (document.documentElement.scrollWidth > window.innerWidth + 1) {
+                    errs.push(`Overflow horizontal halaman: ${document.documentElement.scrollWidth} > ${window.innerWidth}`);
+                }
+
+                const panel = document.querySelector('[data-escalation-ladder="true"]');
+                if (!panel) return ['Panel tangga eskalasi tidak ditemukan'];
+
+                if (panel.scrollWidth > panel.clientWidth + 1) {
+                    errs.push(`Overflow horizontal panel: ${panel.scrollWidth} > ${panel.clientWidth}`);
+                }
+
+                const cards = Array.from(panel.querySelectorAll('[data-ladder-card="true"]'));
+                if (cards.length < 3) {
+                    errs.push(`Jumlah kartu tahap kurang dari 3: ${cards.length}`);
+                }
+
+                const cardRects = cards.map((card, idx) => {
+                    const r = card.getBoundingClientRect();
+                    if (card.scrollWidth > card.clientWidth + 1) {
+                        errs.push(`Kartu ${idx + 1} overflow horizontal: ${card.scrollWidth} > ${card.clientWidth}`);
+                    }
+                    const items = Array.from(card.querySelectorAll('span, p')).map((el) => ({
+                        label: (el.textContent ?? '').trim().slice(0, 32),
+                        rect: el.getBoundingClientRect(),
+                        el,
+                    }));
+                    for (const item of items) {
+                        if (item.rect.right > r.right + 1 || item.rect.left < r.left - 1 || item.rect.bottom > r.bottom + 1) {
+                            errs.push(`Teks keluar kartu ${idx + 1}: "${item.label}"`);
+                        }
+                    }
+                    for (let i = 0; i < items.length; i++) {
+                        for (let j = i + 1; j < items.length; j++) {
+                            const a = items[i];
+                            const b = items[j];
+                            if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+                            const ox = Math.max(0, Math.min(a.rect.right, b.rect.right) - Math.max(a.rect.left, b.rect.left));
+                            const oy = Math.max(0, Math.min(a.rect.bottom, b.rect.bottom) - Math.max(a.rect.top, b.rect.top));
+                            if (ox > 1 && oy > 1) {
+                                errs.push(`Teks bertumpang tindih dalam kartu ${idx + 1}: "${a.label}" vs "${b.label}" (${Math.round(ox)}x${Math.round(oy)}px)`);
+                            }
+                        }
+                    }
+                    return r;
+                });
+
+                for (let i = 0; i < cardRects.length; i++) {
+                    for (let j = i + 1; j < cardRects.length; j++) {
+                        const a = cardRects[i];
+                        const b = cardRects[j];
+                        const ox = Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left));
+                        const oy = Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+                        if (ox > 1 && oy > 1) {
+                            errs.push(`Kartu ${i + 1} bertumpang tindih dengan kartu ${j + 1} (${Math.round(ox)}x${Math.round(oy)}px)`);
+                        }
+                    }
+                }
+
+                return errs;
+            });
+
+            if (vp.width === 390 || vp.width === 1280) {
+                await page.screenshot({
+                    path: resolve(SCREENSHOT_DIR, `cases-show-ladder-${vp.width}.png`),
+                    fullPage: false,
+                });
+            }
+
+            expect(issues, `[cases-show ladder @ ${vp.width}] temuan:\n${issues.join('\n')}`).toEqual([]);
+        }
+    });
 });
