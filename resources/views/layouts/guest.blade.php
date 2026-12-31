@@ -7,9 +7,17 @@
         <meta name="theme-color" content="#0C2129">
 
         <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+        <link rel="icon" href="/images/brand/favicon.ico" sizes="any">
+        <link rel="icon" type="image/png" sizes="32x32" href="/images/brand/hakku-mark-32.png">
+        <link rel="icon" type="image/png" sizes="16x16" href="/images/brand/hakku-mark-16.png">
         <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+        <link rel="apple-touch-icon" sizes="180x180" href="/images/brand/hakku-mark-180.png">
         <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
         <link rel="manifest" href="/manifest.webmanifest">
+        <meta property="og:title" content="HAKKU — Berkas Hak Konsumen">
+        <meta property="og:description" content="Pendamping penyusunan pengaduan hak konsumen berbasis bukti, verifikasi deterministik, dan persetujuan manusia.">
+        <meta property="og:image" content="{{ url('/images/brand/og.png') }}">
+        <meta property="og:type" content="website">
 
         <title>{{ isset($title) && trim((string) $title) !== '' ? trim((string) $title).' — HAKKU' : 'Pendamping Hak Konsumen — HAKKU' }}</title>
 
@@ -25,7 +33,7 @@
                         <span class="editorial-watermark" aria-hidden="true">H</span>
                         <div class="space-y-4">
                             <a href="/" class="inline-flex items-center gap-3 group min-h-[44px]">
-                                <x-brass-seal :compact="true" label="Segel HAKKU" />
+                                <img src="/images/brand/hakku-mark.png" alt="Logo HakKu" width="40" height="40" class="w-10 h-10 object-contain shrink-0 brass-seal-stamp">
                                 <span>
                                     <span class="block font-display text-2xl font-semibold tracking-tight text-paper leading-none">HAKKU</span>
                                     <span class="block text-label uppercase text-brass3 mt-1">Berkas Hak Konsumen</span>

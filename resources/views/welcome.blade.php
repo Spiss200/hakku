@@ -5,9 +5,17 @@
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <meta name="theme-color" content="#0C2129">
         <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+        <link rel="icon" href="/images/brand/favicon.ico" sizes="any">
+        <link rel="icon" type="image/png" sizes="32x32" href="/images/brand/hakku-mark-32.png">
+        <link rel="icon" type="image/png" sizes="16x16" href="/images/brand/hakku-mark-16.png">
         <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+        <link rel="apple-touch-icon" sizes="180x180" href="/images/brand/hakku-mark-180.png">
         <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
         <link rel="manifest" href="/manifest.webmanifest">
+        <meta property="og:title" content="HAKKU — Berkas Hak Konsumen">
+        <meta property="og:description" content="Pendamping penyusunan pengaduan hak konsumen berbasis bukti, verifikasi deterministik, dan persetujuan manusia.">
+        <meta property="og:image" content="{{ url('/images/brand/og.png') }}">
+        <meta property="og:type" content="website">
         <title>Beranda — HAKKU</title>
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>

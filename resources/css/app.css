@@ -701,6 +701,37 @@
         pointer-events: none;
     }
 
+    /* H23.3 — Animasi robot stempel kosong (hanya opacity / transform / stroke-dashoffset) */
+    .hakku-robot-blink {
+        animation: hakkuRobotBlink 4s ease-in-out infinite;
+    }
+
+    .hakku-robot-wave {
+        animation: hakkuRobotWave 700ms var(--hakku-ease-standard) 1 both;
+    }
+
+    .hakku-robot-smile {
+        animation: hakkuRobotSmile 520ms var(--hakku-ease-entrance) 1 both;
+    }
+
+    @keyframes hakkuRobotBlink {
+        0%, 92%, 100% { opacity: 1; }
+        95%, 97% { opacity: 0.08; }
+    }
+
+    @keyframes hakkuRobotWave {
+        0% { transform: rotate(0deg); }
+        28% { transform: rotate(16deg); }
+        58% { transform: rotate(-10deg); }
+        82% { transform: rotate(8deg); }
+        100% { transform: rotate(0deg); }
+    }
+
+    @keyframes hakkuRobotSmile {
+        from { stroke-dashoffset: 24; }
+        to { stroke-dashoffset: 0; }
+    }
+
     /* H22 — Tangga eskalasi berbasis container query agar tidak tumpah di panel sempit */
     .hakku-ladder-container {
         container-type: inline-size;
@@ -1373,5 +1404,13 @@
 
     header[data-topbar] {
         transition: none;
+    }
+
+    .hakku-robot-blink,
+    .hakku-robot-wave,
+    .hakku-robot-smile {
+        animation: none !important;
+        transform: none !important;
+        stroke-dashoffset: 0 !important;
     }
 }

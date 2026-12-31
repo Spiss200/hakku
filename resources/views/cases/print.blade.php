@@ -73,9 +73,18 @@
     <main class="print-sheet max-w-[21cm] mx-auto bg-white border border-line shadow-soft p-8 sm:p-12 text-black font-sans text-[11.5pt] leading-[1.6] space-y-6">
         {{-- Kop Surat --}}
         <header class="border-b-2 border-black pb-4 flex items-start justify-between gap-4">
-            <div class="space-y-0.5">
-                <p class="font-display text-xl font-bold tracking-tight text-black">HAKKU — Draf Surat Pengaduan Konsumen</p>
-                <p class="text-[9.5pt] text-black/80">Prototipe aplikasi pendamping hak konsumen · bukan nasihat hukum</p>
+            <div class="flex items-start gap-3 min-w-0">
+                <img
+                    src="/images/brand/hakku-mark.png"
+                    alt="Logo HakKu"
+                    width="44"
+                    height="44"
+                    class="w-11 h-11 object-contain shrink-0 print:grayscale print:contrast-125"
+                >
+                <div class="space-y-0.5 min-w-0">
+                    <p class="font-display text-xl font-bold tracking-tight text-black">HAKKU — Draf Surat Pengaduan Konsumen</p>
+                    <p class="text-[9.5pt] text-black/80">Prototipe aplikasi pendamping hak konsumen · bukan nasihat hukum</p>
+                </div>
             </div>
             <div class="text-right font-mono text-[9.5pt] shrink-0">
                 <p class="font-semibold">{{ $case->case_number }}</p>

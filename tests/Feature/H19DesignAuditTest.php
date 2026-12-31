@@ -118,7 +118,7 @@ class H19DesignAuditTest extends TestCase
         $ornament = (string) file_get_contents(base_path('resources/views/components/bg-ornament.blade.php'));
 
         $this->assertStringContainsString('sr-only sm:not-sr-only', $topbar);
-        $this->assertStringContainsString('Batas waktu mendesak', $topbar);
+        $this->assertStringContainsString('data-notif-toggle="true"', $topbar);
         $this->assertStringContainsString('Cari nomor atau judul…', $topbar);
         $this->assertStringContainsString('whitespace-nowrap', $dashboard);
         $this->assertStringContainsString('clamp(1.85rem,9.6vw,3.1rem)', $dashboard);

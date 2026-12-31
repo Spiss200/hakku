@@ -438,4 +438,98 @@ test.describe('H19 Real E2E User Flow & Navigation Safety', () => {
             expect(issues, `[cases-show ladder @ ${vp.width}] temuan:\n${issues.join('\n')}`).toEqual([]);
         }
     });
+
+    test('Notification dropdown opens without URL change, handles focus/Escape, empty robot, and captures H23 screenshots', async ({ page }) => {
+        // Login brand screenshot
+        await page.setViewportSize({ width: 1280, height: 800 });
+        await page.goto('/login', { waitUntil: 'load' });
+        await page.evaluate(() => document.fonts?.ready);
+        await expect(page.locator('img[alt="Logo HakKu"]')).toBeVisible();
+        await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'login-brand-1280.png'), fullPage: false });
+
+        // Sign in as demo user (has real pending notifications)
+        await page.fill('#email', DEMO_EMAIL);
+        await page.fill('#password', DEMO_PASSWORD);
+        await Promise.all([
+            page.waitForURL('**/dashboard'),
+            page.click('button[type="submit"]'),
+        ]);
+
+        for (const vp of [{ width: 1280, height: 800 }, { width: 390, height: 844 }, { width: 320, height: 740 }]) {
+            await page.setViewportSize(vp);
+            await page.goto('/dashboard', { waitUntil: 'load' });
+            await page.evaluate(() => document.fonts?.ready);
+
+            const urlBefore = page.url();
+            const toggle = page.locator('[data-notif-toggle="true"]');
+            const panel = page.locator('[data-notif-panel="true"]');
+
+            await expect(toggle).toBeVisible();
+            await expect(panel).toBeHidden();
+
+            await toggle.click();
+            await expect(panel).toBeVisible();
+            await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+            expect(page.url()).toBe(urlBefore);
+
+            // Real case link present
+            await expect(panel.locator('a[href*="/kasus/HK-"]').first()).toBeVisible();
+
+            // Check no horizontal overflow and safe margin on mobile
+            const panelCheck = await page.evaluate((vw) => {
+                const errs: string[] = [];
+                if (document.documentElement.scrollWidth > vw + 1) {
+                    errs.push(`Overflow horizontal halaman: ${document.documentElement.scrollWidth} > ${vw}`);
+                }
+                const el = document.querySelector('[data-notif-panel="true"]');
+                if (!el) return ['Panel notifikasi hilang'];
+                const r = el.getBoundingClientRect();
+                if (r.right > vw + 1) errs.push(`Panel keluar kanan: ${r.right} > ${vw}`);
+                if (r.left < (vw <= 390 ? 11 : -1)) errs.push(`Margin kiri panel terlalu rapat: ${r.left}px`);
+                return errs;
+            }, vp.width);
+            expect(panelCheck, `[notif @ ${vp.width}]`).toEqual([]);
+
+            if (vp.width === 1280 || vp.width === 390) {
+                await page.waitForTimeout(200);
+                await page.screenshot({ path: resolve(SCREENSHOT_DIR, `dashboard-notif-open-${vp.width}.png`), fullPage: false });
+            }
+
+            // Escape closes panel & returns focus to bell button
+            await page.keyboard.press('Escape');
+            await expect(panel).toBeHidden();
+            await expect(toggle).toBeFocused();
+        }
+
+        // Print kop screenshot
+        await page.setViewportSize({ width: 1280, height: 800 });
+        await page.goto('/kasus/HK-2026-0001/surat/1/cetak', { waitUntil: 'load' });
+        await page.evaluate(() => document.fonts?.ready);
+        await expect(page.locator('img[alt="Logo HakKu"]')).toBeVisible();
+        await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'print-kop-1280.png'), fullPage: false });
+
+        // Empty notification state via fresh registered user (no mutation of demo seed)
+        const freshEmail = `kosong-${Date.now()}@hakku.test`;
+        await page.context().clearCookies();
+        await page.goto('/register', { waitUntil: 'load' });
+        await page.fill('#name', 'Pengguna Kosong');
+        await page.fill('#email', freshEmail);
+        await page.fill('#password', 'password123');
+        await page.fill('#password_confirmation', 'password123');
+        await Promise.all([
+            page.waitForURL('**/dashboard'),
+            page.click('button[type="submit"]'),
+        ]);
+        await page.setViewportSize({ width: 1280, height: 800 });
+        await page.evaluate(() => document.fonts?.ready);
+
+        await expect(page.locator('[data-notif-dot="true"]')).toHaveCount(0);
+        await page.locator('[data-notif-toggle="true"]').click();
+        const emptyPanel = page.locator('[data-notif-panel="true"]');
+        await expect(emptyPanel).toBeVisible();
+        await expect(emptyPanel.locator('[data-notif-empty="true"]')).toBeVisible();
+        await expect(emptyPanel).toContainText('Semua tenang. Tidak ada yang menunggu keputusanmu.');
+        await page.waitForTimeout(250);
+        await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'dashboard-notif-empty-1280.png'), fullPage: false });
+    });
 });
