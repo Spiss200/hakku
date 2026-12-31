@@ -138,4 +138,9 @@ if [[ -f "docs/verifikasi/H21.sh" ]]; then
   bash "docs/verifikasi/H21.sh"
 fi
 
+if [[ -f "docs/verifikasi/H23.sh" ]]; then
+  echo "      -> menjalankan docs/verifikasi/H23.sh"
+  bash "docs/verifikasi/H23.sh"
+fi
+
 echo "=== [HAKKU] RUN_ALL SELESAI (EXIT 0) ==="

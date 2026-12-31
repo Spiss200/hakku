@@ -34,9 +34,13 @@
             class="flex items-center gap-3 group min-h-[44px] min-w-0"
             title="HAKKU — Ringkasan"
         >
-            <span class="w-9 h-9 rounded-pill brass-seal text-brassInk flex items-center justify-center font-display font-semibold text-base shrink-0 transition-transform duration-200 group-hover:scale-[1.04]">
-                H
-            </span>
+            <img
+                src="/images/brand/hakku-mark.png"
+                alt="Logo HakKu"
+                width="36"
+                height="36"
+                class="w-9 h-9 object-contain shrink-0 transition-transform duration-200 group-hover:scale-[1.04]"
+            >
             <span class="min-w-0" x-show="!({{ $isCollapsedExpr }})">
                 <span class="block font-display text-xl font-semibold tracking-tight text-paper leading-none">HAKKU</span>
                 <span class="block text-[11px] text-brass3/90 mt-1 truncate">Berkas Hak Konsumen</span>

@@ -89,3 +89,7 @@ Dilarang: gradien ungu, glassmorphism generik, library chart eksternal, CDN runt
   - Wrapper layout (`app.blade.php`, `guest.blade.php`, `body` di `app.css`) wajib memakai `overflow-x-clip` (bukan `overflow-x-hidden`) agar `sticky top-0` pada topbar tidak mati.
   - Topbar (`data-topbar="true"`) memakai `z-40`, `bg-paper/85 backdrop-blur-md`, state Alpine `scrolled` (`window.scrollY > 8` → `.topbar-scrolled` tanpa mengubah tinggi), dan `scroll-padding-top: calc(var(--topbar-h) + 16px)`.
   - Urutan lapisan: `topbar (z-40) < overlay mobile / drawer / source-panel (z-50) < modal (z-[60]) < toast (z-[70])`; dropdown di dalam topbar wajib `absolute`, bukan `fixed`.
+- **Brand Kit, Notifikasi & Robot Stempel (H23)**:
+  - Aset logo tersimpan di `public/images/brand/` (`hakku-mark.png` 512 + `192/180/32/16` + `favicon.ico`, `hakku-logo-wide.png`, `og.png` 1200×630). Sidebar/guest/kop cetak memakai `<img alt="Logo HakKu">` seukuran kotak lama agar tinggi sticky topbar (`69/65px`) tidak bergeser.
+  - Dropdown notifikasi (`data-notif-panel="true"`) bersifat `absolute` di bawah wrapper `relative` topbar (`z-50`, `w-[min(92vw,360px)]`), data nyata terisolasi pemilik, fokus terjaga (`Escape` mengembalikan fokus ke lonceng).
+  - Empty state `<x-notif-robot />` wajib SVG line-art (`<=96px`, tinta `#0C2129` + kuningan), animasi hanya `opacity`/`transform`/`stroke-dashoffset` dan statis penuh pada `prefers-reduced-motion`.

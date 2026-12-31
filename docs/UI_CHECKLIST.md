@@ -91,3 +91,8 @@
 - [ ] **scroll 1400px**: topbar tetap di atas pada 320/390/1280; anchor mendarat di bawah topbar (`scroll-padding-top: calc(var(--topbar-h) + 16px)`).
 - [ ] **Bayangan halus & tinggi tetap**: saat `window.scrollY > 8`, kelas `.topbar-scrolled` menampilkan bayangan tanpa mengubah tinggi header; dihormati `prefers-reduced-motion`.
 - [ ] **Urutan lapisan**: `topbar (z-40) < drawer/overlay mobile (z-50) < modal (z-[60]) < toast (z-[70])`.
+
+## 11. Brand Kit, Dropdown Notifikasi & Robot Kosong (H23)
+- [ ] **Brand kit**: mark oktagon transparan (`public/images/brand/hakku-mark.png`, turunan `192/180/32/16`, `favicon.ico` 16+32+48), `hakku-logo-wide.png`, dan `og.png` (`1200x630`); monogram "H" di sidebar, guest layout, dan kop cetak diganti `<img alt="Logo HakKu">` tanpa mengubah tinggi sidebar/topbar (`69/65px`).
+- [ ] **Dropdown notifikasi**: tombol lonceng (`data-notif-toggle="true"`) membuka panel `absolute` (`data-notif-panel="true"`, `z-50`, rata kanan, aman `>=12px` di `320/390`) berisi item nyata milik pengguna (`approval`, `escalate_ready`, tenggat `<=3 hari`/lewat), titik terracotta hanya bila `count > 0`, tutup via `Escape`/klik luar/klik item, fokus kembali ke lonceng.
+- [ ] **Keadaan kosong**: menampilkan komponen `<x-notif-robot />` SVG line-art tinta `#0C2129` + aksen kuningan (`<=96px`), kedip/lambai/senyum halus (`prefers-reduced-motion` statis penuh), dan pesan *"Semua tenang. Tidak ada yang menunggu keputusanmu."*
